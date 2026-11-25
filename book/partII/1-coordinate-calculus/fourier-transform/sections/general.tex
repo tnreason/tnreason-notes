@@ -102,7 +102,7 @@ Applying the Fourier transform on a coset encoding tensor gives a tensor support
     We have
     \begin{align*}
         \contractionof{\ftat{\headvariableof{[\catorder]},\shortcatvariables},\onehotmapofat{\gencoset}{\shortcatvariables}}{\indexedheadvariableof{[\catorder]}}
-        & = \frac{1}{\sqrt{\cardof{\gengroup}}} \sum_{\shortcatindices\in\gensubgroup} \chi_{\headindexof{[\catorder]}}(\thirdcatindexof{[\catorder]}\otimes \shortcatindices) \\
+        & = \frac{1}{\sqrt{\cardof{\gengroup}}} \sum_{\shortcatindices\in\gensubgroup} \chi_{\headindexof{[\catorder]}}(\thirdcatindexof{[\catorder]}\oplus\shortcatindices) \\
         & = \frac{1}{\sqrt{\cardof{\gengroup}}} \characterofat{\headindexof{[\catorder]}}{\thirdcatindexof{[\catorder]}} \cdot \left(\sum_{\shortcatindices\in\gensubgroup} \characterofat{\headindexof{[\catorder]}}{\shortcatindices}\right) \, .
     \end{align*}
     Now, if $\chi_{\headindexof{[\catorder]}}\in \genannihilator$, each summand is $1$, and the coordinate evaluates to $\frac{\cardof{\gensubgroup}}{\sqrt{\cardof{\gengroup}}} \cdot \chi_{\headindexof{[\catorder]}}(\thirdcatindexof{[\catorder]})$.
