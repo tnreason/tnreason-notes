@@ -1,0 +1,181 @@
+\documentclass{beamer}
+\input{../template/ENEXA/packages.tex}
+
+\usepackage{mathtools}
+\usepackage{tcolorbox}
+\usepackage{braket}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{pdfpages}
+
+\usepackage{pgfplots}
+
+\usepackage{listings}
+\lstdefinelanguage{SPARQL}{
+    morekeywords={SELECT,WHERE,PREFIX,FILTER,OPTIONAL,LIMIT,DISTINCT},
+    morecomment=[l]{\#},
+    morestring=[b]",
+    sensitive=true
+}
+
+\lstset{
+    language=SPARQL,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{purple},
+    breaklines=true,
+    showstringspaces=false
+}
+
+\usepackage{import}
+\subimport{../../macros}{all-macros.tex}
+
+%\newcommand{\bigtimes}{\mathop{\text{\huge$\times$}}\displaylimits}
+
+\tikzset{
+    midarrow/.style={
+        postaction={decorate},
+        decoration={
+            markings,
+            mark=at position 0.5 with {\arrow{Straight Barb[length=3pt, width=3pt]}}
+            % Or use {Stealth}, {To}, or {Latex[open]}
+        }
+    },
+    midbackarrow/.style={
+        postaction={decorate},
+        decoration={
+            markings,
+            mark=at position 0.5 with {\arrow{<[Straight Barb[length=3pt, width=3pt]]}}
+        }
+    },
+    >>-/.style={midarrow},
+    <<-/.style={midbackarrow}
+}
+
+\usetikzlibrary{arrows.meta}
+
+\title[Quantum Speedups for Neuro-Symbolic AI]{
+    Quantum Speedups for Neuro-Symbolic AI
+}
+\date[November 27, 2026]{November 27, 2026}
+\author[A.~Goessmann]{Alex Goessmann \\ joint work with Janina Schütte, Maximilian Fröhlich and Martin Eigel \\
+arXiv : 2601.15442, 2609.07184}
+\institute[WIAS]{
+    Weierstraß Institute for Applied Analysis and Stochastics (WIAS)
+}
+
+\begin{document}
+
+    {\frame[plain]{\titlepage}}
+
+    \AtBeginSection[]
+    {
+        \begin{frame}{Outline}
+            \tableofcontents[currentsection]
+        \end{frame}
+    }
+
+
+    \newcommand{\smalltextsize}{\fontsize{8.5}{9.5}\selectfont}
+
+    \begin{frame}{%Roadmap: \\
+        Quantum Inference for Neuro-Symbolic AI}
+
+        \stantikzpic{
+            \drawtextnode{10}{8}{\bf Neuro-Symbolic AI}
+            \drawtextnode{10}{6}{
+                \smalltextsize
+                Fusion of symbolic tradition \\
+                \smalltextsize
+                and neural expressivity
+            }
+            \draw[->] (10,4) -- (10,1);
+            \drawtextnode{7.5}{3}{\smalltextsize Abstraction}
+
+            \only<2->{
+                \node[anchor=center,align=center,fill=blue!20,draw=black,rounded corners=3pt] at (17,3) {
+
+                    \smalltextsize {\bf Computation-Activation Networks:}\\
+                    \smalltextsize arXiv 2601.15442
+
+                };
+            }
+
+            \drawtextnode{10}{0}{\bf Tensor Networks}
+            \drawtextnode{10}{-1.25}{\tnreason}
+            \drawtextnode{10}{-3.5}{
+                \smalltextsize
+                Sparsity by tensor network decomposition \\
+                \smalltextsize
+                Inference by tensor network contractions
+            }
+
+            \only<3->{
+                \node[anchor=center,align=center,fill=blue!20,draw=black,rounded corners=3pt] at (10,-7) {
+                    %\drawtextnode{10}{-7}{
+                    \smalltextsize {\bf Generic maximum entropy distributions:} \\
+                    \smalltextsize arXiv 2609.07184};
+            }
+
+            \only<4->{
+                \draw[->] (15,0) -- (23,0);
+                \drawtextnode{19}{-1}{\smalltextsize Efficiency gain}
+                \drawtextnode{28}{0}{\bf Quantum Circuits}
+                \drawtextnode{28}{-1.25}{\qcreason}
+                \drawtextnode{28}{-6}{
+                    \smalltextsize
+                    {\bf Quadratic speedup:} \\
+                    \smalltextsize In general by Grover iterations
+                    \medskip \\
+                    \smalltextsize
+                    {\bf Exponential speedup:} \\
+                    \smalltextsize
+                    For exotical structure learning problems
+                }
+
+
+            }
+        }
+
+    \end{frame}
+
+
+    \begin{frame}{Outline}
+        \tableofcontents
+    \end{frame}
+
+    \addtocounter{framenumber}{-1}
+
+
+
+
+    \input{sections/can-inference}
+    \input{sections/hidden-subgroup-problem}
+
+
+    \begin{frame}{Thank you very much for your attention!}
+
+
+        Further material available at {\url{github.com/tnreason}}:
+        \begin{itemize}
+            \item Python library $\mathtt{tnreason}$: Reasoning with tensor networks, also available on \url{https://pypi.org/project/tnreason/}
+            \item Course on "Foundations of Neuro-Symbolic AI" (Summer term 2026, THWS): Introduction to symbolic and neural reasoning based on tensor networks
+        \end{itemize}
+
+        \medskip
+
+        This research has been part of the projects:
+        \begin{itemize}
+            \item \emph{ENEXA} (2023-2025): Efficient and Explainable Learning on Knowledge Graphs, funded by Horizon 2020 program
+            \item \emph{QROM} (2025-2028): Quantum Read-Once-Memory, funded by BMBF
+        \end{itemize}
+
+
+    \end{frame}
+
+    \input{sections/can-appendix}
+    \input{sections/can-max-ent}
+
+
+\end{document}
