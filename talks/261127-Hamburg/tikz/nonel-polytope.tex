@@ -1,0 +1,32 @@
+\begin{tikzpicture}[scale=0.35]
+
+    \node[anchor=east] at (0,0) {$\begin{pmatrix}
+                                      0 \\ 0
+    \end{pmatrix}$};
+    \node[anchor=west] at (5,0) {$\begin{pmatrix}
+                                      1 \\ 0
+    \end{pmatrix}$};
+    \node[anchor=west] at (5,5) {$\begin{pmatrix}
+                                      1 \\ 1
+    \end{pmatrix}$};
+    \node[anchor=east] at (0,5) {$\begin{pmatrix}
+                                      0 \\ 1
+    \end{pmatrix}$};
+
+    \drawvectormark{0}{0}
+    \drawvectormark{0}{5}
+    \drawvectormark{5}{0}
+    \drawvectormark{5}{5}
+
+    \draw[thick] (5,5) -- (5,0) -- (0,0);
+    \draw[dashed] (0,0) -- (0,5) -- (5,5);
+    \draw[\concolor, thick] (0,0) -- (5,5);
+
+    \drawvectormark{3}{3}
+    \node[anchor=center] at (1.8,3.5) {$\begin{pmatrix}
+                                      \lambda \\ \lambda
+    \end{pmatrix}$};
+
+
+
+\end{tikzpicture}

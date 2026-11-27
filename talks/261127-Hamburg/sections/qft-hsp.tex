@@ -1,0 +1,400 @@
+\section{{\bf Exponential Speedup:} Quantum fourier transform for structure learning}
+
+\begin{frame}{Structure learning}
+
+    {\bf So far:} Statistic functions of a \ComputationActivationNetwork{} are given, \emph{deductive} inference to compute means and parameters.
+    \medskip \\
+    {\bf Now:} Statistic functions itself need to be selected on data.
+    \medskip \\
+    Setup:
+    \begin{itemize}
+        \item Current model $\probwith$ before a training step
+        \item Empirical distribution $\empdistributionwith$ by observed data
+    \end{itemize}
+    \begin{block}{Structure learning problem}
+        Select one function from a function set $\{\formulaofat{\selindex}{\shortcatvariables}\wcols\selindexin\}$ maximizing
+        \begin{align*}
+            \contraction{\empdistributionwith,\formulaofat{\selindex}{\shortcatvariables}}
+            - \contraction{\probwith,\formulaofat{\selindex}{\shortcatvariables}} \, .
+        \end{align*}
+        This objective can be motivated by likelihood gradients.
+    \end{block}
+
+\end{frame}
+
+
+\begin{frame}{Tensor-based approach}
+
+    \begin{columns}[t]
+        \begin{column}{0.5\textwidth}
+        {\bf 1. Step:}
+            Joint representation of the formulas
+            \stantikzpic{
+
+                \drawhblock{0}{0}{3}{$F$}
+                \drawvwire{-2}{-1}{$\catvariableof{0}$}
+                \drawtextnode{0.5}{-2}{\colorlabelsize $\cdots$}
+                \drawvwire{2}{-1}{$\catvariableof{\catorder-1}$}
+                \drawhwire{3}{0}{$\selvariable$}
+
+            }
+            where
+            \begin{align*}
+                F[\shortcatvariables,\indexedselvariable]
+                = \formulaofat{\selindex}{\shortcatvariables}
+            \end{align*}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+        {\bf 2. Step:}
+            Objectives by contractions enable tensor network algorithms
+            \stantikzpic{
+                \drawhblock{0}{0}{3}{$F$}
+                \drawvwire{-2}{-1}{$\catvariableof{0}$}
+
+                \drawtextnode{0.5}{-2}{\colorlabelsize $\cdots$}
+                \drawvwire{2}{-1}{$\catvariableof{\catorder-1}$}
+                \drawhwire{3}{0}{$\selvariable$}
+                \drawhblock{0}{-4}{3}{$\empdistribution-\probtensor$}
+            }
+            We need efficient decomposition schemes for $F,\empdistribution$ and $\probtensor$
+        \end{column}
+    \end{columns}
+    \vspace{0.5cm} \ \\
+    Efficient optimization schemes:
+    \begin{itemize}
+        \item Gibbs sampling based on local contractions
+        \item Higher-Order Binary Optimization (HUBO)
+    \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Tensors as group fields}
+
+    The tensor indices can be enriched by a group structure
+    \begin{align*}
+        \bigtimes_{\catenumeratorin}[\catdimof{\catenumerator}] \quad \rightarrowtail \quad
+        \bigtimes_{\catenumeratorin} \cyclicgroupof{\catdimof{\catenumerator}}
+    \end{align*}
+    where $\cyclicgroupof{\catdim}$ is the cyclic group with elements $[\catdim]=\{0,\ldots,\catdim-1\}$ and operation
+    \begin{align*}
+        \catindex \circ \seccatindex
+        = \catindex + \seccatindex \modspace \catdim \, .
+    \end{align*}
+    Tensors are then group fields
+    \begin{align*}
+        \hypercorewith \defcols \bigtimes_{\catenumeratorin} \cyclicgroupof{\catdimof{\catenumerator}} \rightarrow \mathbb{C}
+    \end{align*}
+
+    Subgroups $\gensubgroup\subset\bigtimes_{\catenumeratorin} \cyclicgroupof{\catdimof{\catenumerator}}$ are encoded by the tensors
+    \begin{align*}
+        \onehotmapofat{\gensubgroup}{\catvariable}
+        = \sum_{\exgroupelement \in \gensubgroup} \onehotmapofat{\exgroupelement}{\catvariable} \, .
+    \end{align*}
+
+
+\end{frame}
+
+\begin{frame}{Quantum Fourier transform}
+
+    The Fourier transform of a finite Abelian group is the contraction with the tensor $\ftof{\gengroup}[\catvariableof{[\catorder]},\seccatvariableof{[\catorder]}]$ with coordinates
+    \begin{align*}
+        \ftof{\gengroup}[\indexedcatvariableof{[\catorder]},\indexedseccatvariableof{[\catorder]}]
+        = \expof{\twopii \cdot \sum_{\catenumeratorin}\frac{\catindexof{\catenumerator}\cdot \seccatindexof{\catenumerator}}{\catdimof{\catenumerator}}} \, .
+    \end{align*}
+
+    The Fourier transform of $\onehotmapofat{\gensubgroup}{\catvariable}$ is the subgroup encoding of its annihilator $\gensubgroup^{\annihilatorsymbol}$:
+
+
+    \stantikzpic{
+
+        \drawtextnode{0}{0}{\corelabelsize $\onehotmapof{\gensubgroup}$}
+        \draw (-1,-3) rectangle (1,3);
+        \drawhwire{1}{2}{}
+        \drawtextnode{2}{0}{\colorlabelsize $\cdots$}
+        \drawhwire{1}{-2}{}
+        \draw (3,-3) rectangle (6,3);
+        \drawtextnode{4.5}{0}{$\ftsymbol$}
+        \drawhwire{6}{2}{}
+        \drawtextnode{7}{0}{\colorlabelsize $\cdots$}
+        \drawhwire{6}{-2}{}
+
+        \drawtextnode{10}{0}{${=}$}
+
+        \begin{scope}[shift={(14,0)}]
+            \drawtextnode{0}{0}{\corelabelsize $\onehotmapof{\gensubgroup^{\annihilatorsymbol}}$}
+            \draw (-1,-3) rectangle (1,3);
+            \drawhwire{1}{2}{}
+            \drawtextnode{2}{0}{\colorlabelsize $\cdots$}
+            \drawhwire{1}{-2}{}
+        \end{scope}
+
+    }
+    \begin{center}
+        \bf Construction of $\gensubgroup^{\annihilatorsymbol}$ by measuring the Fourier transformed group!
+    \end{center}
+
+\end{frame}
+
+\begin{frame}{Toy structure learning problem}
+
+    \begin{block}{Structure learning assumption}
+        \begin{itemize}
+            \item Empirical data is parallel to a ("hidden") subgroup
+            \item Current model is the uniform distribution
+            \item Function set $\{\formulaof{\selindex}\wcols\selindexin\}$ consists in subgroup encodings
+            \begin{align*}
+            \formulaofat{\selindex}{\shortcatvariables}
+            = \onehotmapofat{\gensubgroup^{\annihilatorsymbol}}{\shortcatvariables}
+        \end{align*}
+        \end{itemize}
+    \end{block}
+
+
+    Efficient quantum solution: Quantum Fourier transform of the empirical data
+    \begin{itemize}
+        \item Measurements detect generating sets for the annihilator of the ("hidden") subgroup
+        \item Exponential speedup compared to classical solutions
+    \end{itemize}
+
+    Remaining challenges:
+    \begin{itemize}
+        \item How to represent empirical data?
+        \item Which functions are subgroup encodings?
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Annihilators of subgroups}
+    \par
+    {\bf Annihilators} of subgroups are defined as
+    \begin{align*}
+        \gensubgroup^{\annihilatorsymbol}
+        = \{\exgroupelement\in\gengroup \wcols
+        \uniquantwrtof{\exsubgroupelement\in\gensubgroup}{\characterofat{\exsubgroupelement}{\exgroupelement} =1}\}
+    \end{align*}
+
+        {\bf Pontryagin duality (for finitely-generated Abelian groups:} Annihilators of annihilators are the original subgroups
+    \begin{align*}
+        \left(\gensubgroup^{\annihilatorsymbol}\right)^{\annihilatorsymbol}
+        = \gensubgroup
+    \end{align*}
+
+%    \begin{center}
+        {\bf Idea:} We can exploit the Pontryagin duality for tensor decompositions of subgroup encodings.
+    \begin{itemize}
+        \item Each generator of the annihilated group poses a condition for a group element to be in a subgroup
+        \item Represent each condition as a tensor
+        \item Decompose each tensor further exploiting the modulus arithmetics
+    \end{itemize}
+%    \end{center}
+
+\end{frame}
+
+\begin{frame}{Tensor network decomposition of subgroup encodings}
+
+    \only<1>{
+    Any subgroup $\gensubgroup$, which annihilator is generated by a single element $\selindexof{[\catorder]}$ satisfies
+    \begin{align*}
+        \onehotmapofat{\gensubgroup}{\indexedshortcatvariables}
+        = \begin{cases}
+              1 & \ifspace \sum_{\catenumeratorin} \frac{\catindexof{\catenumerator}\cdot\selindexof{\catenumerator}}{\catdimof{\catenumerator}} = 0 \modspace 1 \\
+              0 & \elsetext \, .
+        \end{cases}
+    \end{align*}
+    }
+    We build the smallest common multiple of the numbers $\catdimof{\catenumerator}$ by $\catdim$ and simplify the condition to the integer equation
+    \begin{align*}
+         \sum_{\catenumeratorin} \catindexof{\catenumerator}\cdot\selindexof{\catenumerator} \cdot \frac{\catdim}{\catdimof{\catenumerator}} = 0 \modspace \catdim
+    \end{align*}
+    \only<2>{
+    With functions
+    \begin{align*}
+        \formulaof{\catenumerator}(\catindexof{\catenumerator},\headindexof{\catenumerator-1})
+        = \headindexof{\catenumerator-1} + \catindexof{\catenumerator} \selindexof{\catenumerator} \cdot \frac{\catdim}{\catdimof{\catenumerator}} \modspace \catdim
+    \end{align*}
+    we get the decomposition
+
+    \stantikzpic{
+        \begin{scope}[shift={(-10,0)}]
+
+            \drawhblock{-1}{0}{3}{\corelabelsize $\onehotmapof{\gensubgroup}$}
+
+            \drawvwire{-2}{-3}{$\catvariableof{0}$}
+            \drawtextnode{0}{-4}{\colorlabelsize $\cdots$}
+            \drawvwire{2}{-3}{$\catvariableof{\catorder-1}$}
+
+
+            \drawtextnode{5}{0}{$=$}
+
+        \end{scope}
+
+
+        \drawhblock{0}{0}{2}{$\bencodingof{\formulaof{0}}$}
+        \drawtdwire{0}{-1}{$\catvariableof{0}$}
+        %\drawtdwire{1.5}{-1}{$\selvariableof{0}$}
+        \drawrdwire{4}{0}{$\headvariableof{0}$}
+
+        \drawhblock{6}{0}{2}{$\bencodingof{\formulaof{1}}$}
+        \drawtdwire{6}{-1}{$\catvariableof{1}$}
+        %\drawtdwire{7.5}{-1}{$\selvariableof{1}$}
+        \drawrdwire{10}{0}{$\headvariableof{1}$}
+
+        \drawtextnode{10.5}{0}{\colorlabelsize $\cdots$}
+        \drawrdwire{13}{0}{$\headvariableof{\catorder-2}$}
+
+        \drawhblock{15}{0}{2}{$\bencodingof{\formulaof{\catorder-1}}$}
+        \drawtdwire{15}{-1}{$\catvariableof{\catorder-1}$}
+       % \drawtdwire{16.5}{-1}{$\selvariableof{\catorder-1}$}
+        \drawtdwire{15}{3}{$\headvariableof{\catorder-1}$}
+
+        \drawsmalltensor{15}{4}{$\fbasis$}
+
+    }}
+
+\end{frame}
+
+
+\begin{frame}{Joint tensor network decomposition}
+
+    {\bf Trick:} Understand the annihilator generators $\selindexof{[\catorder]}$ as function selectors.
+    \medskip \\
+    All subgroups, which annihilator has a single generator have a joint decomposition by:
+    \stantikzpic{
+        \begin{scope}[shift={(-10,0)}]
+
+            \draw (-3,-3) rectangle (3,3);
+            \drawtextnode{0}{0}{\corelabelsize $F$}
+
+            \drawvwire{-2}{-3}{$\catvariableof{0}$}
+            \drawtextnode{0}{-4}{\colorlabelsize $\cdots$}
+            \drawvwire{2}{-3}{$\catvariableof{\catorder-1}$}
+
+            \drawhwire{3}{2}{$\selvariableof{0}$}
+            \drawhwire{3}{-2}{$\selvariableof{\catorder-1}$}
+
+            \drawtextnode{5}{0}{$=$}
+
+        \end{scope}
+
+
+        \drawhblock{0}{0}{2}{$\bencodingof{\formulaof{0}}$}
+        \drawtdwire{-1.5}{-1}{$\catvariableof{0}$}
+        \drawtdwire{1.5}{-1}{$\selvariableof{0}$}
+        \drawrdwire{4}{0}{$\headvariableof{0}$}
+
+        \drawhblock{6}{0}{2}{$\bencodingof{\formulaof{1}}$}
+        \drawtdwire{4.5}{-1}{$\catvariableof{1}$}
+        \drawtdwire{7.5}{-1}{$\selvariableof{1}$}
+        \drawrdwire{10}{0}{$\headvariableof{1}$}
+
+        \drawtextnode{10.5}{0}{\colorlabelsize $\cdots$}
+        \drawrdwire{13}{0}{$\headvariableof{\catorder-2}$}
+
+        \drawhblock{15}{0}{2}{$\bencodingof{\formulaof{\catorder-1}}$}
+        \drawtdwire{13.5}{-1}{$\catvariableof{\catorder-1}$}
+        \drawtdwire{16.5}{-1}{$\selvariableof{\catorder-1}$}
+        \drawtdwire{15}{3}{$\headvariableof{\catorder-1}$}
+
+        \drawsmalltensor{15}{4}{$\fbasis$}
+
+    }
+\end{frame}
+
+\begin{frame}{Extensions}
+
+    Cases of multiple generators of the annihilator:
+    \begin{itemize}
+        \item Copy the cores $k$ times with additional selection variables
+        \item Get joint representation of all subgroups with annihilators generated up to $k$ generators
+    \end{itemize}
+
+    Cases of empirical distributions different from subgroup encodings:
+    \begin{itemize}
+        \item Investigate error sensitivity
+        \item Compute uniform concentration bounds for empirical distributions to be close
+    \end{itemize}
+
+
+\end{frame}
+
+
+
+
+\begin{frame}{Example: Parity-checking codes}
+
+    In the case $\catdimof{\catenumerator}=2$ we study codeword subgroups
+    \begin{align*}
+        \gensubgroup\subset\bigtimes_{\catenumeratorin}\cyclicgroupof{2}
+    \end{align*}
+    \begin{itemize}
+        \item Find a set of generators of the annihilator $\gensubgroup^{\annihilatorsymbol}$
+        \item To each generator build an edge $\edge\subset[\catorder]$ of the $1$ positions
+    \end{itemize}
+    Each subgroup encoding is then decomposed is
+    \begin{align*}
+        \onehotmapofat{\gensubgroup}{\shortcatvariables}
+        =
+        \contractionof{
+            \{\bigoplus[\catvariableof{\edge}] \wcols \edgein\}
+        }{\shortcatvariables}
+        %\bigoplus[\{\catvariableof{\catenumerator}\wcols \thirdcatindexof{\catenumerator}=1\}]
+        %\otimes
+        %\onesat{\{\catvariableof{\catenumerator}\wcols \thirdcatindexof{\catenumerator}=0\}}
+    \end{align*}
+
+    Where
+    \begin{align*}
+        \bigoplus[\indexedcatvariableof{\edge}]
+        =\begin{cases}
+             1 & \ifspace \sum_{\catenumerator\in\edge}\catindexof{\catenumerator} = 0 \modspace 2 \\
+             0 & \elsetext \, .
+        \end{cases}
+    \end{align*}
+
+    These tensors are further decomposed in a $\ttformat$ format as
+    \stantikzpic{
+        \drawhblock{0}{0}{3}{$\bigoplus$}
+
+        \drawtdwire{-2}{-1}{$\catvariableof{0}$}
+        \drawtextnode{0}{-2}{\colorlabelsize $\cdots$}
+        \drawtdwire{2}{-1}{$\catvariableof{\catorder-1}$}
+
+        \drawtextnode{5}{0}{$=$}
+        \begin{scope}[shift={(8,0)}]
+
+            \drawvariabledot{0}{0}
+            \draw (0,-1) -- (0,0);
+            \draw (0,0) -- (1,0);
+            \drawtdwire{0}{-1}{$\catvariableof{0}$}
+            \drawrdwire{3}{0}{$\headvariableof{0}$}
+            \drawsmalltensor{4}{0}{$\bencodingof{\oplus}$}
+            \drawtdwire{4}{-1}{$\catvariableof{1}$}
+            \drawrdwire{7}{0}{$\headvariableof{1}$}
+
+            \drawsmalltensor{8}{0}{$\bencodingof{\oplus}$}
+            \drawtdwire{8}{-1}{$\catvariableof{2}$}
+            \drawrdwire{11}{0}{$\headvariableof{2}$}
+
+            \drawtextnode{12}{0}{\colorlabelsize $\cdots$}
+            \drawrdwire{15}{0}{$\headvariableof{\catorder-2}$}
+            \drawsmalltensor{16}{0}{$\bencodingof{\oplus}$}
+
+            \drawtdwire{16}{-1}{$\catvariableof{\catorder-1}$}
+            \drawtdwire{16}{3}{$\headvariableof{\catorder-1}$}
+
+            \drawsmalltensor{16}{4}{$\fbasis$}
+
+        \end{scope}
+
+    }
+
+    {\bf Interpretation:} Subgroups correspond with codeword indicators in parity checking codes.
+\end{frame}
+
+
+
+
+
+
+
+

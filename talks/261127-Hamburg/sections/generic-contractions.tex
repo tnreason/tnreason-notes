@@ -1,0 +1,262 @@
+\section{{\bf Quadratic Speedup:} Quantum rejection sampling for contractions}
+
+\begin{frame}{Toy accounting system}
+    \begin{block}{Toy accounting system}
+        Assume you want to book one of two accounts $\mathrm{A1}$ and $\mathrm{A2}$ depending on a feature $\mathrm{F}$ of an invoice, based on two rules:
+        \begin{itemize}
+            \item \textcolor{\concolor}{Exactly one account must be booked.}
+            \item \textcolor{\probcolor}{If feature $\mathrm{F}$ is present on the invoice, the account $\mathrm{A1}$ is typically booked.}
+        \end{itemize}
+    \end{block}
+
+    \begin{itemize}
+        \item {Accounting rules} are formalised in propositional logics, triggered by receipts properties.
+        \item These rules can either be \textcolor{\concolor}{hard restrictions}, or \textcolor{\probcolor}{prone to exceptions}.
+    \end{itemize}
+
+    \begin{center}
+        \bf We propose tensor (networks) to represent hard and soft accounting rules in a unified framework.
+    \end{center}
+
+\end{frame}
+
+
+\begin{frame}{Factored representations lead to tensors}
+
+    {\bf Factored representations}
+                contain variables $\shortcatvariables=(\catvariableof{0},\ldots,\catvariableof{\catorder\shortminus1})$, each with a finite set of states $[\catdimof{\catenumerator}]=\{0,\ldots,\catdimof{\catenumerator}-1\}$.
+                The set of states is then the cartesian product
+                \begin{align*}
+                    \facstates = \{0,\ldots,\catdimof{0}\} \times \ldots \times \{0,\ldots,\catdimof{\atomorder\shortminus1}\} \, .
+                \end{align*}
+
+                    {\bf Information about the system} (e.g. possibility or uncertainty of a state) is stored in a \emph{tensor}
+                \begin{align*}
+                    \hypercorewith \defcols \facstates \rightarrow \rr
+                \end{align*}
+                where we denote its coordinates by $\hypercorewith(\shortcatindices)=\hypercoreat{\indexedshortcatvariables}$.
+                We represent tensors by diagrams with legs decorated by the variables:
+                \begin{center}
+                    \stantikzpic{
+                        \drawtensorblock{2}{-2}{3}{$\hypercore$}
+                        \draw (0,-3)--(0,-5) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
+                        \draw (1.5,-3)--(1.5,-5) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
+                        \drawtextnode{3}{-4}{\colorlabelsize $\cdots$}
+                        \drawvwire{4}{-3}{$\catvariableof{\catorder\shortminus1}$}
+                    }
+                \end{center}
+\end{frame}
+
+\begin{frame}{Tensor network decompositions}
+
+    To overcome the curse of dimensionality, tensors $\extnetat{\nodevariables}$ are decomposed into core tensors $\hypercoreofat{\edge}{\catvariableof{\edge}}$.
+    Tensor networks on hypergraphs $\graph=(\nodes,\edges)$ are factorizations
+    \begin{align*}
+        \extnetat{\indexedcatvariableof{\nodes}}
+        = \prod_{\edgein}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}} \, .
+    \end{align*}
+
+        {\bf Example:} Tensor-Train (TT) format with hidden variables $\decvariableof{[\catorder-1]}$ (to be summed over).
+    \begin{center}
+        \input{tikz/tt-format}
+    \end{center}
+
+        {\bf Beyond black-boxes:} Hypergraphs encode symbolic structure.
+    \begin{itemize}
+        \item Probabilistic perspective: \emph{Conditional independencies}.
+        \item Neural and logical perspective: \emph{Function decompositions}.
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Toy accounting system as a \CompActNet{}}
+
+    We represent the toy accounting system as a \ComputationActivationNetwork{}:
+    \begin{center}
+        \input{tikz/toy-accounting-network.tex}
+    \end{center}
+
+    \begin{itemize}
+        \item The hard activation vector $\textcolor{\concolor}{\coloredmatrixof{0 \\ 1}{\headvariableof{A1\oplus A2}}}$ ensures that the first rule is always true.
+        \item The soft activation vector $\textcolor{\probcolor}{\coloredmatrixof{1 \\ \expof{\canparam}}{\headvariableof{F\oplus A1}}}$ introduces the trainable parameter $\canparam\in\rr$ controlling the satisfaction probability of the second rule.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Inference by contractions}
+    Contractions of tensor networks $\extnetasset$ keeping $\secnodes\subset\nodes$ open are tensors $\contractionof{\extnetasset}{\catvariableof{\secnodes}}$ with coordinates
+    \begin{align*}
+        \contractionof{\extnetasset}{\indexedcatvariableof{\secnodes}}
+        =\sum_{\catindexof{\nodes/\secnodes}} \prod_{\edgein} \hypercoreofat{\edge}{\indexedcatvariableof{\edge}} \, .
+    \end{align*}
+
+    % \begin{block}{Main inference principle}
+    %     Model inference amounts to tensor network contractions.
+    % \end{block}
+
+    \begin{itemize}
+        \item \emph{Probabilistic inference:} Contractions are marginal probabilities.
+        \item \emph{Logical inference:} Contractions are model counts, which decide entailment.
+    \end{itemize}
+
+        {\bf Example:} Distribution of $\catvariableof{A1}$ and $\catvariableof{A2}$ conditioned on $\catvariableof{F}=0$ is parallel to
+    \begin{center}
+        \input{tikz/toy-accounting-reasoning}
+    \end{center}
+%        More advanced inference schemes:
+%        \begin{itemize}
+%            \item Parameter estimation: Moments in an inner loops, which are iteratively matched.
+%            \item Expectation propagation: Approximation framework for contractions by orchestration of efficient inference steps.
+%        \end{itemize}
+
+\end{frame}
+
+
+\begin{frame}{Contractions by quantum circuits: \\
+Generic receipt}
+
+    Representation challenges:
+    \begin{itemize}
+        \item Quantum gates are unitary tensors
+        \item Unitaries need to be aligned in an directed circuit
+    \end{itemize}
+
+    Approach:
+    \begin{itemize}
+        \item Find generic mappings from tensors to representable tensors: {\bf Augmentation} by ancilla variables and representation by quantum gates
+        \item Retrieve original tensors by conditioning on specific states of the ancilla variables: {\bf Rejection sampling}
+        \item Apply Grover iterations to achieve quadratic speedups in sampling
+    \end{itemize}
+
+    \begin{block}{Approximation of generic contractions}
+        \begin{itemize}
+            \item Expectation of accepted samples is the contraction
+            \item Averages of measurements concentrate at the expectation
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}{1. Step: Augmentation by ancilla variables}
+    \input{tikz/markov-network-augmentation}
+\end{frame}
+
+\begin{frame}{2. Step: Quantum circuit representation}
+    Applying a known scheme\footnote{Low et al: Quantum Inference on Bayesian Networks, Phys. Rev. A 89, 062315} we can represent conditional probability distributions as controlled rotations:
+    \begin{center}
+        \input{tikz/directed_to_circuit.tex}
+    \end{center}
+    \vspace{-0.5cm}
+    Here the ancilla qubit is rotated by $\anaugmentationof{\acceptanceprob\cdot\hypercoreof*{\edge}}$ as:
+    \begin{align*}
+        &\anaugmentationofat{\acceptanceprob\cdot\hypercoreof{\edge}}{\cavariable{\insymbol},\cavariable{\outsymbol},\indexedcatvariableof{\edge}} \\
+        &\quad = \yrotationofat{
+            2 \cdot \mathrm{cos}^{-1}\left(\sqrt{1-\acceptanceprob\cdot \hypercoreofat{\edge}{\indexedcatvariableof{\edge}}}\right)
+        }{\cavariable{\insymbol},\cavariable{\outsymbol}}
+    \end{align*}
+        {\bf Grover iterations} to amplify the acceptance event $\avariableof{[r]}=\onetuple{[r]}$ provide a \emph{quadratic speedup in rejection sampling}.
+
+\end{frame}
+
+
+\begin{frame}{Improving sparsity: Basis encodings}
+
+    {\bf Aim:}
+                Find tensor network decompositions based on circuit graphs.
+
+                We define the \emph{basis encoding} of a function
+                \begin{align*}
+                    \exformula \defcols \bigtimes_{\catenumeratorin} [\catdimof{\catenumerator}]
+                    \rightarrow \bigtimes_{\selindexin} [\catdimof{\selindex}]
+                \end{align*}
+                \vspace{-0.4cm} \\
+                as the sum over one-hot encodings
+                \begin{align*}
+                    \bencodingofat{\exformula}{\headvariables,\shortcatvariables}
+                    = \sum_{\shortcatindicesin} \onehotmapofat{\exformula(\shortcatindices)}{\headvariables}
+                    \otimes \onehotmapofat{\shortcatindices}{\shortcatvariables} \, .
+                \end{align*}
+
+                    {\bf Basis calculus:} Contraction with encoded input yields the encoded output.
+                \begin{align*}
+                    \sum_{\shortcatindicesin} \bencodingofat{\exformula}{\headvariables,\indexedshortcatvariables}\cdot\onehotmapofat{\shortcatindices}{\indexedshortcatvariables}
+                    = \onehotmapofat{\exformula(\shortcatindices)}{\headvariables}
+                \end{align*}
+                \vspace{-0.5cm}
+                \begin{center}
+                    \input{tikz/basis-calculus}
+                \end{center}
+\end{frame}
+
+
+%    \begin{frame}{Sparsity by tensor network decompositions}
+%
+%        We represent functions between factored state sets by their \emph{basis encodings}
+%        \begin{align*}
+%            \bencodingofat{\exformula}{\headvariables,\shortcatvariables}
+%            = \sum_{\shortcatindicesin} \onehotmapofat{\exformula(\shortcatindices)}{\headvariables}
+%            \otimes \onehotmapofat{\shortcatindices}{\shortcatvariables}
+%        \end{align*}
+%
+%        \begin{block}{Main sparsity principle}
+%            Any decomposition of a function is reflected in a tensor network decomposition of the basis encoding.
+%        \end{block}
+%
+%        \begin{minipage}{0.45\textwidth}
+%            {\bf Example:}
+%            The basis encoding of $\formulaat{\catvariableof{[3]}} = (\catvariableof{0} \lor \catvariableof{1}) \land \lnot \catvariableof{2}$ is decomposed as:
+%        \end{minipage}
+%        \begin{minipage}{0.45\textwidth}
+%            \begin{center}
+%                \input{tikz/formula-decomposition}
+%            \end{center}
+%        \end{minipage}
+%
+%    \end{frame}
+
+\begin{frame}{\ComputationActivationNetworks{} (\CompActNets{})}
+    A novel tensor network architecture captures logical and probabilistic models\footnote{\tiny Goessmann, Schütte, Fröhlich and Eigel: A tensor network formalism for neuro-symbolic AI, arXiv:2601.15442}:
+    \begin{center}
+        \input{tikz/can-explanation}
+    \end{center}
+
+\end{frame}
+
+
+
+
+\begin{frame}{Quantum inference}
+
+    Basis encodings are close to oracle operators:
+    \input{tikz/bencoding-computation-circuit}
+    \begin{center}
+        \bf Similar sparsity schemes enable efficient circuit decompositions!
+    \end{center}
+
+\end{frame}
+
+
+\begin{frame}{Decomposition sparsity}
+    The oracle of the composition of Boolean functions decomposes as:
+    \input{tikz/oracle-decomposition-sparsity}
+    This can be easily deduced from basis encoding properties!
+\end{frame}
+
+\begin{frame}{Concatenation sparsity}
+    Concatenating two oracles of Boolean functions results in the oracle of their mod 2 sum:
+    \begin{center}
+        \input{tikz/oracle-mod2-sum-sparsity}
+    \end{center}
+
+    \begin{center}
+        {\bf Based on these sparsity principles, we find more efficient circuits compared to the generic scheme from [Low et al.]!}
+    \end{center}
+\end{frame}
+
+
+\begin{frame}{Example: Toy accounting system}
+    %The toy accounting system can be sampled by the circuit:
+    \begin{center}
+        \input{tikz/toy-accounting-circuit}
+    \end{center}
+        {Rejecting $(\avariableof{0},\avariableof{1})\neq(1,1)$ results in samples of the toy accounting distribution.}
+
+\end{frame}

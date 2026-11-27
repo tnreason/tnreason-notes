@@ -1,0 +1,473 @@
+\section{Structure learning}
+
+\begin{frame}{Learning propositional formulas}
+
+    \begin{block}{Problem: Find the most often satisfied formula}
+        Having a set of propositional formulas $\{\formulaofat{\selindex}{\shortcatvariables}\wcols\selindexin\}$ and a dataset $\{\shortcatindices^{\datindex}\wcols\datindexin\}$, we want to find the formula $\formulaofat{\selindex}{\shortcatvariables}$ which is most often satisfied by the dataset, that is:
+        \begin{align*}
+            \argmax_{\selindexin} \sum_{\datindexin} \formulaofat{\selindex}{\shortcatvariables=\shortcatindices^{\datindex}} \, .
+        \end{align*}
+    \end{block}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+        {\bf 1. Step:}
+            Joint representation of the formulas
+            \stantikzpic{
+
+                \drawhblock{0}{0}{3}{$F$}
+                \drawvwire{-2}{-1}{$\catvariableof{0}$}
+                \drawtextnode{0.5}{-2}{\colorlabelsize $\cdots$}
+                \drawvwire{2}{-1}{$\catvariableof{\catorder-1}$}
+                \drawhwire{3}{0}{$\selvariable$}
+
+            }
+            {\it Necessity for decomposition!}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+        {\bf 2. Step:}
+            Objectives by contractions enable tensor network algorithms
+            \stantikzpic{
+                ´
+                \drawhblock{0}{0}{3}{$F$}
+                \drawvwire{-2}{-1}{$\catvariableof{0}$}
+
+                \drawtextnode{0.5}{-2}{\colorlabelsize $\cdots$}
+                \drawvwire{2}{-1}{$\catvariableof{\catorder-1}$}
+                \drawhwire{3}{0}{$\selvariable$}
+                \drawhblock{0}{-4}{3}{$\empdistribution$}
+
+            }
+        \end{column}
+    \end{columns}
+
+
+\end{frame}
+
+
+
+\begin{frame}{1. Step: Formula selecting networks}
+
+    To represent the hypothesis
+    \begin{align*}
+        \{\formulaofat{\selindex}{\shortcatvariables}\wcols\selindexin\}
+    \end{align*}
+    we define a tensor $F[\shortcatvariables,\selvariable]$ with the slices to $\selindexin$ by
+    \begin{align*}
+        F[\shortcatvariables,\indexedselvariable]
+        = \formulaofat{\selindex}{\shortcatvariables}
+        \, .
+    \end{align*}
+
+
+    In the diagrammatic representation this is:
+    \stantikzpic{
+        \drawhblock{0}{0}{3}{$F$}
+        \drawvwire{-2}{-1}{$\catvariableof{0}$}
+        \drawtextnode{0.5}{-2}{\colorlabelsize $\cdots$}
+        \drawvwire{2}{-1}{$\catvariableof{\catorder-1}$}
+        \drawhwire{3}{0}{$\selvariable$}
+    }
+
+
+\end{frame}
+
+
+\begin{frame}{Example: Connective selecting tensor}
+
+    The propositional formulas
+    \begin{align*}
+        \{ \catvariableof{0}\land\catvariableof{1},\catvariableof{0}\lor\catvariableof{1}, \catvariableof{0}\impbincon\catvariableof{1} \}
+    \end{align*}
+    are represented in the connective selecting tensor:
+    \stantikzpic{
+        \drawtextnode{0}{0}{
+            $\begin{pmatrix}
+                 0 & 0 \\
+                 0 & 1
+            \end{pmatrix}$
+        }
+        \drawtextnode{4}{1}{
+            $\begin{pmatrix}
+                 0 & 1 \\
+                 1 & 1
+            \end{pmatrix}$
+        }
+        \drawtextnode{8}{2}{
+            $\begin{pmatrix}
+                 1 & 1 \\
+                 0 & 1
+            \end{pmatrix}$
+        }
+    }
+
+    For composability, we use basis encodings of the selection maps:
+
+    \stantikzpic{
+        \drawtdwire{0}{3}{$\headvariable$}
+        \drawhblock{0}{0}{3}{$\bencodingof{\cselectionmap}$}
+        \drawtdwire{-2}{-1}{$\catvariableof{0}$}
+        \drawtdwire{2}{-1}{$\catvariableof{1}$}
+        \drawldwire{3}{0}{$\selvariable$}
+    }
+
+\end{frame}
+
+\begin{frame}{Example: Atom selecting tensor}
+    The set of atomic formulas
+    \begin{align*}
+        \{ \catvariableof{0},\catvariableof{1},\ldots,\catvariableof{\catorder-1} \}
+    \end{align*}
+    are selected by a tensor network of tensors
+    \begin{align*}
+        \hypercoreofat{\catenumerator}{\headvariable,\catvariableof{\catenumerator},\selvariable}
+        = \onesat{\headvariable,\catvariableof{\catenumerator}} \otimes (\onesat{\selvariable}-\onehotmapofat{\catenumerator}{\selvariable})
+        + \identityat{\headvariable,\catvariableof{\catenumerator}} \otimes \onehotmapofat{\catenumerator}{\selvariable}
+        \, .
+    \end{align*}
+    In the diagrammatic representation this is:
+    \stantikzpic{
+        \begin{scope}[shift={(-10,0)}]
+            \drawtdwire{0}{3}{$\headvariable$}
+            \drawhblock{0}{0}{3}{$\bencodingof{\vselectionmap}$}
+            \drawtdwire{-2}{-1}{$\catvariableof{0}$}
+            \drawtextnode{0.5}{-2}{\colorlabelsize $\cdots$}
+            \drawtdwire{2}{-1}{$\catvariableof{\catorder-1}$}
+            \drawtextnode{5}{0}{$=$}
+        \end{scope}
+
+        \drawvwire{5}{6}{$\headvariable$}
+        \drawvariabledot{5}{4}
+        \draw (0,1) to [bend right = -20] (5,4);
+        \draw (10,1) to [bend right = 20] (5,4);
+        \drawsmalltensor{0}{0}{$\hypercoreof{0}$}
+        \drawvwire{0}{-1}{$\catvariableof{0}$}
+
+        \drawtextnode{5}{0}{\colorlabelsize $\cdots$}
+
+        \drawsmalltensor{10}{0}{$\hypercoreof{\catorder-1}$}
+        \drawvwire{10}{-1}{$\catvariableof{\catorder-1}$}
+
+        \draw (1,0) to [bend right = -20] (13,2);
+        \draw (11,0) to [bend right = 20] (13,2);
+        \drawvariabledot{13}{2}
+        \drawhwire{13}{2}{$\selvariable$}
+    }
+
+\end{frame}
+
+\begin{frame}{Combination of formula selecting tensors}
+
+    Using basis calculus, we can combine the connective selecting tensor and the atom selecting tensor.
+    \begin{align*}
+        \bigcup_{\catenumeratorin}\{\catvariableof{\catenumerator}\land\catvariableof{\catorder},\catvariableof{\catenumerator}\lor\catvariableof{\catorder},\catvariableof{\catenumerator}\impbincon\catvariableof{\catorder}\}
+    \end{align*}
+    This is a contraction of a connective selection tensor with an atom selection tensor:
+    \stantikzpic{
+        \drawtdwire{0}{3}{$\headvariable$}
+        \drawhblock{0}{0}{3}{$\bencodingof{\cselectionmap}$}
+        \drawtdwire{-2}{-1}{}
+        \drawtdwire{2}{-1}{$\catvariableof{\catorder}$}
+        \drawldwire{3}{0}{$\selvariableof{\cselectionsymbol}$}
+
+        \drawtextnode{11.5}{0.25}{$\leftarrow$ \emph{Selection of a connective}}
+
+        \begin{scope}[shift={(-7,-7)}]
+
+            %\drawvwire{5}{6}{$\headvariable$}
+            \drawvariabledot{5}{4}
+            \draw (0,1) to [bend right = -20] (5,4);
+            \draw (10,1) to [bend right = 20] (5,4);
+            \drawsmalltensor{0}{0}{$\hypercoreof{0}$}
+            \drawvwire{0}{-1}{$\catvariableof{0}$}
+
+            \drawtextnode{5}{0}{\colorlabelsize $\cdots$}
+
+            \drawsmalltensor{10}{0}{$\hypercoreof{\catorder-1}$}
+            \drawvwire{10}{-1}{$\catvariableof{\catorder-1}$}
+
+            \draw (1,0) to [bend right = -20] (13,2);
+            \draw (11,0) to [bend right = 20] (13,2);
+            \drawvariabledot{13}{2}
+            \drawhwire{13}{2}{$\selvariableof{\vselectionsymbol}$}
+
+            \drawtextnode{20.5}{2.25}{$\leftarrow$ \emph{Selection of an atom}}
+
+        \end{scope}
+
+    }
+
+\end{frame}
+
+\begin{frame}{Why tensor networks?}
+
+    {\bf Sparsity by tensor network decompositions:}
+    \begin{itemize}
+        \item Exploit common structure in the formulas
+        \item Combine different selectors in tensor networks
+    \end{itemize}
+
+        {\bf Inference by contractions:}
+    \begin{itemize}
+        \item Satisfaction rates of formulas
+        \item Likelihood gradients
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Extension: First-order logic}
+
+    In first-order logic, formulas contain term variables $\indvariable$ enumerating the objects of a model.
+    \medskip
+    {\bf Further representation possibilities:}
+    \begin{itemize}
+        \item Selection of predicates with term variables instead of propositional atoms
+        \item Selection of constants to bind term variables
+    \end{itemize}
+        {\bf Re-interpretation of data:}
+    \begin{itemize}
+        \item Often a single first-order logic world is observed (e.g. a Knowledge Graph)
+        \item Datapoints are formed by tuples of objects
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Constant selector}
+
+    Approach to handle objects in FOL worlds:
+    \begin{itemize}
+        \item Enumeration of all constants by $[\inddim]$ and a term variable $\indvariable$.
+        \item Contractions with one-hot encoded constant to bind the term variable
+    \end{itemize}
+
+    If all constants can be selected, the selection is performed by a delta tensor:
+    \stantikzpic{
+        \drawsmalltensor{0}{0}{$\bencodingof{\cselectionmap}$}
+        \drawtdwire{0}{3}{$\indvariable$}
+        \drawldwire{1}{0}{$\selvariable$}
+
+        \drawtextnode{5}{0}{$=$}
+        \begin{scope}[shift={(10,0)}]
+            \drawvariabledot{0}{0}
+            \drawtdwire{0}{2}{$\indvariable$}
+            \drawldwire{0}{0}{$\selvariable$}
+        \end{scope}
+
+    }
+
+
+\end{frame}
+
+\begin{frame}{Example: Chain rules}
+
+    \only<1>{
+        Let us consider rules with a chain structure:
+        \begin{align*}
+            \formulaofat{0}{\indvariableof{0},\indvariableof{1}} \land \ldots \formulaofat{n-1}{\indvariableof{n-1},\indvariableof{n}}
+            \rightarrow \formulaofat{n}{\indvariableof{0},\indvariableof{n}}
+        \end{align*}
+        The assumptions can be interpreted based on tensor networks:
+        \begin{itemize}
+            \item {\bf Chain-like structure:} Successive premises share a single common term variable $\indvariableof{\catenumerator}$. \\
+            \emph{Translates into a TT-like decomposition format.}
+            \item {\bf Independent selection:} Each premise can be selected independently of the others from a set of formulas. \\
+            \emph{Translates into the folding of the selection variable $\selvariable$ into a sequence $\selvariableof{0},\ldots,\selvariableof{n}$}
+        \end{itemize}
+
+    }
+    \only<2>{
+        We get the tensor network representation of the hypothesis:
+        \stantikzpic{
+
+            \drawtdwire{0}{3}{}
+            \drawhblock{0}{0}{2}{$\bencodingof{\formulaof{0}}$}
+            \draw[->-] (3,-2) to [bend right = 30] (2,0);
+            \drawtextnode{2.75}{0.25}{\colorlabelsize $\selvariableof{0}$}
+
+            \draw[->-] (-1.5,-4) -- (-1.5,-1);
+            \drawtdwire{-1.5}{-4}{}
+            \drawtextnode{-2.25}{-5}{\colorlabelsize $\indvariableof{0}$}
+            \drawvariabledot{-1.5}{-4}
+            \draw[->-] (-1.5,-4) to [bend right=70] (21.5,-1);
+%        \drawtdwire{3}{-4}{$\indvariableof{1}$}
+
+            \draw[->-] (3,-4) to [bend right = -20] (1.5,-1);
+            \drawvariabledot{3}{-4}
+            \drawtdwire{3}{-4}{$\indvariableof{1}$}
+            \draw[->-] (3,-4) to [bend right = 20] (4.5,-1);
+
+
+            \drawtdwire{6}{3}{}
+            \drawhblock{6}{0}{2}{$\bencodingof{\formulaof{1}}$}
+            \drawtextnode{8.75}{0.25}{\colorlabelsize $\selvariableof{1}$}
+            \draw[->-] (9,-2) to [bend right = 30] (8,0);
+
+            \draw[->-] (9,-4) to [bend right = -20] (7.5,-1);
+            \drawvariabledot{9}{-4}
+            \drawtdwire{9}{-4}{$\indvariableof{2}$}
+%        \draw[->-] (9,-4) to [bend right = 20] (10.5,-1);
+
+            \drawtextnode{10}{-1}{$\cdots$}
+
+            \drawtextnode{10}{-3}{$\cdots$}
+
+            %\draw[->-] (11,-4) to [bend right = -20] (9.5,-1);
+            \drawvariabledot{11}{-4}
+            \drawtdwire{11}{-4}{$\indvariableof{n-1}$}
+            \draw[->-] (11,-4) to [bend right = 20] (12.5,-1);
+
+            \draw[->-] (17,-4) to [bend right = -20] (15.5,-1);
+            \drawvariabledot{17}{-4}
+            \drawtdwire{17}{-4}{$\indvariableof{n}$}
+            \draw[->-] (17,-4) to [bend right = 20] (18.5,-1);
+
+            \drawtdwire{14}{3}{}
+            \drawhblock{14}{0}{2}{$\bencodingof{\formulaof{n-1}}$}
+            \drawtextnode{16.75}{0.25}{\colorlabelsize $\selvariableof{n-1}$}
+            \draw[->-] (17,-2) to [bend right = 30] (16,0);
+
+            \drawhblock{20}{0}{2}{$\bencodingof{\formulaof{n}}$}
+            \drawtextnode{22.75}{0.25}{\colorlabelsize $\selvariableof{n}$}
+            \draw[->-] (23,-2) to [bend right = -30] (22,0);
+
+            \drawtdwire{7}{7}{}
+            \drawhblock{7}{4}{8}{$\bencodingof{\land}$}
+
+            \drawsmalltensor{14}{12}{$\tbasis$}
+            \drawtdwire{14}{11}{}
+            \drawhblock{14}{8}{8}{$\bencodingof{\impbincon}$}
+            \drawtdwire{20}{7}{}
+            \draw (20,1) -- (20,5);
+
+        }
+    }
+    \only<3>{
+        \red{ Adjustment: Select a constant for the term variable $\indvariableof{0}$}
+        \stantikzpic{
+            \drawtdwire{0}{3}{}
+            \drawhblock{0}{0}{2}{$\bencodingof{\formulaof{0}}$}
+            \draw[->-] (3,-2) to [bend right = 30] (2,0);
+            \drawtextnode{2.75}{0.25}{\colorlabelsize $\selvariableof{0}$}
+
+            \draw[->-] (-1.5,-4) -- (-1.5,-1);
+            \drawtdwire{-1.5}{-4}{}
+            \drawtextnode{-2.25}{-5}{\colorlabelsize $\indvariableof{0}$}
+            \begin{scope}[red]
+                \drawvariabledot{-1.5}{-6}
+                \drawrdwire{-1.5}{-6}{}
+                \drawtextnode{-2.5}{-7}{\colorlabelsize $\selvariableof{\vselectionsymbol}$}
+            \end{scope}
+
+            \drawvariabledot{-1.5}{-4}
+            \draw[->-] (-1.5,-4) to [bend right=70] (21.5,-1);
+%        \drawtdwire{3}{-4}{$\indvariableof{1}$}
+
+            \draw[->-] (3,-4) to [bend right = -20] (1.5,-1);
+            \drawvariabledot{3}{-4}
+            \drawtdwire{3}{-4}{$\indvariableof{1}$}
+            \draw[->-] (3,-4) to [bend right = 20] (4.5,-1);
+
+
+            \drawtdwire{6}{3}{}
+            \drawhblock{6}{0}{2}{$\bencodingof{\formulaof{1}}$}
+            \drawtextnode{8.75}{0.25}{\colorlabelsize $\selvariableof{1}$}
+            \draw[->-] (9,-2) to [bend right = 30] (8,0);
+
+            \draw[->-] (9,-4) to [bend right = -20] (7.5,-1);
+            \drawvariabledot{9}{-4}
+            \drawtdwire{9}{-4}{$\indvariableof{2}$}
+%        \draw[->-] (9,-4) to [bend right = 20] (10.5,-1);
+
+            \drawtextnode{10}{-1}{$\cdots$}
+
+            \drawtextnode{10}{-3}{$\cdots$}
+
+            %\draw[->-] (11,-4) to [bend right = -20] (9.5,-1);
+            \drawvariabledot{11}{-4}
+            \drawtdwire{11}{-4}{$\indvariableof{n-1}$}
+            \draw[->-] (11,-4) to [bend right = 20] (12.5,-1);
+
+            \draw[->-] (17,-4) to [bend right = -20] (15.5,-1);
+            \drawvariabledot{17}{-4}
+            \drawtdwire{17}{-4}{$\indvariableof{n}$}
+            \draw[->-] (17,-4) to [bend right = 20] (18.5,-1);
+
+            \drawtdwire{14}{3}{}
+            \drawhblock{14}{0}{2}{$\bencodingof{\formulaof{n-1}}$}
+            \drawtextnode{16.75}{0.25}{\colorlabelsize $\selvariableof{n-1}$}
+            \draw[->-] (17,-2) to [bend right = 30] (16,0);
+
+            \drawhblock{20}{0}{2}{$\bencodingof{\formulaof{n}}$}
+            \drawtextnode{22.75}{0.25}{\colorlabelsize $\selvariableof{n}$}
+            \draw[->-] (23,-2) to [bend right = -30] (22,0);
+
+            \drawtdwire{7}{7}{}
+            \drawhblock{7}{4}{8}{$\bencodingof{\land}$}
+
+            \drawsmalltensor{14}{12}{$\tbasis$}
+            \drawtdwire{14}{11}{}
+            \drawhblock{14}{8}{8}{$\bencodingof{\impbincon}$}
+            \drawtdwire{20}{7}{}
+            \draw (20,1) -- (20,5);
+
+        }
+    }
+\end{frame}
+
+\begin{frame}{Extension: Contrastive divergence}
+
+    Situation:
+    \begin{itemize}
+        \item We have a current model $\currentdistribution$ and observations $\empdistribution$.
+        \item Learn one formula from a set $F$ to improve the model.
+    \end{itemize}
+
+        {\bf Gradient heuristic:}
+    \begin{itemize}
+        \item Add the feature with the steepest likelihood gradient.
+        \item Gradients can be computed by contractions with empirical and current distributions.
+    \end{itemize}
+    Interpretation: \emph{Learning with the contrastive divergence between data and model}
+
+    \medskip
+    This amounts to searching the maximal coordinate in the contraction:
+    \stantikzpic{
+
+        \drawhblock{0}{0}{3}{$F$}
+        \drawvwire{-2}{-1}{$\catvariableof{0}$}
+
+        \drawtextnode{0.5}{-2}{\colorlabelsize $\cdots$}
+        \drawvwire{2}{-1}{$\catvariableof{\catorder-1}$}
+        \drawhwire{3}{0}{$\selvariable$}
+        \drawhblock{0}{-4}{3}{$\empdistribution-\currentdistribution$}
+
+    }
+
+\end{frame}
+
+\begin{frame}{Extension: Data extraction by SPARQL queries}
+
+    So far: Empirical distributions are averages of one-hot encoded datapoints $\shortcatindices^{\datindex}$
+    \begin{align*}
+        \empdistributionwith
+        = \frac{1}{\datdim}\sum_{\datindexin}\onehotmapofat{\shortcatindices^{\datindex}}{\shortcatvariables}
+    \end{align*}
+
+    Alternative approach on Knowledge Graphs:
+    \begin{itemize}
+        \item Define SPARQL query to define which object tuples form a datapoint
+        \item Get a tensor network representation of the queries as a representation of $\empdistributionwith$
+        \item Contract with hypothesis repesenting tensor network to get the optimization objectives
+    \end{itemize}
+        {\bf Advantage:} Avoid the bottleneck of listing all datapoints
+
+\end{frame}
+
+%\begin{frame}{Adressing the mentioned gasp:}
+%
+%    {\bf Gap I: Expressivity}
+%    \begin{itemize}
+%        \item Hypotheses different from the chain rules can be chosen.
+%        \item Variable selection schemes can be applied.
+%    \end{itemize}
+%
+%
+%\end{frame}

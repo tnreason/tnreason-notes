@@ -55,8 +55,8 @@
 
 \usetikzlibrary{arrows.meta}
 
-\title[Quantum Speedups for Neuro-Symbolic AI]{
-    Quantum Speedups for Neuro-Symbolic AI
+\title[Quantum speedups for Neuro-Symbolic AI]{
+    Quantum speedups for Neuro-Symbolic AI
 }
 \date[November 27, 2026]{November 27, 2026}
 \author[A.~Goessmann]{Alex Goessmann \\ joint work with Janina Schütte, Maximilian Fröhlich and Martin Eigel \\
@@ -80,7 +80,7 @@ arXiv : 2601.15442, 2609.07184}
     \newcommand{\smalltextsize}{\fontsize{8.5}{9.5}\selectfont}
 
     \begin{frame}{%Roadmap: \\
-        Quantum Inference for Neuro-Symbolic AI}
+        Quantum inference for Neuro-Symbolic AI}
 
         \stantikzpic{
             \drawtextnode{10}{8}{\bf Neuro-Symbolic AI}
@@ -91,7 +91,7 @@ arXiv : 2601.15442, 2609.07184}
                 and neural expressivity
             }
             \draw[->] (10,4) -- (10,1);
-            \drawtextnode{7.5}{3}{\smalltextsize Abstraction}
+            \drawtextnode{7.5}{3}{\smalltextsize abstraction}
 
             \only<2->{
                 \node[anchor=center,align=center,fill=blue!20,draw=black,rounded corners=3pt] at (17,3) {
@@ -102,7 +102,7 @@ arXiv : 2601.15442, 2609.07184}
                 };
             }
 
-            \drawtextnode{10}{0}{\bf Tensor Networks}
+            \drawtextnode{10}{0}{\bf Tensor networks}
             \drawtextnode{10}{-1.25}{\tnreason}
             \drawtextnode{10}{-3.5}{
                 \smalltextsize
@@ -120,8 +120,8 @@ arXiv : 2601.15442, 2609.07184}
 
             \only<4->{
                 \draw[->] (15,0) -- (23,0);
-                \drawtextnode{19}{-1}{\smalltextsize Efficiency gain}
-                \drawtextnode{28}{0}{\bf Quantum Circuits}
+                \drawtextnode{19}{-1}{\smalltextsize efficient contractions}
+                \drawtextnode{28}{0}{\bf Quantum circuits}
                 \drawtextnode{28}{-1.25}{\qcreason}
                 \drawtextnode{28}{-6}{
                     \smalltextsize
@@ -131,7 +131,7 @@ arXiv : 2601.15442, 2609.07184}
                     \smalltextsize
                     {\bf Exponential speedup:} \\
                     \smalltextsize
-                    For exotical structure learning problems
+                    For specific structure learning instances
                 }
 
 
@@ -140,18 +140,13 @@ arXiv : 2601.15442, 2609.07184}
 
     \end{frame}
 
-
     \begin{frame}{Outline}
         \tableofcontents
     \end{frame}
-
     \addtocounter{framenumber}{-1}
 
-
-
-
-    \input{sections/can-inference}
-    \input{sections/hidden-subgroup-problem}
+    \input{sections/generic-contractions}
+    \input{sections/qft-hsp}
 
 
     \begin{frame}{Thank you very much for your attention!}

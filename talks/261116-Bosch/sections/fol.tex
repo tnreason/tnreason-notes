@@ -1,0 +1,383 @@
+\section{Tensor networks for structured representations}
+
+\begin{frame}{Tensor networks for structured representations}
+
+    When turning from \emph{factored representations} (e.g. propostional logics) to \emph{structured representations} (e.g. first-order logics) challenges arise:
+    \begin{itemize}
+        \item States of a system contain (varying numbers of) objects
+        \item Formulas contain variables and quantifiers
+    \end{itemize}
+
+    \medskip
+
+    To describe probability distributions over such worlds we encounter:
+    \begin{itemize}
+        \item \emph{Substitution structure:} States itself are described by tensors, using term variables $\indvariable$
+        \item \emph{Semantic structure:} Variables $\catvariable$ enumerate all possible states
+    \end{itemize}
+
+    \begin{center}
+        \bf Which tricks are used to reason in such large spaces?
+    \end{center}
+
+\end{frame}
+
+\begin{frame}{Quantifiers}
+    \begin{itemize}
+        \item
+        Universal quantifiers $\forall f(\indindexof{0},\ldots,\indindexof{\indorder-1})$ translate into contraction equations
+        \stantikzpic{
+
+            \drawtensorblock{0}{0}{3}{$\formula$}
+            \drawvwire{-2}{-1}{$\indvariableof{0}$}
+            \drawtextnode{0}{-2}{\colorlabelsize $\cdots$}
+            \drawvwire{2}{-1}{$\indvariableof{\indorder-1}$}
+            \drawtextnode{5}{0}{$=$}
+            \drawtensorblock{10}{0}{3}{$\ones$}
+
+            \drawvwire{8}{-1}{$\indvariableof{0}$}
+            \drawtextnode{10}{-2}{\colorlabelsize $\cdots$}
+            \drawvwire{12}{-1}{$\indvariableof{\indorder-1}$}
+        }
+        \item  Existential quantifiers $\exists f(\indindexof{0},\ldots,\indindexof{\indorder-1})$ translate into contraction equations
+        \stantikzpic{
+            \drawtensorblock{0}{0}{3}{$\formula$}
+            \drawvwire{-2}{-1}{$\indvariableof{0}$}
+            \drawtextnode{0}{-2}{\colorlabelsize $\cdots$}
+            \drawvwire{2}{-1}{$\indvariableof{\indorder-1}$}
+            \drawtextnode{5}{0}{$\neq$}
+            \drawtensorblock{10}{0}{3}{$\zeros$}
+
+            \drawvwire{8}{-1}{$\indvariableof{0}$}
+            \drawtextnode{10}{-2}{\colorlabelsize $\cdots$}
+            \drawvwire{12}{-1}{$\indvariableof{\indorder-1}$}
+        }
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Unification of contraction equations}
+    \par
+    {\bf Example:} Lifted modus ponens on the formulas
+    \begin{itemize}
+        \item John knows everyone: $\forall z \wcols  Knows(John,z)$
+        \item People knowing each other are friends: $\forall x, y \wcols Knows(x,y) \Rightarrow Friends(x,y)$
+    \end{itemize}
+
+    \only<1>{
+        The formulas are the contraction equations:
+        \stantikzpic{
+            \drawsmalltensor{5}{4}{$\tbasis$}
+            \drawtdwire{5}{3}{$\catvariableof{Knows}$}
+            \drawtensorblock{5}{0}{2}{$\bencodingof{Knows}$}
+            \drawtdwire{3.5}{-1}{$\indvariableof{0}$}
+            \drawtensorblock{3.5}{-4}{1.5}{$\onehotmapof{John}$}
+            \drawtdwire{6.5}{-1}{$\indvariableof{1}$}
+
+            \drawtextnode{8}{0}{$=$}
+
+            \drawtensorblock{11}{0}{1}{$\ones$}
+            \drawtdwire{11}{-1}{$\indvariableof{1}$}
+
+%            \drawtextnode{19}{0}{and}
+
+            \begin{scope}[shift={(18,0)}]
+
+                \drawtensorblock{2.5}{4}{3}{$\impbincon$}
+                \drawtdwire{0}{3}{$\catvariableof{Knows}$}
+                \drawtensorblock{0}{0}{2}{$\bencodingof{Knows}$}
+                \drawtdwire{5}{3}{$\catvariableof{Friends}$}
+                \drawtensorblock{5}{0}{2}{$\bencodingof{Friends}$}
+
+                \draw (1,-3) to[bend right=-20] (-1,-1);
+                \draw (1,-3) to[bend right=20] (4,-1);
+                \drawvariabledot{1}{-3}
+                \drawtdwire{1}{-3}{$\indvariableof{2}$}
+                \draw (4,-3) to[bend right=-20] (1,-1);
+                \draw (4,-3) to[bend right=20] (6,-1);
+                \drawvariabledot{4}{-3}
+                \drawtdwire{4}{-3}{$\indvariableof{3}$}
+
+                \drawtextnode{8}{0}{$=$}
+
+                \drawtensorblock{13}{0}{2}{$\ones$}
+                \drawtdwire{11.5}{-1}{$\indvariableof{2}$}
+                \drawtdwire{14.5}{-1}{$\indvariableof{3}$}
+            \end{scope}
+        }
+    }
+
+
+    \only<2>{
+        We combine them by the tensor product of both sides as
+        \stantikzpic{
+
+            \drawsmalltensor{5}{4}{$\tbasis$}
+            \drawtdwire{5}{3}{$\catvariableof{Knows,0}$}
+            \drawtensorblock{5}{0}{2}{$\bencodingof{Knows}$}
+            \drawtdwire{3.5}{-1}{$\indvariableof{0}$}
+            \drawtensorblock{3.5}{-4}{1.5}{$\onehotmapof{John}$}
+            \drawtdwire{6.5}{-1}{$\indvariableof{1}$}
+
+            \begin{scope}[shift={(10,0)}]
+
+                \drawtensorblock{2.5}{4}{3}{$\impbincon$}
+                \drawtdwire{0}{3}{$\catvariableof{Knows,1}$}
+                \drawtensorblock{0}{0}{2}{$\bencodingof{Knows}$}
+                \drawtdwire{5}{3}{$\catvariableof{Friends}$}
+                \drawtensorblock{5}{0}{2}{$\bencodingof{Friends}$}
+
+                \draw (1,-3) to[bend right=-20] (-1,-1);
+                \draw (1,-3) to[bend right=20] (4,-1);
+                \drawvariabledot{1}{-3}
+                \drawtdwire{1}{-3}{$\indvariableof{2}$}
+                \draw (4,-3) to[bend right=-20] (1,-1);
+                \draw (4,-3) to[bend right=20] (6,-1);
+                \drawvariabledot{4}{-3}
+                \drawtdwire{4}{-3}{$\indvariableof{3}$}
+
+
+            \end{scope}
+
+
+            \drawtextnode{19}{0}{$=$}
+
+            \drawtensorblock{23}{0}{2.5}{$\ones$}
+            \drawtdwire{21}{-1}{$\indvariableof{1}$}
+            \drawtdwire{23}{-1}{$\indvariableof{2}$}
+            \drawtdwire{25}{-1}{$\indvariableof{3}$}
+        }
+    }
+
+    \only<3>{
+        The necessary substitution for the unification of both is $\indvariableof{2}\mapsto$ John and $\indvariableof{1},\indvariableof{3}\mapsto\indvariableof{4}$.
+        This amounts to contraction of both sides with the tensor
+        \stantikzpic{
+            \drawtdwire{-1}{3}{$\indvariableof{1}$}
+            \drawtdwire{1}{3}{$\indvariableof{3}$}
+            \drawtensorblock{0}{0}{1.5}{$\identity$}
+            \drawtdwire{0}{-1}{$\indvariableof{4}$}
+
+            \drawtdwire{3.5}{3}{$\indvariableof{2}$}
+            \drawtensorblock{3.5}{0}{1.5}{$\onehotmapof{John}$}
+        }
+    }
+    \only<4>{
+        We contract this tensor to both sides of the combined contraction equation and get
+        \stantikzpic{
+            \drawsmalltensor{-5}{4}{$\tbasis$}
+            \drawtdwire{-5}{3}{$\catvariableof{Knows,0}$}
+            \drawtensorblock{-5}{0}{2}{$\bencodingof{Knows}$}
+
+            \drawtensorblock{2.5}{4}{3}{$\impbincon$}
+            \drawtdwire{0}{3}{$\catvariableof{Knows,1}$}
+            \drawtensorblock{0}{0}{2}{$\bencodingof{Knows}$}
+            \drawtdwire{5}{3}{$\catvariableof{Friends}$}
+            \drawtensorblock{5}{0}{2}{$\bencodingof{Friends}$}
+
+
+            \draw (1,-3) to[bend right=-10] (-6,-1);
+            \draw (1,-3) to[bend right=-20] (-1,-1);
+            \draw (1,-3) to[bend right=20] (4,-1);
+            \drawvariabledot{1}{-3}
+            \drawtdwire{1}{-3}{$\indvariableof{2}$}
+            \drawtensorblock{1}{-6}{1.5}{$\onehotmapof{John}$}
+
+
+            \draw (4,-3) to[bend right=-10] (-4,-1);
+            \draw (4,-3) to[bend right=-20] (1,-1);
+            \draw (4,-3) to[bend right=20] (6,-1);
+            \drawvariabledot{4}{-3}
+            \drawtdwire{4}{-3}{$\indvariableof{4}$}
+
+            \drawtextnode{9}{0}{$=$}
+
+            \drawtensorblock{13}{0}{1}{$\ones$}
+            \drawtdwire{13}{-1}{$\indvariableof{4}$}
+        }
+    }
+
+    %Now we notice that the computation network of the variables $\catvariableof{Knows,0}$ and $\catvariableof{Knows,1}$ are equivalent (what was the goal of the unification).
+    \only<5>{
+        We simplify the equation to
+        \stantikzpic{
+            \drawsmalltensor{0}{5}{$\tbasis$}
+            \drawtensorblock{4}{5}{2}{$\impbincon$}
+
+            \draw (0,3) to [bend right=20] (3,4);
+            \draw (0,3) -- (0,4);
+
+            \drawvariabledot{0}{3}
+            \drawtdwire{0}{3}{$\catvariableof{Knows}$}
+            \drawtensorblock{0}{0}{2}{$\bencodingof{Knows}$}
+
+            \draw (5,3) -- (5,4);
+            \drawvariabledot{5}{3}
+            \drawtdwire{5}{3}{$\catvariableof{Friends}$}
+            \drawtensorblock{5}{0}{2}{$\bencodingof{Friends}$}
+
+            \draw (1,-3) to[bend right=-20] (-1,-1);
+            \draw (1,-3) to[bend right=20] (4,-1);
+            \drawvariabledot{1}{-3}
+            \drawtdwire{1}{-3}{$\indvariableof{2}$}
+            \drawtensorblock{1}{-6}{1.5}{$\onehotmapof{John}$}
+
+            \draw (4,-3) to[bend right=-20] (1,-1);
+            \draw (4,-3) to[bend right=20] (6,-1);
+            \drawvariabledot{4}{-3}
+            \drawtdwire{4}{-3}{$\indvariableof{4}$}
+
+            \drawtextnode{9}{0}{$=$}
+
+            \begin{scope}[shift={(13,0)}]
+
+                \drawsmalltensor{0}{5}{$\tbasis$}
+                \drawsmalltensor{5}{5}{$\tbasis$}
+
+                \draw (0,3) -- (0,4);
+
+                \drawvariabledot{0}{3}
+                \drawtdwire{0}{3}{$\catvariableof{Knows}$}
+                \drawtensorblock{0}{0}{2}{$\bencodingof{Knows}$}
+
+                \draw (5,3) -- (5,4);
+                \drawvariabledot{5}{3}
+                \drawtdwire{5}{3}{$\catvariableof{Friends}$}
+                \drawtensorblock{5}{0}{2}{$\bencodingof{Friends}$}
+
+                \draw (1,-3) to[bend right=-20] (-1,-1);
+                \draw (1,-3) to[bend right=20] (4,-1);
+                \drawvariabledot{1}{-3}
+                \drawtdwire{1}{-3}{$\indvariableof{2}$}
+                \drawtensorblock{1}{-6}{1.5}{$\onehotmapof{John}$}
+
+                \draw (4,-3) to[bend right=-20] (1,-1);
+                \draw (4,-3) to[bend right=20] (6,-1);
+                \drawvariabledot{4}{-3}
+                \drawtdwire{4}{-3}{$\indvariableof{4}$}
+
+                \drawtextnode{9}{0}{$=$}
+
+                \drawtensorblock{13}{0}{1}{$\ones$}
+                \drawtdwire{13}{-1}{$\indvariableof{4}$}
+            \end{scope}
+
+        }
+    }
+
+    % Here we applied modus ponens on the activation network in the first equation.
+    \only<6>{
+        Restricting the activation network to the variable $\catvariableof{Friends}$ is then the derived formula Friends(John,z) (i.e. John is a friend of everyone):
+
+        \stantikzpic{
+            \drawsmalltensor{5}{5}{$\tbasis$}
+
+            \draw (5,3) -- (5,4);
+            \drawvariabledot{5}{3}
+            \drawtdwire{5}{3}{$\catvariableof{Friends}$}
+            \drawtensorblock{5}{0}{2}{$\bencodingof{Friends}$}
+
+            \drawtdwire{3.5}{-1}{$\indvariableof{2}$}
+            \drawtensorblock{3.5}{-4}{1.5}{$\onehotmapof{John}$}
+
+            \drawtdwire{6.5}{-1}{$\indvariableof{4}$}
+
+            \drawtextnode{9}{0}{$=$}
+
+            \drawtensorblock{13}{0}{1}{$\ones$}
+            \drawtdwire{13}{-1}{$\indvariableof{4}$}
+
+        }
+
+    }
+
+\end{frame}
+
+
+\section{Knowledge Graphs and Queries}
+
+\begin{frame}{Knowledge graphs as order-3 tensors}
+
+    Knowledge graphs can be represented by order-3 tensors, with variables $\indvariableof{s},\indvariableof{p},\indvariableof{o}$ enumerating the nodes:
+
+    \begin{minipage}{0.45\textwidth}
+        \begin{align*}
+            &\kgat{\indexedindvariableof{s},\indexedindvariableof{p},\indexedindvariableof{o}} \\
+            & \quad = \begin{cases}
+                          1 & \text{if the triple }(\indindexof{s},\indindexof{p},\indindexof{0}) \text{ exists} \\
+                          0 & \elsetext
+            \end{cases} \, .
+        \end{align*}
+    \end{minipage}
+    \begin{minipage}{0.25\textwidth}
+        \stantikzpic{
+            \drawtensorblock{0}{0}{2}{$\kg$}
+            \drawvwire{-1.5}{-1}{$\indvariableof{s}$}
+            \drawvwire{0}{-1}{$\indvariableof{p}$}
+            \drawvwire{1.5}{-1}{$\indvariableof{o}$}
+        }
+    \end{minipage}
+
+    \medskip
+    The tensor structure has been exploited to
+    \begin{itemize}
+        \item Train embedding models (RESCAL, ComplEx, DistMult)
+        \item Answer SPARQL queries efficiently (tentris)
+        \item Derive statistical models\footnote{\tiny Nickel et al: A review of relational machine learning for knowledge graphs. Proceedings of the IEEE 104(1):11-33}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Example of a SPARQL query}
+
+    Consider the query selecting individuals $a$ knowing a friend of an individual $c$:
+
+    \begin{lstlisting}
+    SELECT ?a ?c
+    WHERE{
+       ?a exa:knows ?b
+       ?b exa:friends ?c
+    }
+    \end{lstlisting}
+
+    As a tensor network the query is represented as:
+    \stantikzpic{
+
+        \drawvwire{-2.5}{-1}{$\indvariableof{a}$}
+        \drawtensorblock{0}{0}{3}{$\kg$}
+        \drawvwire{0}{-1}{}
+        \drawtensorblock{0}{-4}{1.5}{$\onehotmapof{knows}$}
+
+        \draw (3.5,-2.5) to[bend right= -10] (2.5,-1);
+        \drawvariabledot{3.5}{-2.5}
+        \drawtextnode{3.5}{-3.25}{\colorlabelsize $\indvariableof{b}$}
+        \draw (3.5,-2.5) to[bend right= 10] (4.5,-1);
+
+        \drawtensorblock{7}{0}{3}{$\kg$}
+        \drawvwire{7}{-1}{}
+        \drawtensorblock{7}{-4}{1.5}{$\onehotmapof{friends}$}
+        \drawvwire{9.5}{-1}{$\indvariableof{c}$}
+
+
+    }
+
+
+\end{frame}
+
+
+
+\begin{frame}{Advantages of tensor networks}
+    \par
+    {\bf Efficient storage by tensor network decompositions:}
+    \begin{itemize}
+        \item Distributed storage by tensor formats respecting the queries structure
+        \item Message passing systems to sparsify the tensors
+    \end{itemize}
+
+    \medskip
+
+    {\bf Downstream tasks as tensor network contractions:}
+    \begin{itemize}
+        \item Counting the answers of a query
+        \item Computing the likelihood of a probabilistic relational model
+    \end{itemize}
+
+\end{frame}

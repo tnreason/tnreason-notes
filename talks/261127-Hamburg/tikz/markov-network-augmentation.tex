@@ -1,0 +1,149 @@
+\stantikzpic{
+% \node[anchor=center] (text) at (-3.5,-2) {${a)}$};
+
+    \draw (-1,-1) rectangle (5,-3);
+    \node[anchor=center] (text) at (2,-2) {\corelabelsize $\hypercoreof{0}$};
+    \draw (0,-3)--(0,-5) node[midway,right] {\colorlabelsize $\catvariableof{0}$};
+    \draw (2,-3)--(2,-5) node[midway,right] {\colorlabelsize $\catvariableof{1}$};
+    \draw (4,-3)--(4,-5) node[midway,right] {\colorlabelsize $\catvariableof{2}$};
+
+    \draw (6,-1) rectangle (10,-3);
+    \node[anchor=center] (text) at (8,-2) {\corelabelsize $\hypercoreof{1}$};
+    \draw (7,-3)--(7,-5) node[midway,right] {\colorlabelsize $\catvariableof{2}$};
+    \draw (9,-3)--(9,-5) node[midway,right] {\colorlabelsize $\catvariableof{3}$};
+
+    \draw (11,-1) rectangle (15,-3);
+    \node[anchor=center] (text) at (13,-2) {\corelabelsize $\hypercoreof{2}$};
+    \draw (12,-3)--(12,-5) node[midway,right] {\colorlabelsize $\catvariableof{1}$};
+    \draw (14,-3)--(14,-5) node[midway,right] {\colorlabelsize $\catvariableof{2}$};
+
+    % X1
+    \drawvariabledot{2}{-6}
+    \draw (2,-6) to[bend right=20] (12,-5);
+    \draw (2,-5)--(2,-7);
+
+    \draw (4,-5) to[bend right=20]  (7,-6); % node[midway,left] {\colorlabelsize $\catvariableof{2}$};
+    \draw (14,-5) to[bend right=-10]  (7,-6);
+
+
+    % X2
+    \drawvariabledot{7}{-6}
+    \draw (7,-5) -- (7,-7);
+%
+%    \begin{scope} [shift={(0,-8)}]
+%        \node[anchor=center] (text) at (-3.5,-2) {${c)}$};
+%
+%        \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (X0) at (0,-5) {};
+%        \drawtextnode{0}{-5}{\corelabelsize $\catvariableof{0}$}
+%
+%        \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (X1) at (4,-5) {};
+%        \drawtextnode{4}{-5}{\corelabelsize $\catvariableof{1}$}
+%
+%        \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (X2) at (8,-5) {};
+%        \drawtextnode{8}{-5}{\corelabelsize $\catvariableof{2}$}
+%
+%        \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (X3) at (12,-5) {};
+%        \drawtextnode{12}{-5}{\corelabelsize $\catvariableof{3}$}
+%
+%        % edge 0
+%        \drawtextnode{4}{-1.5}{\corelabelsize $\edgeof{0}$}
+%        \draw (X0) to [bend right=-20] (4,-2);
+%        \draw (X1) to [bend right=0] (4,-2);
+%        \draw (X2) to [bend right=20] (4,-2);
+%
+%        % edge 1
+%        \drawtextnode{10}{-1.5}{\corelabelsize $\edgeof{1}$}
+%        \draw (X2) to [bend right=-30] (10,-2);
+%        \draw (X3) to [bend right=30] (10,-2);
+%
+%        % edge 1
+%        \drawtextnode{2}{-8.5}{\corelabelsize $\edgeof{2}$}
+%        \draw (X0) to [bend right=30] (2,-8);
+%        \draw (X1) to [bend right=-30] (2,-8);
+%    \end{scope}
+
+    \drawtextnode{25}{-2}{{\bf Start:} \\
+    Arbitrary Tensor network contraction}
+
+    \draw [->,line width = 1.25pt] (7.5,-7) -- (7.5,-13);
+    \drawtextnode{3}{-10}{{\bf Augmentation} \\ with ancilla variables}
+    \drawtextnode{16.5}{-9}{
+        $\anaugmentationofat{\acceptanceprob\cdot\hypercoreof{\edge}}{\catvariableof{\edge},\avariable}
+        = \acceptanceprob \cdot \hypercoreat{\catvariableof{\edge}} \otimes \tbasisat{\avariable}$
+    }
+    \drawtextnode{21.5}{-11}{
+        $+ (\onesat{\catvariableof{\edge}}-\acceptanceprob \cdot \hypercoreat{\catvariableof{\edge}}) \cdot \fbasisat{\avariable}$
+    }
+
+\drawtextnode{25}{-18}{{\bf Result:} \\
+Bayesian network reproducing the \\
+contraction when \\
+conditioning on $\avariableof{[2]}=(1,1,1)$}
+
+    \begin{scope} [shift={(0,-15)}]
+
+%        \node[anchor=center] (text) at (-3.5,-2) {$b)$};
+
+        \draw[->-] (2,-1)--(2,1) node[midway,right] {\colorlabelsize $\avariableof{0}$};
+        \draw (-1,-1) rectangle (5,-3);
+        \node[anchor=center] (text) at (2,-2) {\corelabelsize $\anaugmentationof{\acceptanceprobof{0}\cdot\hypercoreof{0}}$};
+        \draw[->-] (0,-5)--(0,-3) node[midway,right] {\colorlabelsize $\catvariableof{0}$};
+        \draw[->-] (2,-5)--(2,-3) node[midway,right] {\colorlabelsize $\catvariableof{1}$};
+        \draw[->-] (4,-5)--(4,-3) node[midway,right] {\colorlabelsize $\catvariableof{2}$};
+
+        \draw[->-] (8,-1)--(8,1) node[midway,right] {\colorlabelsize $\avariableof{1}$};
+        \draw (6,-1) rectangle (10,-3);
+        \node[anchor=center] (text) at (8,-2) {\corelabelsize $\anaugmentationof{\acceptanceprobof{1}\cdot\hypercoreof{1}}$};
+        \draw[->-] (7,-5)--(7,-3) node[midway,right] {\colorlabelsize $\catvariableof{2}$};
+        \draw[->-] (9,-5)--(9,-3) node[midway,right] {\colorlabelsize $\catvariableof{3}$};
+
+        \draw[->-] (13,-1)--(13,1) node[midway,right] {\colorlabelsize $\avariableof{2}$};
+        \draw (11,-1) rectangle (15,-3);
+        \node[anchor=center] (text) at (13,-2) {\corelabelsize $\anaugmentationof{\acceptanceprobof{2}\cdot\hypercoreof{2}}$};
+        \draw[->-] (12,-5)--(12,-3) node[midway,right] {\colorlabelsize $\catvariableof{1}$};
+        \draw[->-] (14,-5)--(14,-3) node[midway,right] {\colorlabelsize $\catvariableof{2}$};
+
+        % X1
+        \drawvariabledot{2}{-6}
+        \draw (2,-6) to[bend right=20] (12,-5);
+        \draw (2,-5)--(2,-7);
+
+        \draw (4,-5) to[bend right=20]  (7,-6); % node[midway,left] {\colorlabelsize $\catvariableof{2}$};
+        \draw (14,-5) to[bend right=-10]  (7,-6);
+
+        % X2
+        \drawvariabledot{7}{-6}
+        \draw (7,-5) -- (7,-7);
+
+    \end{scope}
+
+%    \begin{scope} [shift={(22,-10)}]
+%
+%        %\node[anchor=center] (text) at (-3.5,0) {$d)$};
+%
+%        \drawvariablenode{0}{-5}{$\catvariableof{0}$}{X0}
+%        \drawvariablenode{4}{-5}{$\catvariableof{1}$}{X1}
+%        \drawvariablenode{8}{-5}{$\catvariableof{2}$}{X2}
+%        \drawvariablenode{12}{-5}{$\catvariableof{3}$}{X3}
+%
+%        \drawvariablenode{2}{0}{$\avariableof{0}$}{A0}
+%        \drawvariablenode{6}{0}{$\avariableof{1}$}{A1}
+%        \drawvariablenode{10}{0}{$\avariableof{2}$}{A2}
+%
+%        \coordinate (E0) at (2,-2.5);
+%        \draw[->-] (X0) -- (E0);
+%        \draw[->-] (X1) -- (E0);
+%        \draw[->-] (X2) -- (E0);
+%        \draw[->-] (E0) -- (A0);
+%
+%        \coordinate (E1) at (6,-2.5);
+%        \draw[->-] (X2) -- (E1);
+%        \draw[->-] (X3) -- (E1);
+%        \draw[->-] (E1) -- (A1);
+%
+%        \coordinate (E2) at (10,-2.5);
+%        \draw[->-] (X1) -- (E2);
+%        \draw[->-] (X2) -- (E2);
+%        \draw[->-] (E2) -- (A2);
+%    \end{scope}
+}
