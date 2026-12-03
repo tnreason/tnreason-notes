@@ -3,10 +3,9 @@
 \input{arxiv_preamble}
 \usepackage{authblk}
 
-\input{../../../macros/organization_macros.tex}
-\input{../../../macros/general_macros.tex}
-\input{../../../macros/tc_macros.tex}
-\input{../../../macros/tikz_macros.tex}
+% macros/ was split into per-topic files, all-macros.tex inputs them relative to macros/
+\usepackage{import}
+\subimport{../../../macros/}{all-macros.tex}
 
 \newcommand{\abs}[1]{\ensuremath{\left\vert#1\right\vert}}
 \newcommand{\alex}[1]{\textcolor{blue}{#1}}
