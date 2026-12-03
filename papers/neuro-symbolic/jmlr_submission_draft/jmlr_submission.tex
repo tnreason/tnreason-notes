@@ -1,7 +1,5 @@
 \documentclass[twoside,11pt]{article}
 
-\usepackage{blindtext}
-
 % Any additional packages needed should be included after jmlr2e.
 % Note that jmlr2e.sty includes epsfig, amssymb, natbib and graphicx,
 % and defines many common macros, such as 'proof' and 'example'.
@@ -45,10 +43,10 @@
 
 \usetikzlibrary{fit}
 
-\input{../../../macros/organization_macros.tex}
-\input{../../../macros/general_macros.tex}
-\input{../../../macros/tc_macros.tex}
-\input{../../../macros/tikz_macros.tex}
+% macros were split into per-topic files (macros/tensor-notation/*); all-macros.tex
+% inputs them with paths relative to macros/, so subimport is needed here.
+\usepackage{import}
+\subimport{../../../macros/}{all-macros.tex}
 
 
 
