@@ -19,3 +19,12 @@ out/*
 
 talks/261116-Bosch/*
 #talks/261127-Hamburg/*
+book/main-compilation/main-compilation.fdb_latexmk
+book/main-compilation/main-compilation.fls
+book/main-compilation/main-compilation.ilg
+book/main-compilation/main-compilation.ind
+book/main-compilation/main-compilation.pdf
+papers/neuro-symbolic/arXiv_preprint/arXiv_preprint.pdf
+book/main-compilation/main-compilation.pdf
+book/main-compilation/main-compilation.pdf
+book/main-compilation/main-compilation.pdf
