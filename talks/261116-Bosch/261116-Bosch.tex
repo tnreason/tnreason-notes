@@ -1,0 +1,522 @@
+\documentclass{beamer}
+\input{../template/ENEXA/packages.tex}
+
+\usepackage{mathtools}
+\usepackage{tcolorbox}
+\usepackage{braket}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{pdfpages}
+
+\usepackage{pgfplots}
+
+\usepackage{listings}
+\lstdefinelanguage{SPARQL}{
+    morekeywords={SELECT,WHERE,PREFIX,FILTER,OPTIONAL,LIMIT,DISTINCT},
+    morecomment=[l]{\#},
+    morestring=[b]",
+    sensitive=true
+}
+
+\lstset{
+    language=SPARQL,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{purple},
+    breaklines=true,
+    showstringspaces=false
+}
+
+\usepackage{import}
+\subimport{../../macros}{all-macros.tex}
+
+%\newcommand{\bigtimes}{\mathop{\text{\huge$\times$}}\displaylimits}
+
+\tikzset{
+    midarrow/.style={
+        postaction={decorate},
+        decoration={
+            markings,
+            mark=at position 0.5 with {\arrow{Straight Barb[length=3pt, width=3pt]}}
+            % Or use {Stealth}, {To}, or {Latex[open]}
+        }
+    },
+    midbackarrow/.style={
+        postaction={decorate},
+        decoration={
+            markings,
+            mark=at position 0.5 with {\arrow{<[Straight Barb[length=3pt, width=3pt]]}}
+        }
+    },
+    >>-/.style={midarrow},
+    <<-/.style={midbackarrow}
+}
+
+\usetikzlibrary{arrows.meta}
+
+\title[Structure learning with tensor networks]{
+    Structure learning with tensor networks
+}
+\date[November 23, 2026]{November 23, 2026}
+\author[A.~Goessmann]{Alex Goessmann \\ joint work with Janina Schütte, Maximilian Fröhlich and Martin Eigel \\
+arXiv : 2601.15442, 2609.07184}
+\institute[WIAS]{
+    Weierstraß Institute for Applied Analysis and Stochastics (WIAS)
+}
+
+\begin{document}
+
+    {\frame[plain]{\titlepage}}
+
+    \AtBeginSection[]
+    {
+        \begin{frame}{Outline}
+            \tableofcontents[currentsection]
+        \end{frame}
+    }
+    \begin{frame}{Outline}
+        \tableofcontents
+    \end{frame}
+
+    \addtocounter{framenumber}{-1}
+
+
+    \section{Tensor networks as a unifying framework for AI}
+
+    \begin{frame}{Motivation: Automation of accounting at DATEV}
+        Accounts need to be selected for invoices\footnote{\tiny https://www.datev.de/web/de/steuerberatung/loesungen/rechnungswesen/buchfuehrung-erstellen/automatisierungsservices-rechnungswesen/}:
+        \begin{center}
+            \stantikzpic{
+                \drawtextnode{0}{0}{\includegraphics[height=0.5\textwidth]{images/asr}}
+                \draw[->, line width=0.6mm] (-11,4) -- (-6.5,2.5);
+                \drawtextnode{-13}{3.5}{Features \\ extracted by OCR}
+                \draw[->, line width=0.6mm] (11,3.75) -- (7,2);
+                \drawtextnode{13}{3.5}{Invoice \\ to be booked}
+                \draw[->, line width=0.6mm] (11,-5) -- (7,-6);
+                \drawtextnode{13.25}{-3.5}{Generated \\ accounting proposal}
+            }
+        \end{center}
+    \end{frame}
+
+    \begin{frame}{Toy accounting system}
+        \begin{block}{Toy accounting system}
+            Assume you want to book one of two accounts $\mathrm{A1}$ and $\mathrm{A2}$ depending on a feature $\mathrm{F}$ of an invoice, based on two rules:
+            \begin{itemize}
+                \item \textcolor{\concolor}{Exactly one account must be booked.}
+                \item \textcolor{\probcolor}{If feature $\mathrm{F}$ is present on the invoice, the account $\mathrm{A1}$ is typically booked.}
+            \end{itemize}
+        \end{block}
+
+        \begin{itemize}
+            \item {Accounting rules} are formalised in propositional logics, triggered by receipts properties.
+            \item These rules can either be \textcolor{\concolor}{hard restrictions}, or \textcolor{\probcolor}{prone to exceptions}.
+        \end{itemize}
+
+        \begin{center}
+            \bf We propose tensor (networks) to represent hard and soft accounting rules in a unified framework.
+        \end{center}
+
+    \end{frame}
+
+
+    \begin{frame}{Factored representations lead to tensors}
+
+    {\bf Factored representations}
+        contain variables $\shortcatvariables=(\catvariableof{0},\ldots,\catvariableof{\catorder\shortminus1})$, each with a finite set of states $[\catdimof{\catenumerator}]=\{0,\ldots,\catdimof{\catenumerator}-1\}$.
+        The set of states is then the cartesian product
+        \begin{align*}
+            \facstates = \{0,\ldots,\catdimof{0}\} \times \ldots \times \{0,\ldots,\catdimof{\atomorder\shortminus1}\} \, .
+        \end{align*}
+
+            {\bf Information about the system} (e.g. possibility or uncertainty of a state) is stored in a \emph{tensor}
+        \begin{align*}
+            \hypercorewith \defcols \facstates \rightarrow \rr
+        \end{align*}
+        where we denote its coordinates by $\hypercorewith(\shortcatindices)=\hypercoreat{\indexedshortcatvariables}$.
+        We represent tensors by diagrams with legs decorated by the variables:
+        \begin{center}
+            \stantikzpic{
+                \drawtensorblock{2}{-2}{3}{$\hypercore$}
+                \draw (0,-3)--(0,-5) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
+                \draw (1.5,-3)--(1.5,-5) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
+                \drawtextnode{3}{-4}{\colorlabelsize $\cdots$}
+                \drawvwire{4}{-3}{$\catvariableof{\catorder\shortminus1}$}
+            }
+        \end{center}
+    \end{frame}
+
+
+    \begin{frame}{Outlook: Productive accounting ontology}
+
+        The variables are described by the DATEV accounting ontology\footnote{\tiny \url{https://github.com/EnexaProject/enexa-use-case-1-business-software-solutions}}:
+        \begin{center}
+            \begin{tikzpicture}
+                \drawtextnode{0}{0}{\includegraphics[height=0.4\textwidth]{images/ontology_fine_snapshot}}
+                \drawtextnode{0}{-2.5}{Coarse Visualization}
+                \drawtextnode{5}{0}{\includegraphics[height=0.4\textwidth]{images/ontology_coarse_snapshot}}
+                \drawtextnode{5}{-2.5}{Detailed Visualization}
+            \end{tikzpicture}
+        \end{center}
+
+        \begin{center}
+            \bf The curse of dimensionality prevents naive tensor representations.
+        \end{center}
+
+    \end{frame}
+
+
+    \begin{frame}{Tensor network decompositions}
+
+        To overcome the curse of dimensionality, tensors $\extnetat{\nodevariables}$ are decomposed into core tensors $\hypercoreofat{\edge}{\catvariableof{\edge}}$.
+        Tensor networks on hypergraphs $\graph=(\nodes,\edges)$ are factorizations
+        \begin{align*}
+            \extnetat{\indexedcatvariableof{\nodes}}
+            = \prod_{\edgein}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}} \, .
+        \end{align*}
+
+            {\bf Example:} Tensor-Train (TT) format with hidden variables $\decvariableof{[\catorder-1]}$ (to be summed over).
+        \begin{center}
+            \input{tikz/tt-format}
+        \end{center}
+
+            {\bf Beyond black-boxes:} Hypergraphs encode symbolic structure.
+        \begin{itemize}
+            \item Probabilistic perspective: \emph{Conditional independencies}.
+            \item Neural and logical perspective: \emph{Function decompositions}.
+        \end{itemize}
+
+    \end{frame}
+
+
+    \begin{frame}{Probability distributions}
+
+        Joint distributions of variables are tensors $\probwith$ with non-negative coordinates $\probat{\indexedshortcatvariables}$ (the probabilities of states $\shortcatindices$) such that
+        \begin{align*}
+            \sum_{\shortcatindicesin} \probat{\indexedshortcatvariables} = 1 \, .
+        \end{align*}
+
+            {\bf Example:} If the variables are independent on each other we have a decomposition by an elementary tensor network
+        \begin{align*}
+            \probat{\indexedshortcatvariables}
+            = \prod_{\catenumeratorin} \probofat{\catenumerator}{\indexedcatvariableof{\catenumerator}}
+        \end{align*}
+        \stantikzpic{
+            \drawtensorblock{-10}{0}{2}{$\probtensor$}
+            \drawtdwire{-11.5}{-1}{$\catvariableof{0}$}
+            \drawtextnode{-9.5}{-2}{\colorlabelsize $\cdots$}
+            \drawtdwire{-8.5}{-1}{$\catvariableof{\catorder-1}$}
+
+            \drawtextnode{-6}{0}{$=$}
+            \drawtensorblock{-3}{0}{1}{$\probtensorof{0}$}
+            \drawtdwire{-3}{-1}{$\catvariableof{0}$}
+
+            \drawtextnode{0}{0}{\colorlabelsize $\cdots$}
+            \drawtensorblock{3}{0}{1}{$\probtensorof{\catorder\shortminus1}$}
+            \drawtdwire{3}{-1}{$\catvariableof{\catorder\shortminus1}$}
+        }
+        \begin{center}
+            \bf The curse of dimensions is mitigated by independence!
+        \end{center}
+
+    \end{frame}
+
+    \begin{frame}{Graphical models}
+
+        Pairwise independence is a very restrictive assumption:
+        \begin{itemize}
+            \item AI requires dependencies for non-trivial inference.
+            \item Usually variables depend on each other.
+        \end{itemize}
+        \medskip
+        {\bf Conditional independence} models variable dependence conditioned on states of a third variable. \\
+        \medskip
+        {\bf Graphical models} factorize distributions into tensors $\hypercoreofat{\edge}{\catvariableof{\edge}}$, coordinate are then retrieved by
+        \begin{align*}
+            \probat{\indexedcatvariableof{\nodes}}
+            = \prod_{\edgein} \hypercoreofat{\edge}{\indexedcatvariableof{\edge}} \, .
+        \end{align*}
+
+        \begin{block}{Hammersley-Clifford Theorem (informal)}
+            Node separation in hypergraphs correspond with conditional independence in the distribution.
+        \end{block}
+
+
+    \end{frame}
+
+    \begin{frame}{Example: Recommending a student}
+
+        Consider a distribution of a students intelligence $\catvariableof{I}$, SAT score $\catvariableof{S}$, test difficulty $\catvariableof{D}$, grade $\catvariableof{G}$ and recommendation $\catvariableof{L}$.
+        \begin{minipage}{0.5\linewidth}
+            Let us assume the independencies:
+            \begin{itemize}
+                \item "The SAT score depends only on the student's intelligence":
+                \begin{align*}
+                    \condindependent{\catvariableof{S}}{\catvariableof{\{D,G,L\}}}{\catvariableof{I}}
+                \end{align*}
+                \item "The recommendation depends only on the grade":
+                \begin{align*}
+                    \condindependent{\catvariableof{L}}{\catvariableof{\{D,I,S\}}}{\catvariableof{G}}
+                \end{align*}
+            \end{itemize}
+        \end{minipage}
+        \begin{minipage}{0.45\linewidth}
+            The corresponding hypergraph is:
+            \begin{center}
+                \input{tikz/student-markov-hypergraph}
+            \end{center}
+            $\probat{\catvariableof{L},\catvariableof{G},\catvariableof{D},\catvariableof{I},\catvariableof{S}}$ is decomposed into:
+            \begin{center}
+                \input{tikz/student-markov-network}
+            \end{center}
+        \end{minipage}
+
+
+    \end{frame}
+
+
+    \begin{frame}{Conditional independencies as tensor decompositions}
+
+        When we condition on the grade $\catindexof{G}$, the distribution is:
+
+        \begin{center}
+            \input{tikz/student-markov-independence}
+        \end{center}
+
+
+    \end{frame}
+
+    \begin{frame}{Example: Integer summation in $\catdim$-adic representation}
+
+%        {\bf Example:}
+        Any number $n\in[\catdim^{\catorder}]$ has a unique $\catdim$-adic representation $\catindexof{[\catorder]}$ such that
+        \begin{align*}
+            n = \sum_{\catenumeratorin} \catindexof{\catenumerator} \cdot \catdim^{\catenumerator} \, .
+        \end{align*}
+        Given two numbers $\catindexof{[\catorder]}$ and $\tildecatindexof{[\catorder]}$ we want the tuple $\headindexof{[\catorder+1]}$ such that
+        \begin{align*}
+            \sum_{\catenumerator\in[\catorder+1]} \headindexof{\catenumerator} \cdot \catdim^{\catenumerator}
+            =             \sum_{\catenumeratorin} (\catindexof{\catenumerator} + \tildecatindexof{\catenumerator}) \cdot \catdim^{\catenumerator}\, .
+        \end{align*}
+
+        The function decomposes into half-adders with carry bit variables $\thirdcatvariableof{[\catorder-1]}$:
+        \begin{center}
+            \input{tikz/m-adic-graph}
+        \end{center}
+
+    \end{frame}
+
+    \begin{frame}{Basis encodings}
+
+    {\bf Aim:}
+        Find tensor network decompositions based on circuit graphs.
+
+        We define the \emph{basis encoding} of a function
+        \begin{align*}
+            \exformula \defcols \bigtimes_{\catenumeratorin} [\catdimof{\catenumerator}]
+            \rightarrow \bigtimes_{\selindexin} [\catdimof{\selindex}]
+        \end{align*}
+        \vspace{-0.4cm} \\
+        as the sum over one-hot encodings
+        \begin{align*}
+            \bencodingofat{\exformula}{\headvariables,\shortcatvariables}
+            = \sum_{\shortcatindicesin} \onehotmapofat{\exformula(\shortcatindices)}{\headvariables}
+            \otimes \onehotmapofat{\shortcatindices}{\shortcatvariables} \, .
+        \end{align*}
+
+            {\bf Basis calculus:} Contraction with encoded input yields the encoded output.
+        \begin{align*}
+            \sum_{\shortcatindicesin} \bencodingofat{\exformula}{\headvariables,\indexedshortcatvariables}\cdot\onehotmapofat{\shortcatindices}{\indexedshortcatvariables}
+            = \onehotmapofat{\exformula(\shortcatindices)}{\headvariables}
+        \end{align*}
+        \vspace{-0.5cm}
+        \begin{center}
+            \input{tikz/basis-calculus}
+        \end{center}
+    \end{frame}
+
+
+    \begin{frame}{Decomposition of basis encodings}
+
+        Oriented on the circuit of half-adders we find a tensor network decomposition:
+        \begin{center}
+            \input{tikz/m-adic-decomposition}
+        \end{center}
+
+            {\bf Basis Calculus:} Contraction with one-hot encoded input integers yields the one-hot encoded sum:
+        \begin{center}
+            \input{tikz/m-adic-calculus}
+        \end{center}
+
+    \end{frame}
+
+
+    \begin{frame}{Efficient basis calculus}
+
+        As an example, let us consider the sum of $\catindexof{[3]}=(2,1,1)$ ($n=14$) and $\tildecatindexof{[3]}=(0,2,1)$ ($n=15$) in basis $\catdim=3$:
+
+        \begin{center}
+            \input{tikz/m-adic-contraction}
+        \end{center}
+
+    \end{frame}
+
+    \begin{frame}{Decomposition of propositional formulas}
+
+        Propositional formulas are tensors $\formulaat{\shortcatvariables}$ with coordinates
+        \begin{align*}
+            \formulaat{\indexedshortcatvariables}
+            = \begin{cases}
+                  1 & \ifspace \shortcatindices \text{ is a model of } $\formula$ \\
+                  0 & \elsetext \, .
+            \end{cases}
+        \end{align*}
+
+        Formulas are contracted basis encodings:
+        \vspace{-1cm}
+        \stantikzpic{
+            \drawtensorblock{0}{0}{2}{$\formula$}
+
+            \draw[] (-1.5,-2.5) -- (-1.5,-1) node[midway,right] {\colorlabelsize $\catvariableof{0}$};
+            \drawtextnode{0}{-2}{\colorlabelsize $\cdots$}
+            \draw[] (1.5,-2.5) -- (1.5,-1) node[midway,right] {\colorlabelsize $\catvariableof{\catorder-1}$};
+            \drawtextnode{5}{0}{$=$}
+
+            \drawsmalltensor{10}{3.5}{$\tbasis$}
+            \draw[->-] (10,1) -- (10,2.5) node[midway,right] {\colorlabelsize $\headvariableof{\formula}$};
+            \drawtensorblock{10}{0}{2}{$\bencodingof{\formula}$}
+
+            \draw[->-] (8.5,-2.5) -- (8.5,-1) node[midway,right] {\colorlabelsize $\catvariableof{0}$};
+            \drawtextnode{10}{-2}{\colorlabelsize $\cdots$}
+            \draw[->-] (11.5,-2.5) -- (11.5,-1) node[midway,right] {\colorlabelsize $\catvariableof{\catorder-1}$};
+        }
+%
+%        Logical syntax reflects the decomposition of formulas into connectives:
+%        \begin{itemize}
+%            \item Propositional formulas can be represented in basis encodings
+%            \item
+%        \end{itemize}
+        The basis encodings decompose into networks of connectives.
+
+        \begin{minipage}{0.45\textwidth}
+            {\bf Example:}
+            The basis encoding of $\formulaat{\catvariableof{[3]}} = (\catvariableof{0} \lor \catvariableof{1}) \land \lnot \catvariableof{2}$ is decomposed as:
+        \end{minipage}
+        \begin{minipage}{0.45\textwidth}
+            \begin{center}
+                \input{tikz/formula-decomposition}
+            \end{center}
+        \end{minipage}
+
+    \end{frame}
+
+
+%    \begin{frame}{Sparsity by tensor network decompositions}
+%
+%        We represent functions between factored state sets by their \emph{basis encodings}
+%        \begin{align*}
+%            \bencodingofat{\exformula}{\headvariables,\shortcatvariables}
+%            = \sum_{\shortcatindicesin} \onehotmapofat{\exformula(\shortcatindices)}{\headvariables}
+%            \otimes \onehotmapofat{\shortcatindices}{\shortcatvariables}
+%        \end{align*}
+%
+%        \begin{block}{Main sparsity principle}
+%            Any decomposition of a function is reflected in a tensor network decomposition of the basis encoding.
+%        \end{block}
+%
+%        \begin{minipage}{0.45\textwidth}
+%            {\bf Example:}
+%            The basis encoding of $\formulaat{\catvariableof{[3]}} = (\catvariableof{0} \lor \catvariableof{1}) \land \lnot \catvariableof{2}$ is decomposed as:
+%        \end{minipage}
+%        \begin{minipage}{0.45\textwidth}
+%            \begin{center}
+%                \input{tikz/formula-decomposition}
+%            \end{center}
+%        \end{minipage}
+%
+%    \end{frame}
+
+    \begin{frame}{\ComputationActivationNetworks{} (\CompActNets{})}
+        A novel tensor network architecture captures logical and probabilistic models\footnote{\tiny Goessmann, Schütte, Fröhlich and Eigel: A tensor network formalism for neuro-symbolic AI, arXiv:2601.15442}:
+        \begin{center}
+            \input{tikz/can-explanation}
+        \end{center}
+
+    \end{frame}
+
+    \begin{frame}{Toy accounting system as a \CompActNet{}}
+
+        We represent the toy accounting system as a \ComputationActivationNetwork{}:
+        \begin{center}
+            \input{tikz/toy-accounting-network.tex}
+        \end{center}
+
+        \begin{itemize}
+            \item The hard activation vector $\textcolor{\concolor}{\coloredmatrixof{0 \\ 1}{\headvariableof{A1\oplus A2}}}$ ensures that the first rule is always true.
+            \item The soft activation vector $\textcolor{\probcolor}{\coloredmatrixof{1 \\ \expof{\canparam}}{\headvariableof{F\oplus A1}}}$ introduces the trainable parameter $\canparam\in\rr$ controlling the satisfaction probability of the second rule.
+        \end{itemize}
+    \end{frame}
+
+
+    \begin{frame}{Inference by contractions}
+        Contractions of tensor networks $\extnetasset$ keeping $\secnodes\subset\nodes$ open are tensors $\contractionof{\extnetasset}{\catvariableof{\secnodes}}$ with coordinates
+        \begin{align*}
+            \contractionof{\extnetasset}{\indexedcatvariableof{\secnodes}}
+            =\sum_{\catindexof{\nodes/\secnodes}} \prod_{\edgein} \hypercoreofat{\edge}{\indexedcatvariableof{\edge}} \, .
+        \end{align*}
+
+        % \begin{block}{Main inference principle}
+        %     Model inference amounts to tensor network contractions.
+        % \end{block}
+
+        \begin{itemize}
+            \item \emph{Probabilistic inference:} Contractions are marginal probabilities.
+            \item \emph{Logical inference:} Contractions are model counts, which decide entailment.
+        \end{itemize}
+
+            {\bf Example:} Distribution of $\catvariableof{A1}$ and $\catvariableof{A2}$ conditioned on $\catvariableof{F}=0$ is parallel to
+        \begin{center}
+            \input{tikz/toy-accounting-reasoning}
+        \end{center}
+%        More advanced inference schemes:
+%        \begin{itemize}
+%            \item Parameter estimation: Moments in an inner loops, which are iteratively matched.
+%            \item Expectation propagation: Approximation framework for contractions by orchestration of efficient inference steps.
+%        \end{itemize}
+
+    \end{frame}
+
+
+    \begin{frame}{Tensor networks for neuro-symbolic AI}
+        Tensor networks capture the different paradigms of AI\footnote{\tiny Goessmann, Schütte, Fröhlich and Eigel: A tensor network formalism for neuro-symbolic AI, arXiv:2601.15442}:
+        \begin{center}
+            \input{tikz/paradigms-sketch}
+        \end{center}
+    \end{frame}
+
+    \input{sections/fol}
+    \input{sections/structure-learning}
+    \input{sections/triangle-kg-example}
+
+    \begin{frame}{Thank you very much for your attention!}
+
+
+        Further material available at {\url{github.com/tnreason}}:
+        \begin{itemize}
+            \item Python library $\mathtt{tnreason}$: Reasoning with tensor networks, also available on \url{https://pypi.org/project/tnreason/}
+            \item Course on "Foundations of Neuro-Symbolic AI" (Summer term 2026, THWS): Introduction to symbolic and neural reasoning based on tensor networks
+        \end{itemize}
+
+        \medskip
+
+        This research has been part of the projects:
+        \begin{itemize}
+            \item \emph{ENEXA} (2023-2025): Efficient and Explainable Learning on Knowledge Graphs, funded by Horizon 2020 program
+            \item \emph{QROM} (2025-2028): Quantum Read-Once-Memory, funded by BMBF
+        \end{itemize}
+
+
+    \end{frame}
+
+
+\end{document}

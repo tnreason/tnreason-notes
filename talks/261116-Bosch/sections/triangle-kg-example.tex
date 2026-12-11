@@ -1,0 +1,199 @@
+\section{Toy rule learning example}
+
+\begin{frame}{Toy knowledge graph}
+
+    \begin{center}
+        \includegraphics[width=9cm]{triangle-kg.png}
+    \end{center}
+    Source: [Lisi, Stepanova: Combining Rule Learning and Nonmonotonic Reasoning for Link Prediction in Knowledge Graphs]
+
+\end{frame}
+
+\setcounter{MaxMatrixCols}{16}
+
+\begin{frame}{Tensor representation}
+
+    Each term variable enumerated the objects by the numbers $\{0,...,15\}$ representing the objects
+    \begin{align*}
+        \{&Brad, Ann, John, Kate, Bob, Alice, Dave, Clara, Sue, Li, Mat, Lucy, \\
+        &Berlin, Chicago, Amsterdam, Beijin \}
+    \end{align*}
+    Given the knowledge graph, each predicate is represented by a matrix, for example:
+    \begin{align*}
+        isMarriedTo[\indvariableof{0},\indvariableof{1}]
+        = & \onehotmapofat{0}{\indvariableof{0}} \otimes \onehotmapofat{1}{\indvariableof{1}} + \onehotmapofat{1}{\indvariableof{0}} \otimes \onehotmapofat{0}{\indvariableof{1}} \quad \text{(Brad and Ann)} \\
+        &+ \onehotmapofat{2}{\indvariableof{0}} \otimes \onehotmapofat{3}{\indvariableof{1}} + \onehotmapofat{3}{\indvariableof{0}} \otimes \onehotmapofat{2}{\indvariableof{1}}  \\
+        & + \onehotmapofat{4}{\indvariableof{0}} \otimes \onehotmapofat{5}{\indvariableof{1}} + \onehotmapofat{5}{\indvariableof{0}} \otimes \onehotmapofat{4}{\indvariableof{1}}  \\
+        &+ \onehotmapofat{6}{\indvariableof{0}} \otimes \onehotmapofat{7}{\indvariableof{1}}+ \onehotmapofat{7}{\indvariableof{0}} \otimes \onehotmapofat{6}{\indvariableof{1}} \\
+        &+ \onehotmapofat{8}{\indvariableof{0}} \otimes \onehotmapofat{9}{\indvariableof{1}} + \onehotmapofat{9}{\indvariableof{0}} \otimes \onehotmapofat{8}{\indvariableof{1}} \\
+        &+ \onehotmapofat{10}{\indvariableof{0}} \otimes \onehotmapofat{11}{\indvariableof{1}}+ \onehotmapofat{11}{\indvariableof{0}} \otimes \onehotmapofat{10}{\indvariableof{1}}
+    \end{align*}
+
+\end{frame}
+
+\begin{frame}{Explicit coordinatewise representation}
+    \begin{align*}
+        \coloredmatrixof{
+            0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0
+        }{\indvariableof{0},\indvariableof{1}}
+    \end{align*}
+
+
+\end{frame}
+
+\begin{frame}{Toy structure learning problem}
+
+    Assume learning one of the two formulas
+    \begin{align*}
+        isMarriedTo[\indvariableof{0},\indvariableof{1}] \land livesIn[\indvariableof{1},\indvariableof{2}] \impbincon livesIn[\indvariableof{0},\indvariableof{2}] \\
+        hasBrother[\indvariableof{0},\indvariableof{1}] \land livesIn[\indvariableof{1},\indvariableof{2}] \impbincon livesIn[\indvariableof{0},\indvariableof{2}] \\
+    \end{align*}
+
+    Joint representation possible with usage of a selection tensor
+    \begin{align*}
+        C[\headvariable,\catvariableof{0},\catvariableof{1},\selvariable]
+        = \onehotmapofat{0}{\selvariable} \otimes \identityat{\catvariableof{0},\headvariable} \otimes \onesat{\catvariableof{1}}
+        + \onehotmapofat{1}{\selvariable}  \otimes \onesat{\catvariableof{1}} \otimes \identityat{\catvariableof{1},\headvariable}
+    \end{align*}
+    selecting whether the predicate $hasBrother$ or $isMarriedTo$ is used in the formula.
+
+\end{frame}
+
+\begin{frame}{Tensor network rerpesentation of the hypothesis}
+
+
+    \stantikzpic{
+
+        \only<1>{
+            \drawtdwire{0}{3}{$\catvariableof{0}$}
+            \drawhblock{0}{0}{2.5}{$\bencodingof{isMarriedTo}$}
+
+            \drawtdwire{6}{3}{$\catvariableof{1}$}
+            \drawhblock{6}{0}{2.5}{$\bencodingof{hasBrother}$}
+
+            \drawtdwire{12}{3}{$\catvariableof{2}$}
+            \drawhblock{12}{0}{2.5}{$\bencodingof{livesIn}$}
+
+            \drawtdwire{18}{3}{$\catvariableof{3}$}
+            \drawhblock{18}{0}{2.5}{$\bencodingof{livesIn}$}
+
+            \draw[->-] (4,-4) to [bend right = -10] (-1,-1);
+            \draw[->-] (4,-4) to [bend right = 10] (5,-1);
+            \draw[->-] (4,-4) to [bend right = 10] (17,-1);
+            \drawvariabledot{4}{-4}
+            \drawtdwire{4}{-4}{$\indvariableof{0}$}
+
+            \draw[->-] (8,-4) to [bend right = -10] (1,-1);
+            \draw[->-] (8,-4) to [bend right = 10] (7,-1);
+            \draw[->-] (8,-4) to [bend right = 10] (11,-1);
+            \drawvariabledot{8}{-4}
+            \drawtdwire{8}{-4}{$\indvariableof{1}$}
+
+            \draw[->-] (12,-4) to [bend right = -10] (13,-1);
+            \draw[->-] (12,-4) to [bend right = 10] (19,-1);
+            \drawvariabledot{12}{-4}
+            \drawtdwire{12}{-4}{$\indvariableof{2}$}
+
+        }
+
+        \only<2->{
+            \drawtdwire{0}{3}{$\catvariableof{0}$}
+            \drawhblock{9}{0}{10}{$\datdim \cdot \empdistribution$}
+            \drawtdwire{6}{3}{$\catvariableof{1}$}
+            \drawtdwire{12}{3}{$\catvariableof{2}$}
+            \drawtdwire{18}{3}{$\catvariableof{3}$}
+        }
+
+        \only<3->{
+
+            \drawtextnode{25}{5}{$=\quad \coloredmatrixof{16^3 - 3 \\ 16^3 -2}{\selvariable}$}
+
+        }
+
+
+        \draw (12,3) -- (12,7);
+        \draw (18,3) -- (18,11);
+
+        \drawtdwire{3}{7}{}
+        \drawhblock{3}{4}{4}{$C$}
+        \drawrdwire{-1}{4}{$\selvariable$}
+
+        \drawtdwire{7.5}{11}{}
+        \drawhblock{7.5}{8}{5}{$\bencodingof{\land}$}
+
+        \drawhblock{13}{12}{6}{$\impbincon$}
+
+
+    }
+
+    \only<4>{
+
+            {\bf Result:} Optimizing with respect to the satisfaction rates, the second formula is selected :
+        \begin{align*}
+            hasBrother[\indvariableof{0},\indvariableof{1}] \land livesIn[\indvariableof{1},\indvariableof{2}] \impbincon livesIn[\indvariableof{0},\indvariableof{2}]
+        \end{align*}
+    }
+
+\end{frame}
+
+\begin{frame}{Improvements}
+
+    Selection of datapoints:
+    \begin{itemize}
+        \item Avoid treating any tuple of objects as a datapoint
+        \item Define which tuples of objects specify a datapoint
+        \item Justification: Further conditions on formulas
+    \end{itemize}
+
+    Contrastive divergence:
+    \begin{itemize}
+        \item Avoid maximizing the satisfaction rate: Bias towards tautologies
+        \item Contrast with a current model, e.g. a uniform distribution $\onesat{\catvariableof{[3]}|\varnothing}$.
+        \item Justification: Likelihood gradients
+    \end{itemize}
+
+
+\end{frame}
+
+
+\begin{frame}{Selection of datapoints}
+
+    For example: Consider each triangle as a datapoint, by contracting with an importance formula
+    \begin{align*}
+        p[\indvariableof{0},\indvariableof{1},\indvariableof{2}]
+        = & \onehotmapofat{0}{\indvariableof{0}}
+        \otimes \onehotmapofat{1}{\indvariableof{1}}
+        \otimes \onehotmapofat{12}{\indvariableof{2}}
+        + \onehotmapofat{2}{\indvariableof{0}}
+        \otimes \onehotmapofat{3}{\indvariableof{1}}
+        \otimes \onehotmapofat{13}{\indvariableof{2}} \\
+        &+ \onehotmapofat{4}{\indvariableof{0}}
+        \otimes \onehotmapofat{5}{\indvariableof{1}}
+        \otimes \onehotmapofat{14}{\indvariableof{2}}
+        + \onehotmapofat{6}{\indvariableof{0}}
+        \otimes \onehotmapofat{7}{\indvariableof{1}}
+        \otimes \onehotmapofat{15}{\indvariableof{2}} \\
+        &+ \ldots
+    \end{align*}
+    Get $6$ datapoints (instead of $16^3$).
+\end{frame}
+
+
+%\begin{frame}{Contrastive divergence}
+%    Contrast with the uniform distribution $\onesat{\catvariableof{[3]}|\varnothing}$.
+%\end{frame}

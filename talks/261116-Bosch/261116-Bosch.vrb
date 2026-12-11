@@ -1,0 +1,34 @@
+\frametitle{Example of a SPARQL query}
+
+    Consider the query selecting individuals $a$ knowing a friend of an individual $c$:
+
+    \begin{lstlisting}
+    SELECT ?a ?c
+    WHERE{
+       ?a exa:knows ?b
+       ?b exa:friends ?c
+    }
+    \end{lstlisting}
+
+    As a tensor network the query is represented as:
+    \stantikzpic{
+
+        \drawvwire{-2.5}{-1}{$\indvariableof{a}$}
+        \drawtensorblock{0}{0}{3}{$\kg$}
+        \drawvwire{0}{-1}{}
+        \drawtensorblock{0}{-4}{1.5}{$\onehotmapof{knows}$}
+
+        \draw (3.5,-2.5) to[bend right= -10] (2.5,-1);
+        \drawvariabledot{3.5}{-2.5}
+        \drawtextnode{3.5}{-3.25}{\colorlabelsize $\indvariableof{b}$}
+        \draw (3.5,-2.5) to[bend right= 10] (4.5,-1);
+
+        \drawtensorblock{7}{0}{3}{$\kg$}
+        \drawvwire{7}{-1}{}
+        \drawtensorblock{7}{-4}{1.5}{$\onehotmapof{friends}$}
+        \drawvwire{9.5}{-1}{$\indvariableof{c}$}
+
+
+    }
+
+

@@ -207,23 +207,19 @@
          \sum_{\catenumeratorin} \catindexof{\catenumerator}\cdot\selindexof{\catenumerator} \cdot \frac{\catdim}{\catdimof{\catenumerator}} = 0 \modspace \catdim
     \end{align*}
     \only<2>{
-    With functions
+    With functions $\formulaof{\catenumerator}:[\catdim]\times[\catdim]\rightarrow[\catdim]$ defined by
     \begin{align*}
         \formulaof{\catenumerator}(\catindexof{\catenumerator},\headindexof{\catenumerator-1})
         = \headindexof{\catenumerator-1} + \catindexof{\catenumerator} \selindexof{\catenumerator} \cdot \frac{\catdim}{\catdimof{\catenumerator}} \modspace \catdim
     \end{align*}
-    we get the decomposition
-
+    we get the decomposition:
     \stantikzpic{
         \begin{scope}[shift={(-10,0)}]
 
-            \drawhblock{-1}{0}{3}{\corelabelsize $\onehotmapof{\gensubgroup}$}
-
-            \drawvwire{-2}{-3}{$\catvariableof{0}$}
-            \drawtextnode{0}{-4}{\colorlabelsize $\cdots$}
-            \drawvwire{2}{-3}{$\catvariableof{\catorder-1}$}
-
-
+            \drawhblock{0}{0}{3}{\corelabelsize $\onehotmapof{\gensubgroup}$}
+            \drawvwire{-2}{-1}{$\catvariableof{0}$}
+            \drawtextnode{0}{-3}{\colorlabelsize $\cdots$}
+            \drawvwire{2}{-1}{$\catvariableof{\catorder-1}$}
             \drawtextnode{5}{0}{$=$}
 
         \end{scope}
