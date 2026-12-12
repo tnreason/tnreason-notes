@@ -45,7 +45,7 @@
             0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
             0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
             0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 \\
-            0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+            0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 \\
             0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
             0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
             0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
@@ -74,7 +74,7 @@
 
 \end{frame}
 
-\begin{frame}{Tensor network rerpesentation of the hypothesis}
+\begin{frame}{Tensor network representation of the learning problem}
 
 
     \stantikzpic{
@@ -171,9 +171,9 @@
 \end{frame}
 
 
-\begin{frame}{Selection of datapoints}
+\begin{frame}[fragile]{Selection of datapoints}
 
-    For example: Consider each triangle as a datapoint, by contracting with an importance formula
+    {\bf Example:} Consider each triangle as a datapoint, by contracting with an importance formula
     \begin{align*}
         p[\indvariableof{0},\indvariableof{1},\indvariableof{2}]
         = & \onehotmapofat{0}{\indvariableof{0}}
@@ -190,8 +190,39 @@
         \otimes \onehotmapofat{15}{\indvariableof{2}} \\
         &+ \ldots
     \end{align*}
-    Get $6$ datapoints (instead of $16^3$).
+    Get $6$ datapoints (instead of $16^3$). \\
+    \medskip
+    \begin{minipage}{0.6\textwidth}
+        {\bf Automation:}
+                SPARQL for datapoint definition, here by  %selecting only those tuples of objects connected by the relations $isMarriedTo$ and $$
+                \begin{lstlisting}
+    SELECT ?a ?b ?c
+    WHERE{
+       ?a isMarriedTo ?b
+       ?b livesIn ?c
+    }
+                \end{lstlisting}
+    \end{minipage}
+    \begin{minipage}{0.35\textwidth}
+%        Empirical distribution by the tensor network
+        \stantikzpic{
+            \drawvwire{-2}{3}{$\indvariableof{0}$}
+
+            \drawvwire{4}{4}{$\indvariableof{1}$}
+            \drawvariabledot{4}{2}
+            \draw (4,2) to[bend right= 10] (2,1);
+             \draw (4,2) to[bend right= -10] (6,1);
+            \drawhblock{0}{0}{3}{$isMarriedTo$}
+%            \drawvwire{6}{3}{$\indvariableof{1}$}
+            \drawvwire{10}{3}{$\indvariableof{2}$}
+            \drawhblock{8}{0}{3}{$livesIn$}
+        }
+    \end{minipage}
 \end{frame}
+
+
+%\begin{frame}{Marking }
+%\end{frame}
 
 
 %\begin{frame}{Contrastive divergence}
