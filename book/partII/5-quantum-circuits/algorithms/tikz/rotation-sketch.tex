@@ -1,4 +1,5 @@
-\begin{tikzpicture}[>=stealth, scale=4]
+\stantikzpic{
+\begin{scope}[scale=4/0.35, >=stealth]
 
     % Coordinates
     \coordinate (O) at (0,0);
@@ -27,5 +28,5 @@
     \draw[->, red, thick] (O) -- (\nextangle:0.9) node[above right] {\corelabelsize $\qstateof{1}=\sinof{\left(\frac{1}{2}+1\right)\rotanglesymbol}\qstateof{\goodstatesymbol}+\cosof{\left(\frac{1}{2}+1\right)\rotanglesymbol}\qstateof{\badstatesymbol}$};
 
     \node[below left] at (O) {\corelabelsize $0$};
-
-\end{tikzpicture}
+\end{scope}
+}

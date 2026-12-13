@@ -34,20 +34,15 @@
 
 
 \begin{figure}[t]
-    \begin{center}
-        \begin{tikzpicture}
+    \stantikzpic{
+        \begin{scope}[scale=1/0.35]
             \node[anchor=center] (A) at (-0.5,3) {\corelabelsize $a)$};
 
-            \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (0,2) {};
-            \node[anchor=center] (A) at (0,2) {\corelabelsize $\catvariableof{L}$};
-            \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (1,2) {};
-            \node[anchor=center] (A) at (1,2) {\corelabelsize $\catvariableof{G}$};
-            \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (2,2) {};
-            \node[anchor=center] (A) at (2,2) {\corelabelsize $\catvariableof{D}$};
-            \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (3,2) {};
-            \node[anchor=center] (A) at (3,2) {\corelabelsize $\catvariableof{I}$};
-            \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (4,2) {};
-            \node[anchor=center] (A) at (4,2) {\corelabelsize $\catvariableof{S}$};
+            \drawvariablenode{0}{2}{$\catvariableof{L}$}{A}
+            \drawvariablenode{1}{2}{$\catvariableof{G}$}{A}
+            \drawvariablenode{2}{2}{$\catvariableof{D}$}{A}
+            \drawvariablenode{3}{2}{$\catvariableof{I}$}{A}
+            \drawvariablenode{4}{2}{$\catvariableof{S}$}{A}
 
             \node (of) at (0,0.5) {};
             \draw[thick, dashed, rounded corners=10pt]  ($(1.5,2)+(of)$) -- ($(1.5,2)-(of)$)  -- ($(-0.5,2)-(of)$) -- ($(-0.5,2)+(of)$) -- cycle;
@@ -80,7 +75,7 @@
                 \draw[->-] (E2) to[bend right = 40] (E1);
                 \node[anchor=center] at (3,1.25) {\corelabelsize $(\edgeof{1},\edgeof{0})$};
             \end{scope}
-        \end{tikzpicture}
-    \end{center}
+        \end{scope}
+    }
     \caption{a) Sketch of the overlap of the edges, resulting in the message directions b) $\dirovedges=\{(\edgeof{2},\edgeof{0}),(\edgeof{0},\edgeof{2}),(\edgeof{0},\edgeof{1}),(\edgeof{1},\edgeof{0})\}$.}\label{fig:studentMessagePassingDirections}
 \end{figure}

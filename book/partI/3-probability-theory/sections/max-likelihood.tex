@@ -51,9 +51,7 @@ We now exploit this structure to find efficient tensor network decompositions (s
 
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz-pics/data_decomposition.tex}
-    \end{center}
+    \input{tikz-pics/data_decomposition.tex}
     \caption{
         Decomposition of the basis encoding of a sample selector map to a dataset $\dataset$.
         a) Interpretation as a sample selection variable $\datvariable$ selecting states for the variables $\shortcatvariables$ according to the enumerated dataset.
@@ -87,9 +85,7 @@ We now exploit this structure to find efficient tensor network decompositions (s
         = \contractionof{\datacoreofat{0}{\catvariableof{0},\datvariable},\ldots,\datacoreofat{\catorder-1}{\catvariableof{\catorder-1},\datvariable},\frac{1}{\datanum}\onesat{\datvariable}}{\shortcatvariables} \, .
     \end{align*}
     In a contraction diagram this decomposition is represented as
-    \begin{center}
-        \input{tikz-pics/empirical_distribution.tex}
-    \end{center}
+    \input{tikz-pics/empirical_distribution.tex}
 \end{theorem}
 \begin{proof}
     The first claim is a special case of \theref{the:functionDecompositionBasisCP}, to be shown in \charef{cha:basisCalculus}.
@@ -193,9 +189,7 @@ While a detailed discussion is out of the scope of this work, we here only provi
         = \contraction{\probtensor,-\lnof{\probtensor}} \, .
     \end{align*}
     We represent the Shannon entropy by the tensor network diagram
-    \begin{center}
-        \input{tikz-pics/shannon_entropy.tex}
-    \end{center}
+    \input{tikz-pics/shannon_entropy.tex}
     where we denote a coordinatewise transform by the logarithm as an ellipsis (see \secref{sec:coordinatewiseTransforms}).
 \end{definition}
 
@@ -234,9 +228,7 @@ We first introduce this quantity and then interpret the log-likelihood loss base
         = \contraction{\probtensor,-\lnof{\secprobtensor}} \, .
     \end{align*}
     The cross-entropy is captured by the tensor network diagram
-    \begin{center}
-        \input{tikz-pics/cross_entropy.tex}
-    \end{center}
+    \input{tikz-pics/cross_entropy.tex}
     The Kullback-Leiber divergence or relative entropy between $\probwith$ and $\secprobat{\shortcatvariables}$ is the quantity
     \begin{align*}
         \kldivof{\probtensor}{\secprobtensor} = \centropyof{\probtensor}{\secprobtensor} - \sentropyof{\probtensor}  \, .

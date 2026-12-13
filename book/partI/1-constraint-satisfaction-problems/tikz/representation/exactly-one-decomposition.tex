@@ -1,8 +1,8 @@
-\begin{tikzpicture}[scale=0.35, thick] % , baseline = -3.5pt
+\stantikzpic{
 
     \begin{scope}[shift={(-15,-7)}]
 
-        \node[anchor=center] (text) at (-1,3) {${a)}$};
+        \drawtextnode{-1}{3}{${a)}$}
 
         \drawvariablenode{0}{0}{$\catvariableof{0}$}{T1}
         \drawvariablenode{3}{0}{$\catvariableof{1}$}{T2}
@@ -17,14 +17,13 @@
 
     \end{scope}
 
-    \node[anchor=center] (text) at (-1,5) {${b)}$};
+    \drawtextnode{-1}{5}{${b)}$}
 
 
     \drawatomindices{0}{2}
-    \draw (-1,1) rectangle (5,-1);
-    \node[anchor=center] (text) at (2,0) {\corelabelsize $\exactlyonecon$};
+    \drawhblock{2}{0}{3}{$\exactlyonecon$}
 
-    \node[anchor=center] (text) at (7,0) {${=}$};
+    \drawtextnode{7}{0}{${=}$}
 
 
     \begin{scope}[shift={(10,2)}]
@@ -35,21 +34,18 @@
         \drawtextnode{4.5}{-6.25}{\colorlabelsize $\decvariable$}
 
         \draw[-<-] (0,1) -- (0,-1) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
-        \draw (-1,-1) rectangle (1, -3);
-        \node[anchor=center] (text) at (0,-2) {\corelabelsize $\exactlyoneconof{0}$};
+        \drawsmalltensor{0}{-2}{\corelabelsize $\exactlyoneconof{0}$}
         \draw[-<-] (0,-3) to[bend right=20] (\conposseldec);
 
 
         \draw[-<-] (3,1) -- (3,-1) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
-        \draw (2,-1) rectangle (4, -3);
-        \node[anchor=center] (text) at (3,-2) {\corelabelsize $\exactlyoneconof{1}$};
+        \drawsmalltensor{3}{-2}{\corelabelsize $\exactlyoneconof{1}$}
         \draw[-<-] (3,-3) to[bend right=20]  (\conposseldec);
 
-        \node[anchor=center] (text) at (6,-2) {$\cdots$};
+        \drawtextnode{6}{-2}{$\cdots$}
 
         \draw[-<-] (9,1) -- (9,-1) node[midway,left] {\colorlabelsize $\catvariableof{\catorder\shortminus1}$};
-        \draw (7.75,-1) rectangle (10.25, -3);
-        \node[anchor=center] (text) at (9,-2) {\corelabelsize $\exactlyoneconof{\catorder\shortminus1}$};
+        \drawhblock{9}{-2}{1.25}{$\exactlyoneconof{\catorder\shortminus1}$}
         \draw[-<-] (9,-3) to[bend left=20]  (\conposseldec);
 
 
@@ -63,12 +59,11 @@
 
     \begin{scope}[shift={(0,-9)}]
         \drawatomindices{0}{2}
-        \draw (-1,1) rectangle (5,-1);
-        \node[anchor=center] (text) at (2,0) {\corelabelsize $\bencodingof{\onehotmap}$};
+        \drawhblock{2}{0}{3}{$\bencodingof{\onehotmap}$}
         \draw[->-] (2,-3) -- (2,-1) node[midway,left] {\colorlabelsize $\decvariable$};
         \drawvariabledot{2}{-3}
 
-        \node[anchor=center] (text) at (7,0) {${=}$};
+        \drawtextnode{7}{0}{${=}$}
 
         \begin{scope}[shift={(10,2)}]
 
@@ -77,21 +72,18 @@
             \drawtextnode{4.5}{-6.25}{\colorlabelsize $\decvariable$}
 
             \draw[-<-] (0,1) -- (0,-1) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
-            \draw (-1,-1) rectangle (1, -3);
-            \node[anchor=center] (text) at (0,-2) {\corelabelsize $\bencodingof{\restrictionofto{\onehotmap}{0}}$};
+            \drawsmalltensor{0}{-2}{\corelabelsize $\bencodingof{\restrictionofto{\onehotmap}{0}}$}
             \draw[-<-] (0,-3) to[bend right=20] (\conposseldec);
 
 
             \draw[-<-] (3,1) -- (3,-1) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
-            \draw (2,-1) rectangle (4, -3);
-            \node[anchor=center] (text) at (3,-2) {\corelabelsize $\bencodingof{\restrictionofto{\onehotmap}{1}}$};
+            \drawsmalltensor{3}{-2}{\corelabelsize $\bencodingof{\restrictionofto{\onehotmap}{1}}$}
             \draw[-<-] (3,-3) to[bend right=20]  (\conposseldec);
 
-            \node[anchor=center] (text) at (6,-2) {$\cdots$};
+            \drawtextnode{6}{-2}{$\cdots$}
 
             \draw[-<-] (9,1) -- (9,-1) node[midway,left] {\colorlabelsize $\catvariableof{\catorder\shortminus1}$};
-            \draw (7.75,-1) rectangle (10.25, -3);
-            \node[anchor=center] (text) at (9,-2) {\corelabelsize $\bencodingof{\restrictionofto{\onehotmap}{\catorder\shortminus1}}$};
+            \drawhblock{9}{-2}{1.25}{$\bencodingof{\restrictionofto{\onehotmap}{\catorder\shortminus1}}$}
             \draw[-<-] (9,-3) to[bend left=20]  (\conposseldec);
 
 
@@ -99,4 +91,4 @@
     \end{scope}
 
 
-\end{tikzpicture}
+}

@@ -9,8 +9,8 @@
     The associated hypergraph capturing these conditional independencies is drawn in \figref{fig:studentHypergraph} a).
 \end{example}
 \begin{figure}[t]
-    \begin{center}
-        \begin{tikzpicture}
+    \stantikzpic{
+        \begin{scope}[scale=1/0.35]
 
             \node[anchor=center] (A) at (-2,2.2) {$a)$};
 
@@ -22,20 +22,15 @@
             \draw[thick] (2,0) -- (3,2) node[midway,right] {$\edgeof{1}$};
             \draw[thick] (1,2) -- (-1,2) node[midway,above] {$\edgeof{2}$};
 
-            \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (0,0) {};
-            \node[anchor=center] (A) at (0,0) {\corelabelsize $\catvariableof{D}$};
+            \drawvariablenode{0}{0}{$\catvariableof{D}$}{A}
 
-            \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (2,0) {};
-            \node[anchor=center] (A) at (2,0) {\corelabelsize $\catvariableof{I}$};
+            \drawvariablenode{2}{0}{$\catvariableof{I}$}{A}
 
-            \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (1,2) {};
-            \node[anchor=center] (A) at (1,2) {\corelabelsize $\catvariableof{G}$};
+            \drawvariablenode{1}{2}{$\catvariableof{G}$}{A}
 
-            \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (3,2) {};
-            \node[anchor=center] (A) at (3,2) {\corelabelsize $\catvariableof{S}$};
+            \drawvariablenode{3}{2}{$\catvariableof{S}$}{A}
 
-            \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (-1,2) {};
-            \node[anchor=center] (A) at (-1,2) {\corelabelsize $\catvariableof{L}$};
+            \drawvariablenode{-1}{2}{$\catvariableof{L}$}{A}
 
             \begin{scope}[shift={(7,0)}]
                 \node[anchor=center] (A) at (-2,2.2) {$b)$};
@@ -55,24 +50,19 @@
                 \draw[thick, dashed, rounded corners=10pt]  ($(1.5,2)+(of)$) -- ($(1.5,2)-(of)$)  -- ($(-1.5,2)-(of)$) -- ($(-1.5,2)+(of)$) -- cycle;
                 \draw[thick] (1,2) -- (-1,2); % node[midway,above] {$\edgeof{2}$};
 
-                \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (0,0) {};
-                \node[anchor=center] (D) at (0,0) {\corelabelsize $\catvariableof{D}$};
+                \drawvariablenode{0}{0}{$\catvariableof{D}$}{A}
 
-                \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (2,0) {};
-                \node[anchor=center] (I) at (2,0) {\corelabelsize $\catvariableof{I}$};
+                \drawvariablenode{2}{0}{$\catvariableof{I}$}{A}
 
-                \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (1,2) {};
-                \node[anchor=center] (G) at (1,2) {\corelabelsize $\catvariableof{G}$};
+                \drawvariablenode{1}{2}{$\catvariableof{G}$}{A}
 
-                \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (3,2) {};
-                \node[anchor=center] (S) at (3,2) {\corelabelsize $\catvariableof{S}$};
+                \drawvariablenode{3}{2}{$\catvariableof{S}$}{A}
 
-                \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (A) at (-1,2) {};
-                \node[anchor=center] (L) at (-1,2) {\corelabelsize $\catvariableof{L}$};
+                \drawvariablenode{-1}{2}{$\catvariableof{L}$}{A}
 
             \end{scope}
-        \end{tikzpicture}
-    \end{center}
+        \end{scope}
+    }
     \caption{
         Hypergraph a) capturing the conditional independencies of the student example.
         The cliques of the node adjacency graph are highlighted in b) and coincide with hyperedges of the hypergraph.

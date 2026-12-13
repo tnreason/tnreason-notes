@@ -1,4 +1,4 @@
-\begin{tikzpicture}[scale=0.35, thick] % , baseline = -3.5pt
+\stantikzpic{ % , baseline = -3.5pt
 
     \begin{scope}
         [shift={(-20,0)}]
@@ -7,16 +7,13 @@
         \node [circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (T1) at (0,0) {\colorlabelsize $\catvariableof{0}$};
         \node [circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (T2) at (3,0) {\colorlabelsize $\catvariableof{1}$};
         \node[anchor=center] (text) at (6,0) {${\cdots}$};
-        \node [circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (T3) at (9,0) {};
-        \node[anchor=center] (text) at (9,0) {\colorlabelsize $\catvariableof{\seldim\shortminus1}$};
+        \drawvariablenode{9}{0}{\colorlabelsize $\catvariableof{\seldim\shortminus1}$}{T3}
 
-        \node [circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (T4) at (12,3) {};
-        \node[anchor=center] (text) at (12,3) {\colorlabelsize $\selvariable$};
+        \drawvariablenode{12}{3}{\colorlabelsize $\selvariable$}{T4}
 
         \draw[->-] (6,3) -- (6,6);
 
-        \node [circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (S) at (6,6) {};
-        \node[anchor=center] (text) at (6,6) {\colorlabelsize $\headvariableof{\fselectionmap}$};
+        \drawvariablenode{6}{6}{\colorlabelsize $\headvariableof{\fselectionmap}$}{S}
 
         \draw[->-] (T1) -- (6,3);
         \draw[->-] (T2) -- (6,3);
@@ -34,13 +31,13 @@
         \draw[-<-] (0,1)--(0,-1) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
         \draw[-<-] (1.5,1)--(1.5,-1) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
         \node[anchor=center] (text) at (3,0) {$\cdots$};
-        \draw[-<-] (4,1)--(4,-1) node[midway,right] {\colorlabelsize $\catvariableof{\seldim\shortminus1}$};
+        \drawtdwire{4}{1}{$\catvariableof{\seldim\shortminus1}$}
     \end{scope}
 
     \draw (-1,1) rectangle (5,-1);
     \node[anchor=center] (text) at (2,0) {$\bsencodingof{\fselectionmap}$};
-    \draw[->-] (2,1) -- (2,3) node[midway, right]  {\colorlabelsize $\headvariableof{\fselectionmap}$};
-    \draw[-<-] (5,0) -- (7,0) node[midway, above] {\colorlabelsize $\selvariable$};
+    \drawtdwire{2}{3}{$\headvariableof{\fselectionmap}$}
+    \drawldwire{5}{0}{$\selvariable$}
 
 
-\end{tikzpicture}
+}

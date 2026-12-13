@@ -69,9 +69,7 @@ While the assumptions of non-negative coordinates in \defref{def:probabilityDist
 Since probability distributions contract to $1$, they are directed (see \defref{def:directedTensor}) with all distributed variables outgoing and no incoming variables (see \figref{fig:probabilityTensor}).
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz-pics/probability_tensor.tex}
-    \end{center}
+    \input{tikz-pics/probability_tensor.tex}
     \caption{Probability distributions of variables $\catvariableof{0},\ldots,\catvariableof{\atomorder-1}$, sketched
     a) by a directed edge $\edge$ with all variables outgoing, which is decorated b) by a directed tensor $\probwith$.}\label{fig:probabilityTensor}
 \end{figure}
@@ -170,9 +168,7 @@ Let us now justify this terminology and show, that any marginal distribution is 
 % Diagrammatic representation
 In a tensor network diagram we often represent variables $\secexrandom$ not appearing as open variables of a contraction as contracted with the trivial tensor $\onesat{\secexrandom}$.
 Following this notation, we depict the marginal distribution in \defref{def:marginalProbability} by
-\begin{center}
-    \input{tikz-pics/marginalized_probability.tex}
-\end{center}
+\input{tikz-pics/marginalized_probability.tex}
 Since we have shown, that marginal distributions are themself probability distributions, they inherit the outgoing directionality in tensor network diagrams.
 
 % Sets of variables
@@ -194,18 +190,14 @@ Normalizations of probability distributions result in conditional distributions 
 \end{definition}
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz-pics/ones_property_cond.tex}
-    \end{center}
+    \input{tikz-pics/ones_property_cond.tex}
     \caption{Depiction of conditional probability distributions a) by an edge with the incoming variable $\secexrandom$ and the outgoing variable $\secexrandom$, which is decorated by b) the directed tensor $\condprobof{\exrandom}{\secexrandom}$. }
     \label{fig:conditionalDistribution}
 \end{figure}
 
 Since conditional probabilities are normalizations of probability tensors, they are directed and therefore depicted by directed hyperedges (see \figref{fig:conditionalDistribution}).
 For any $\secexrandindin$ we depict the slice $\condprobof{\exrandom}{\indexedsecexrandom}$ defined by a normalization operation as
-\begin{center}
-    \input{tikz-pics/conditional_probability.tex}
-\end{center}
+\input{tikz-pics/conditional_probability.tex}
 
 As we have done before for marginal distribution, we relate \defref{def:conditionalProbability} with a more convenient coordinatewise definition of conditional probabilities.
 For any indices $\exrandindin$ and $\secexrandindin$ we have
@@ -232,9 +224,7 @@ Each slice of the conditioned distribution with respect to incoming variables is
     \end{align*}
     and therefore each slice is normalized.
     We can visualize this calculation exploiting our diagramatic notation as
-    \begin{center}
-        \input{tikz-pics/proof_cond_normed.tex}
-    \end{center}
+    \input{tikz-pics/proof_cond_normed.tex}
     Since for any $\secexrandindin$ the slice $\condprobof{\exrandom}{\indexedsecexrandom}$ is non-negative and contracts to $1$, we conclude that it is a probability distribution.
 \end{proof}
 
@@ -414,9 +404,7 @@ We state next an equivalent independence criterion based on a contraction equati
 % Usage for tensor decompositions
 Two jointly distributed variables are by \theref{the:independenceProductCriterion} independent, if and only if their joint distribution $\probat{\exrandom,\secexrandom}$ is the tensor product of marginal probabilities.
 Using tensor network diagrams we depict this property by
-\begin{center}
-    \input{tikz-pics/independent_decomposition.tex}
-\end{center}
+\input{tikz-pics/independent_decomposition.tex}
 Let us notice, that the assumption of independence reduces the degrees of freedom from $\exranddim\cdot\secexranddim-1$ to $(\exranddim-1)+(\secexranddim-1)$.
 The decomposition into marginal distributions furthermore exploits this reduced freedom and provides an efficient storage.
 Having a joint distribution of multiple variables, which disjoint subsets are independent, we can iteratively apply the decomposition scheme.
@@ -468,9 +456,7 @@ Since conditional independence can be regarded as a property of conditional prob
 We can further exploit conditional independence to find tensor network decompositions of probabilities, as we show as the next corollary.
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz-pics/cond_independence_decomposition.tex}
-    \end{center}
+    \input{tikz-pics/cond_independence_decomposition.tex}
     \caption{Diagrammatic visualization of the contraction equation in \corref{cor:secCriterionCondIndepencence}.
     Conditional independence of $\exrandom$ and $\secexrandom$ given $\thirdexrandom$ holds if the contraction on the right side is equal to the probability tensor on the left side.}
     \label{fig:condIndependenceDecomposition}
@@ -533,9 +519,7 @@ As we state as the next theorem, such sparsifications follow from conditional in
 Following our motivation of sparse decompositions, we now combine this result with the generic chain rule, to show Markov Chain decompositions.
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz-pics/markov_chain.tex}
-    \end{center}
+    \input{tikz-pics/markov_chain.tex}
     \caption{Depiction of a Markov Chain Decomposition by a
     a) hypergraph with the nodes $\nodes=[\catorder]$ and edges $\edges=\big\{\{0\}\cup\{\{\catenumerator,\catenumerator+1\} \wcols\catenumeratorin, \, \catenumerator>1\} \big\}$ and
     b) a decorating Tensor Network representing the sparsified conditional probabilities.}
@@ -742,9 +726,7 @@ This allows us to verify with \theref{the:conditionalContractionPreservation} th
 %The dual tensor network consists of conditional probability distributions to each node $\node\in\nodes$ (see \figref{fig:BayesianFactor}b).
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz-pics/bayesian_factor.tex}
-    \end{center}
+    \input{tikz-pics/bayesian_factor.tex}
     \caption{Example of a Factor of a Bayesian Network to the node $\catvariableof{\node}$ with parents $\catvariableof{0},\ldots,\catvariableof{\catorder-1}$, as an directed edge a) which is decorated by a directed tensor b).}
     \label{fig:BayesianFactor}
 \end{figure}
@@ -930,9 +912,7 @@ As a consequence, tasks such as the determination of the partition functions or 
 \end{example}
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz-pics/hidden_markov_model.tex}
-    \end{center}
+    \input{tikz-pics/hidden_markov_model.tex}
     \caption{Decomposition of a probability distribution in the Hidden Markov Model, consistent of state variables $\catvariableof{\catenumerator}$ and observation variables $\randomeof{\catenumerator}$.
     Given the models conditional independence assumptions, the distribution is a Bayesian Network on the directed hypergraph a).
     The hypergraph is decorated by the network of conditional probability tensors b), which are interpreted as stochastic transition matrices $\condprobat{\catvariableof{\catenumerator}}{\catvariableof{\catenumerator-1}}$ and stochastic observation matrices $\condprobat{\randomeof{\catenumerator}}{\catvariableof{\catenumerator}}$.
@@ -975,9 +955,7 @@ More generally, such decompositions are provided by the Fisher-Neyman Factorizat
         }{\catvariable,\thirdcatvariable} \, .
     \end{align*}
     We depict this equation diagrammatically by
-    \begin{center}
-        \input{tikz-pics/computation_decomposition.tikz}
-    \end{center}
+    \input{tikz-pics/computation_decomposition.tikz}
 \end{theorem}
 \begin{proof}
     Shown in the appendix, see \theref{the:generalFactorizationFisherNeyman}.

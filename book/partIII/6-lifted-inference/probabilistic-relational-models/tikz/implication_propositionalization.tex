@@ -1,4 +1,4 @@
-\begin{tikzpicture}[scale=0.35, yscale=1, thick] % , baseline = -3.5pt
+\stantikzpic{ % , baseline = -3.5pt
 
 
     \draw (1,-1) rectangle (7,-3);
@@ -6,7 +6,7 @@
 
     \draw[] (2,-3) -- (2,-5) node[midway,left] {\colorlabelsize $\indvariableof{0}$};
     \node[anchor=center] (text) at (4,-4) {$\cdots$};
-    \draw[] (6,-3) -- (6,-5) node[midway,right] {\colorlabelsize $\indvariableof{\indorder-1}$};
+    \drawvwire{6}{-3}{$\indvariableof{\indorder-1}$}
 
 
     \node[anchor=center] (text) at (10,-2) {${=}$};
@@ -65,8 +65,7 @@
         \draw[->-] (15,-4) -- (16,-4);
         \drawvariabledot{16}{-4}
         \draw[] (17,-4) -- (16,-4);
-        \draw (17,-3) rectangle (19,-5);
-        \node[anchor=center] (text) at (18,-4) {$\tbasis$};
+        \drawsmalltensor{18}{-4}{$\tbasis$}
 
     \end{scope}
 
@@ -75,8 +74,7 @@
     \begin{scope}
         [shift={(22,1)}]
 
-        \draw (13,0) rectangle (15,2);
-        \node[anchor=center] (text) at (14,1) {$\fbasis$};
+        \drawsmalltensor{14}{1}{$\fbasis$}
 
         \draw[] (14,-1) --(14,0);
         \drawvariabledot{14}{-1}
@@ -90,4 +88,4 @@
         \draw[-<-] (15.5,-4) -- (15.5,-6) node[right] {\colorlabelsize $\indvariableof{\indorder\shortminus1}$} ;
     \end{scope}
 
-\end{tikzpicture}
+}

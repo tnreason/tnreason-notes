@@ -1,12 +1,11 @@
-\begin{tikzpicture}[scale=0.3,thick] % , baseline = -3.5pt
+\stantikzpic{
+\begin{scope}[scale=0.3/0.35]
 
 
     \node[anchor=center] (text) at (-2,0) {$a)$};
 
-    \node [circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (P1) at (0,-3) {\colorlabelsize $\exrandom$};
-    \node [circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (P3) at (9,-3) {};
-
-    \node[anchor=center] (text) at (9,-3) {\colorlabelsize $\secexrandom$};
+    \drawvariablenode{0}{-3}{\colorlabelsize $\exrandom$}{P1}
+    \drawvariablenode{9}{-3}{\colorlabelsize $\secexrandom$}{P3}
 
     \draw[->-]
     (4.5,0) to[bend right=25] (P1);
@@ -20,11 +19,11 @@
 
         \node[anchor=center] (text) at (-23,0) {$b)$};
 
-        \draw (-21,-1) rectangle (-15,-3);
-        \node[anchor=center] (text) at (-18,-2) {\corelabelsize $\condprobof{\exrandom}{\secexrandom}$};
+        \drawhblock{-18}{-2}{3}{$\condprobof{\exrandom}{\secexrandom}$}
         \draw[->-]  (-20,-3)--(-20,-5) node[midway,left] {\colorlabelsize $\exrandom$};
         \draw[-<-]  (-16,-3)--(-16,-5) node[midway,left] {\colorlabelsize $\secexrandom$};
 
     \end{scope}
 
-\end{tikzpicture}
+\end{scope}
+}

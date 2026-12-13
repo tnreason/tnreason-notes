@@ -32,9 +32,7 @@ The encoding of an extraction relation is the tensor
     \bencodingofat{\extractionrelation}{\shortindvariables,\shortcatvariables} \subset \left(\indspace\right) \otimes \left(\atomspace\right) \,
 \end{align*}
 and drawn in a contraction diagram by
-\begin{center}
-    \input{tikz/extraction_relation.tex}
-\end{center}
+\input{tikz/extraction_relation.tex}
 Here the contraction of $\bencodingof{\impformula}$ with the truth vector $\tbasis$ represents the matching condition posed by $\impformula$ when extracting pairs of individuals.
 
 %% Empirical Distribution
@@ -55,9 +53,7 @@ Here the number of extracted data is the denominator
 \end{align*}
 
 We depict this by
-\begin{center}
-    \input{tikz/empirical_generation.tex}
-\end{center}
+\input{tikz/empirical_generation.tex}
 
 %\subsubsection{Decomposition of extracted data}
 
@@ -78,9 +74,7 @@ With this decomposition, we can understand the decomposition of $\groundingofat{
     = \legcoreofat{\indenumerator}{\indvariableof{\indenumerator},\datvariable} \, .
 \end{align*}
 We depict this decomposition by:
-\begin{center}
-    \input{tikz/impformula_cp.tex}
-\end{center}
+\input{tikz/impformula_cp.tex}
 
 Based on these construction, we now provide a tensor network decomposition of the extracted empirical distribution.
 
@@ -195,9 +189,7 @@ The empirical distribution is then a tensor network of these tensors, as we show
 
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz/datacore_generation.tex}
-    \end{center}
+    \input{tikz/datacore_generation.tex}
     \caption{Generation of a data core for the variable $\catvariableof{\catenumerator}$ given an extraction formula $\extformulaof{\catenumerator}$ and an importance formula, which grounding is decomposed into a basis CP format with leg vectors $\bencodingofat{\secdatamap_{\indenumerator}}{\indvariableof{\indenumerator},\datvariable}$.
     Term variables, which are appearing in the importance formula, but not in the extraction formula $\extformulaof{\catenumerator}$ can be treated trivally by contraction with the trivial tensor (here $\indvariableof{4},\ldots,\indvariableof{\indorder-1})$.
     }
