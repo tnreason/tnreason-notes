@@ -1,43 +1,37 @@
-\begin{tikzpicture}[scale=0.35, thick] % , baseline = -3.5pt
+\stantikzpic{
 
     %% Statistic Qubits
-    \node[anchor=center] (text) at (-1,9) {\colorlabelsize $\cheadvariableof{\exformula}{\insymbol}$};
-    \node[anchor=center] (text) at (12,9) {\colorlabelsize $\cheadvariableof{\exformula}{\outsymbol}$};
+    \drawtextnode{-1}{9}{\colorlabelsize $\cheadvariableof{\exformula}{\insymbol}$}
+    \drawtextnode{12}{9}{\colorlabelsize $\cheadvariableof{\exformula}{\outsymbol}$}
 
     \draw[->-] (1,9) -- (4,9);
-
-    \draw (4,8) rectangle (7,10);
-    \node[anchor=center] (text) at (5.5,9) {\corelabelsize $\bencodingof{\oplus}$};
+    \drawhblock{5.5}{9}{1.5}{$\bencodingof{\oplus}$}
     \draw[->-] (7,9) -- (10,9);
 
     \draw[->-] (5.5,7) -- (5.5,8) node[midway,right] {\colorlabelsize $\headvariableof{\exformula}$};
-    \draw (4,5) rectangle (7,7);
-    \node[anchor=center] (text) at (5.5,6) {\corelabelsize $\bencodingof{\exformula}$};
+    \drawhblock{5.5}{6}{1.5}{$\bencodingof{\exformula}$}
 
     \draw[->-] (5,4) -- (5,5);
     \drawvariabledot{5}{4}
     \draw[->-] (6,1) -- (6,5);
     \drawvariabledot{6}{1}
 
-%    \draw[dashed] (0.5,7.5) -- (13.5,7.5);
-
     \draw (1,4) -- (10,4);
 
-    \node[anchor=center] (text) at (3,2.75) {$\vdots$};
-    \node[anchor=center] (text) at (-1,2.5) {\colorlabelsize $\shortcatvariables$};
+    \drawtextnode{3}{2.75}{$\vdots$}
+    \drawtextnode{-1}{2.5}{\colorlabelsize $\shortcatvariables$}
 
-    \node[anchor=center] (text) at (7,2.75) {$\vdots$};
-    \node[anchor=center] (text) at (12,2.5) {\colorlabelsize $\shortcatvariables$};
+    \drawtextnode{7}{2.75}{$\vdots$}
+    \drawtextnode{12}{2.5}{\colorlabelsize $\shortcatvariables$}
 
     \draw (1,1) -- (10,1);
 
-    \node[anchor=center] (text) at (-5,5) {${=}$};
+    \drawtextnode{-5}{5}{${=}$}
 
-    \begin{scope}
-        [shift={(-20,0)}]
+    \begin{scope}[shift={(-20,0)}]
 
-        \node[anchor=center] (text) at (-1,9) {\colorlabelsize $\cheadvariableof{\exformula}{\insymbol}$};
-        \node[anchor=center] (text) at (12,9) {\colorlabelsize $\cheadvariableof{\exformula}{\outsymbol}$};
+        \drawtextnode{-1}{9}{\colorlabelsize $\cheadvariableof{\exformula}{\insymbol}$}
+        \drawtextnode{12}{9}{\colorlabelsize $\cheadvariableof{\exformula}{\outsymbol}$}
 
         \draw (5,4) -- (5,8);
         \drawvariabledot{5}{4}
@@ -45,22 +39,19 @@
         \drawvariabledot{6}{1}
 
         \draw (1,9) -- (4,9);
-        \draw (4,8) rectangle (7,10);
-        \node[anchor=center] (text) at (5.5,9) {\corelabelsize $\qcbencodingof{\exformula}$};
+        \drawhblock{5.5}{9}{1.5}{$\qcbencodingof{\exformula}$}
         \draw (7,9) -- (10,9);
 
         \draw (1,4) -- (10,4);
 
-        %\draw[dashed] (0.5,7.5) -- (10.5,7.5);
+        \drawtextnode{3}{2.75}{$\vdots$}
+        \drawtextnode{-1}{2.5}{\colorlabelsize $\shortcatvariables$}
 
-        \node[anchor=center] (text) at (3,2.75) {$\vdots$};
-        \node[anchor=center] (text) at (-1,2.5) {\colorlabelsize $\shortcatvariables$};
-
-        \node[anchor=center] (text) at (8,2.75) {$\vdots$};
-        \node[anchor=center] (text) at (12,2.5) {\colorlabelsize $\shortcatvariables$};
+        \drawtextnode{8}{2.75}{$\vdots$}
+        \drawtextnode{12}{2.5}{\colorlabelsize $\shortcatvariables$}
 
         \draw (1,1) -- (10,1);
 
     \end{scope}
 
-\end{tikzpicture}
+}

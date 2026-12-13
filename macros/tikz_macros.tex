@@ -159,6 +159,10 @@
     \end{scope}
 }
 
+\newcommand{\drawhgate}[2]{
+    \drawsmalltensor{#1}{#2}{$\hgate$}
+}
+
 \newcommand{\drawcnotsymbol}[2]{
     \draw (#1,#2) circle (1);
     \draw ($(#1,#2)+(-1,0)$) -- ($(#1,#2)+(1,0)$);
