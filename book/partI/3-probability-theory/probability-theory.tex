@@ -35,7 +35,7 @@ These tensors have additional properties as we state in the next definition.
 %To respect the first two axioms on probabilities by Kolmogorov we define pro%(see e.q. \cite{degroot_probability_2016}), we demand that the probabilities are non-negative and sum to $1$.
 
 \begin{definition}[Joint Probability Distribution]
-    \label{def:probabilityDistribution} % From the axioms of Kolmogorov!
+    \label{def:probabilityDistribution}\glsadd{pt:distribution} % From the axioms of Kolmogorov!
     Let there be for each $\catenumeratorin$ a categorical variable $\catvariableof{\catenumerator}$ taking values in $[\catdimof{\atomenumerator}]$.
     A joint probability distribution of these categorical variables is a function
     \begin{align*}
@@ -90,7 +90,7 @@ Therefore, multiple tensors $\probtensor$ will have the same probabilistic inter
 To avoid this ambiguity, we introduce the notation of representability with respect to a base measure $\basemeasure$, by demanding that such coordinates are zero.
 
 \begin{definition}
-    \label{def:representationBaseMeasure}
+    \label{def:representationBaseMeasure}\glsadd{pt:baseMeasure}
     We say that a probability distribution $\probtensor$ is representable with respect to a boolean base measure $\basemeasure$, if for all $\shortcatindices$ with $\basemeasureat{\indexedshortcatvariables}=0$ we have $\probat{\indexedshortcatvariables}=0$.
     We denote the set of by $\basemeasure$ representable distributions by $\bmrealprobof{\basemeasure}$.
 \end{definition}
@@ -119,7 +119,7 @@ For this minimality criterion we will develop in \charef{cha:logicalReasoning} o
 Here, we just introduce the minimality criterion as positivity of a distribution with respect to a base measure.
 
 \begin{definition}
-    \label{def:positivityBaseMeasure}
+    \label{def:positivityBaseMeasure}\glsadd{pt:baseMeasure:positivity}
     We say that a probability distribution $\probwith$ is positive with respect to a boolean base measure $\basemeasurewith$, if the distribution is representable by $\basemeasure$ (i.e. $\contraction{\probtensor,\basemeasure}=1$) and for all $\shortcatindices$ with $\basemeasureat{\indexedcatvariables}=1$ we have $\probat{\indexedcatvariables}>0$.
     We further say that a distribution is positive, if it is positive with respect to the trivial base measure $\onesat{\shortcatvariables}$.
 \end{definition}
@@ -129,7 +129,7 @@ Here, we just introduce the minimality criterion as positivity of a distribution
 Contractions of probability distributions are related to marginalizations as we introduce next.
 
 \begin{definition}[Marginal Probability]
-    \label{def:marginalProbability}
+    \label{def:marginalProbability}\glsadd{pt:marginal}
     Given a distribution $\probat{\exrandom,\secexrandom}$ of the categorical variables $\exrandom$ and $\secexrandom$ the marginal distribution of the categorical variable $\exrandom$ is the tensor
     \begin{align*}
         \probat{\exrandom} \in \rr^{\exranddim} %: [\exranddim] \rightarrow \rr
@@ -180,7 +180,7 @@ It suffices for this to interpret $\exrandom$ and $\secexrandom$ as collections 
 Normalizations of probability distributions result in conditional distributions as we define next.
 
 \begin{definition}[Conditional Probability]
-    \label{def:conditionalProbability}
+    \label{def:conditionalProbability}\glsadd{pt:conditional}
     Let $\probat{\exrandom,\secexrandom}$ be a distribution of the categorical variables $\exrandom$ and $\secexrandom$, such that $\probat{\exrandom,\secexrandom}$ is normalizable on $\{\secexrandom\}$.
     Then the distribution of $\exrandom$ conditioned on $\secexrandom$ is defined by
     \begin{align*}
@@ -280,7 +280,7 @@ So far, we have connected concepts of probability theory such as marginal and co
 We will now proceed to show that basic theorems of probability theory translate into more general contraction equations.
 
 \begin{theorem}[Bayes Theorem]
-    \label{the:bayes}
+    \label{the:bayes}\glsadd{pt:bayes}
     For any probability distribution $\probat{\exrandom, \secexrandom}$ with positive $\probat{\secexrandom}$ we have
     \begin{align*}
         \probat{\exrandom,\secexrandom}
@@ -305,7 +305,7 @@ We will now proceed to show that basic theorems of probability theory translate 
 Following the insight of the Bayes \theref{the:bayes}, probability distributions of arbitrary numbers of variables can be decomposed as a contraction of conditional probabilities, as we show in the next theorem.
 
 \begin{theorem}[Chain Rule]
-    \label{the:chainRule}
+    \label{the:chainRule}\glsadd{pt:chainRule}
     For any probability distribution $\probwith$ we have
     \begin{align*}
         \probat{\shortcatvariables}
@@ -351,7 +351,7 @@ Independence leads to severe sparsifications of conditional probabilities and is
 Before showing such decomposition schemes, we first provide a coordinatewise definition of independent variables.
 
 \begin{definition}[Independence]
-    \label{def:independence}
+    \label{def:independence}\glsadd{pt:independence}
     We say that $\exrandom$ is independent of $\secexrandom$ with respect to a distribution $\probat{\exrandom,\secexrandom}$, if for any values $\exrandindin$ and $\secexrandindin$ the distribution satisfies
     \begin{align*}
         \probat{\indexedexrandom,\indexedsecexrandom}
@@ -363,7 +363,7 @@ Before showing such decomposition schemes, we first provide a coordinatewise def
 We state next an equivalent independence criterion based on a contraction equation of probability distributions.
 
 \begin{theorem}[Independence Criterion as a Contraction Equation]
-    \label{the:independenceProductCriterion}
+    \label{the:independenceProductCriterion}\glsadd{pt:independence:contraction}
     The variable $\exrandom$ is independent from $\secexrandom$ with respect to a probability distribution $\probat{\exrandom,\secexrandom}$, if and only if
     \begin{align*}
         \probat{\exrandom,\secexrandom}
@@ -417,7 +417,7 @@ Conditional independence instead is a less demanding assumption, which still imp
 We introduce conditional independence as independence of variables with respect to conditional distributions.
 
 \begin{definition}[Conditional Independence]
-    \label{def:condIndependence}
+    \label{def:condIndependence}\glsadd{pt:condIndependence}
     Given a joint distribution of variables $\exrandom$, $\secexrandom$ and $\thirdexrandom$, such that $\margprobat{\thirdexrandom}$ is positive.
     We say that $\exrandom$ is independent of $\secexrandom$ conditioned on $\thirdexrandom$ if for any states $\exrandindin,\secexrandindin$ and $\thirdexrandindin$
     \begin{align*}
@@ -434,7 +434,7 @@ Analogously to \theref{the:independenceProductCriterion} for independence, we fu
 Since conditional independence can be regarded as a property of conditional probabilities, this decomposition criterion also involves conditional probabilities.
 
 \begin{theorem}[Conditional Independence as a Contraction Equation]
-    \label{the:condIndependenceProductCriterion}
+    \label{the:condIndependenceProductCriterion}\glsadd{pt:condIndependence:contraction}
     Given a distribution $\probtensor$ of variables $\exrandom$, $\secexrandom$ and $\thirdexrandom$, the variable $\exrandom$ is independent of $\secexrandom$ conditioned on $\thirdexrandom$, if and only if the equation
     \begin{align*}
         \condprobof{\exrandom,\secexrandom}{\thirdexrandom}
@@ -528,7 +528,7 @@ Following our motivation of sparse decompositions, we now combine this result wi
 
 % More of an example?
 \begin{theorem}[Markov Chain]
-    \label{the:MarkovChain}
+    \label{the:MarkovChain}\glsadd{pt:markovChain}
     Let there be a set of variables $\catvariableof{\catenumerator}$ where $\catenumeratorin$, and let us denote for $\catenumeratorin$ by $\catvariableof{[\catenumerator]}$ the collection of variables $\catvariableof{0},\ldots,\catvariableof{\catenumerator-1}$.
     Let us assume, that for any $\catenumeratorin$ with $\catenumerator\geq2$ the variable $\catvariableof{\catenumerator}$ is independent of $\catvariableof{[\catenumerator-1]}$ conditioned on $\catvariableof{\catenumerator-1}$, then
     \begin{align*}
@@ -599,7 +599,7 @@ We now define Markov Networks based on hypergraphs, to establish a direct connec
 In a more canonical way, Markov Networks are instead defined by graphs, where instead of the edges the cliques are decorated by factor tensors (see for example \cite{koller_probabilistic_2009}).
 
 \begin{definition}[Markov Network]
-    \label{def:markovNetwork}
+    \label{def:markovNetwork}\glsadd{pt:markovNetwork}
     Let $\tnetof{\graph}$ be a tensor network of non-negative tensors decorating a hypergraph $\graph$.
     Then the Markov Network $\probof{\graph}$ to $\tnetof{\graph}$ is the probability distribution of $\catvariableof{\node}$ defined by the tensor
     \begin{align*}
@@ -633,7 +633,7 @@ Further, the distribution of $\catvariableof{\secnodes}$ conditioned on $\catvar
 While we have directly defined Markov Networks as decomposed probability distributions, we now want to derive assumptions on a distribution assuring that such decompositions exist.
 As we will see, the sets of conditional independencies encoded by a hypergraph are captured by its seperation properties, as we define next.
 
-\begin{definition}[Separation of Hypergraph]
+\begin{definition}[Separation of Hypergraph]\glsadd{pt:hypergraphSeparation}
     A path in a hypergraph is a sequence of nodes $\node_{\atomenumerator}$ for $\atomenumeratorin$, such that for any $\atomenumerator\in[\atomorder-1]$ we find a hyperedge $\edgein$ such that $(\node_{\atomenumerator}, \node_{\atomenumerator+1})\subset \edge$.
     Given disjoint subsets $\nodesa$, $\nodesb$, $\nodesc$ of nodes in a hypergraph $\graph$ we say that $\nodesc$ separates $\nodesa$ and $\nodesb$ with respect to $\graph$, when any path starting at a node in $\nodesa$ and ending in a node in $\nodesb$ contains a node in $\nodesc$.
 \end{definition}
@@ -642,7 +642,7 @@ To characterize Markov Networks in terms of conditional independencies we need t
 This property of clique-capturing established a correspondence of hyperedges with maximal cliques in the more canonical graph-based definition of Markov Networks \cite{koller_probabilistic_2009}.
 
 \begin{definition}[Clique-Capturing Hypergraph]
-    \label{def:ccHypergraph}
+    \label{def:ccHypergraph}\glsadd{pt:cliqueCapturing}
     We call a hypergraph $\graph$ clique-capturing, when each subset $\secnodes\subset\nodes$ is contained in a hyperedge, if for any $a,b\in\secnodes$ there is a hyperedge $\edgein$ with $a,b\in\edge$.
 \end{definition}
 
@@ -650,7 +650,7 @@ Let us now show a characterization of Markov Networks in terms of conditional in
 
 % Characterization
 \begin{theorem}[Hammersley-Clifford]
-    \label{the:condIndMN}
+    \label{the:condIndMN}\glsadd{pt:hammersleyClifford}
     Given a clique-capturing hypergraph $\graph$, the set of positive Markov Networks on the hypergraph coincides with the set of positive probability distributions, such that each for each disjoint subsets of variables $\nodesa$, $\nodesb$, $\nodesc$ we have $\catvariableof{\nodesa}$ is independent of $\catvariableof{\nodesb}$ conditioned on $\catvariableof{\nodesc}$, when $\nodesc$ separates $\nodesa$ and $\nodesb$ in the hypergraph. % called d-separation
 \end{theorem}
 \begin{proof}
@@ -691,7 +691,7 @@ They assume a directed hypergraph and each tensor decorating the edges to be nor
 We will observe, that if the hypergraph is in addition acyclic, then each tensor core coincides with the conditional distribution of the underlying Markov Network.
 To introduce Bayesian Networks, we extend \defref{def:hypergraphs} by introducing the property of acyclicity for hypergraphs.
 
-\begin{definition}
+\begin{definition}\glsadd{pt:dag}
     A directed path is a sequence $\node_{0},\ldots\node_{\secatomorder}$ such that for any $\secatomenumeratorin$ there is an hyperedge $\edge=(\incomingnodes,\outgoingnodes)\in\edges$ such that $\node_{\secatomenumerator}\in\incomingnodes$ and $\node_{\secatomenumerator+1}\in\outgoingnodes$.
     We call the hypergraph $\graph$ acyclic, if there is no path with $\secatomorder>0$ such that $\node_{0}=\node_{\secatomorder}$.
     Given a directed hypergraph $\graph=(\nodes,\edges)$ we define for any node $\nodein$ its parents by
@@ -706,7 +706,7 @@ To introduce Bayesian Networks, we extend \defref{def:hypergraphs} by introducin
 Based on these additional graphical properties, we now define Bayesian Networks.
 
 \begin{definition}[Bayesian Network]
-    \label{def:bayesianNetwork}
+    \label{def:bayesianNetwork}\glsadd{pt:bayesianNetwork}
     Let $\graph=(\nodes,\edges)$ be a directed acyclic hypergraph with edges of the form
     \[ \edges = \bnedges \, . \]
     A \emph{Bayesian Network} is a decoration of each edge $(\parentsof{\node},\{\node\})$ by a conditional probability distribution
@@ -859,7 +859,7 @@ As a consequence, tasks such as the determination of the partition functions or 
 
 
 %\subsect{Hidden Markov Models}
-\begin{example}[Hidden Markov Models]
+\begin{example}[Hidden Markov Models]\glsadd{pt:hmm}
     Hidden Markov Models are examples of Bayesian Networks, constructed as follows.
     Let us recall Markov Chains as investigated in \theref{the:MarkovChain} and extend them by observation variables $\randomeof{\catenumerator}$ for $\catenumeratorin$, representing limited observations of the state variables $\catvariableof{\catenumerator}$.
 %Let there be the variables $\catvariableof{\catenumerator}$ (states) and $\randomeof{\catenumerator}$ (observations) with a discrete and finite time $\catenumeratorin$.
@@ -928,7 +928,7 @@ As a consequence, tasks such as the determination of the partition functions or 
 Let us now introduce sufficient statistics towards studying further tensor network decompositions of probability distributions.
 
 \begin{definition}
-    \label{def:sufStatistic}
+    \label{def:sufStatistic}\glsadd{pt:sufficientStatistic}
     Let $\probat{\catvariable,\thirdcatvariable}$ be a joint distribution of the $\catdim$-dimensional variable $\catvariable$ and the $\thirdcatdim$-dimensional variable $\thirdcatvariable$ and let
     \begin{align*}
         \sstat \defcols [\catdim] \rightarrow [\headdim]
@@ -944,7 +944,7 @@ Let us now introduce sufficient statistics towards studying further tensor netwo
 More generally, such decompositions are provided by the Fisher-Neyman Factorization Theorem.
 
 \begin{theorem}[Fisher-Neyman Factorization Theorem] % See appendix of CompAct Nets paper!
-    \label{the:factorizationFisherNeyman}
+    \label{the:factorizationFisherNeyman}\glsadd{pt:fisherNeyman}
     Let $\probtensor$ be a joint distribution of variables $\catvariable,\thirdcatvariable$ with values $\valof{\catvariable},\,\valof{\thirdcatvariable}$.
     Let there further be a finite set $\valof{\headvariableof{\sstat}}$, which is enumerated with a variable $\headvariableof{\sstat}$.
     Then $\sstat\defcols \valof{\catvariable} \rightarrow \valof{\headvariableof{\sstat}}$ is a sufficient statistic for $\thirdcatvariable$ if and only if there are tensors $\basemeasureat{\catvariable}$ and $\acttensorat{\headvariableof{\sstat},\thirdcatvariable}$ such that
@@ -984,7 +984,7 @@ We now show in two examples how families of distributions can be represented in 
 
 \input{examples/graphical_models_as_cans}
 
-\section{Efficient contractions by message passing}
+\section{Efficient contractions by message passing}\glsadd{mp:BeliefPropagation:tree}
 
 Contractions of tensor networks are generally hard to solve.
 Here, we investigate message passing algorithms, which decompose global contractions into a sequence of local contractions, whose results are passed as messages through the tensor network.

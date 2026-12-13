@@ -1,11 +1,11 @@
-\sect{Sampling}
+\sect{Sampling}\glsadd{pt:sampling}
 
 Let us here investigate how to draw samples from a probability distribution, based on queries on it.
 Naive methods, such as drawing a random number in $[0,1]$, adding iteratively the coordinates and stopping when the sum exceeds the random variables, are infeasible when having large tensor orders causing exponential increases of the coordinate number.
 We recall, that the number of coordinates of $\probwith$ is $\prod_{\catenumeratorin}\catdimof{\catenumerator}$, which increases exponentially in the number $\catorder$ of the variables.
 Efficient methods instead have to exploit tensor network decompositions of the decompositions.
 
-\subsect{Forward Sampling}
+\subsect{Forward Sampling}\glsadd{pt:sampling:forward}
 
 The first insight to derive efficient sampling algorithms is to sample a single variable in each step.
 Forward sampling (see \algoref{alg:ForwardSampling}) exploits to this end the generic chain decomposition (see \theref{the:chainRule}) of a probability distribution, namely
@@ -54,7 +54,7 @@ Sampling along the topological variable order requires only tractable to answer 
 %One ways around is rejection sampling, where one samples from the unconditioned distribution and rejects samples not satisfying the event conditioned on.
 %When the event conditioned on is of small probability, methods like rejection sampling will come with large runtimes.
 
-\subsect{Gibbs Sampling}
+\subsect{Gibbs Sampling}\glsadd{pt:sampling:gibbs}
 
 While we have seen that forward sampling can be performed efficiently on Bayesian Networks, Gibbs sampling can be also performed efficiently for Markov Networks.
 Gibbs sampling \algoref{alg:Gibbs} overcomes the intractability problems of sampling steps during forward sampling at the expense of repetitions of the sampling step.
@@ -114,7 +114,7 @@ We note, that the main property of the conditional query exploited here, is that
 In the scheme of forward sampling, where most of the variables are marginalized out in many queries, we cannot apply this trick and would have to perform sums over exponentiated coordinates to the variables marginalized out.
 
 
-\subsect{Simulated Annealing}\label{sec:simulatedAnnealing}
+\subsect{Simulated Annealing}\label{sec:simulatedAnnealing}\glsadd{pt:simulatedAnnealing}
 
 Simulated annealing is an adapted sampling scheme targeting mode queries rather than generating representative samples from a distribution.
 It employs an annealing process that gradually transforms the probability distribution by increasingly favoring high-likelihood configurations, thereby improving the chances of sampling a solution to a mode query.

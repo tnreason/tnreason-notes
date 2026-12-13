@@ -20,7 +20,7 @@ Understand as the proof of the rule $i$.
 Vanishing local contractions provide sufficient but not necessary criterion to decide entailment, as we show in the next theorem.
 
 \begin{theorem}[Monotonicity of Entailment]
-    \label{the:monotonEntailment}
+    \label{the:monotonEntailment}\glsadd{pl:entailment:monotonicity}
     For any Markov Network $\probtensor^{\graph}$ on the decorated hypergraph $\graph$ and any subgraph $\secgraph$, we have for any formula that $\probtensor^{\graph}\models\exformula$ if $\probtensor^{\secgraph}\models\exformula$.
 \end{theorem}
 
@@ -83,7 +83,7 @@ To prove the theorem, we first establish the following lemma that states if a co
     Clauses are tensors, which either shrink or trivialize when contracted with basis vectors.
 }
 
-\subsubsection{Forward Chaining in Horn Logics}
+\subsubsection{Forward Chaining in Horn Logics}\glsadd{pl:forwardChaining}
 
 \todo{
     When all clauses definite and of length at most $2$, then both the $\onetuple{\nodes}$ and $\zerotuple{\nodes}$ satisfy the constraints.
@@ -91,13 +91,13 @@ To prove the theorem, we first establish the following lemma that states if a co
     When terminated all clauses are of lenght at most $2$, and definite if they initially where definite (then any clause of length $1$ is a fact).
 }
 
-\subsection{Backward Chaining in Horn Logics}
+\subsection{Backward Chaining in Horn Logics}\glsadd{pl:backwardChaining}
 
 \todo{
     Backward chaining as adding hypthesis and systematically removing it by other cores and possibly further hypothesis, when having local entailment.
 }
 
-\subsubsection{Resolution}
+\subsubsection{Resolution}\glsadd{pl:resolution}
 
 \begin{theorem}[Grand resolution theorem]
     When a constraint tensor network of clauses is unsatisfiable, then the empty clause is in the closure under resolution.

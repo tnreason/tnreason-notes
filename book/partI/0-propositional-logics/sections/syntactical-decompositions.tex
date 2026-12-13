@@ -201,7 +201,7 @@ We thus interpret the contractions as calculating in basis vectors, whether the 
 This is the basis calculus scheme and will be investigated it in more detail in \charef{cha:basisCalculus} (see \theref{the:basisCalculus}).
 
 
-\subsection{Circuit decomposition}
+\subsection{Circuit decomposition}\glsadd{bc:circuit}
 
 Syntax provides a description of a formula as a circuit of connective formulas.
 
@@ -220,7 +220,7 @@ Our syntactic decomposition of propositional formulas will then investigate, how
         \formulaofat{\atomenumerator}{\indexedshortcatvariables}
         = \catindexof{\atomenumerator}
     \end{align*}
-    are called atomic formulas.
+    are called atomic formulas.\glsadd{pl:formula:atomic}
 \end{definition}
 
 Atomic formulas and their basis encodings have an especially compelling representation.
@@ -337,7 +337,7 @@ For any unary connective $\exconnective: [2] \rightarrow[2]$ we analogously have
 These properties motivate a hypergraph-based definition of syntactical compositions of a propositional formula. % Compare with boolean circuits
 
 \begin{definition}
-    \label{def:formulaDecomposition}
+    \label{def:formulaDecomposition}\glsadd{pl:syntacticalCircuit}
     A syntactical circuit is a directed acyclic hypergraph $\graph=(\nodes,\edges)$ (see \defref{def:hypergraphs}) such that
     \begin{itemize}
         \item each hyperedge $\edge=(\incomingnodes,\outgoingnodes)$ has exactly one outgoing node, i.e. $\cardof{\outgoingnodes}=1$
@@ -511,7 +511,7 @@ We have seen how syntactical decompositions of formulas into connectives acting 
 We now provide a generic scheme to find syntactical decompositions to arbitrary propositional formulas.
 
 \begin{definition}[Terms and Clauses]
-    \label{def:clauses}
+    \label{def:clauses}\glsadd{pl:term}\glsadd{pl:clause}\glsadd{pl:minterm}\glsadd{pl:maxterm}
     Given a subset $\hardlegset\subset[\catorder]$ and $\headindexof{\hardlegset}\in\bigtimes_{\catenumerator\in\hardlegset}[2]$, the corresponding term is the formula
     \begin{align*}
         \termofat{\hardlegset}{\shortcatvariables}

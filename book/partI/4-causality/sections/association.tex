@@ -134,7 +134,7 @@ Consiering a node $\catvariableof{1}$ and its neighbors $\catvariableof{0}$, $\c
 
 We use this intuition to define active trails and d-separation, oriented on \cite[Def.~3.6 and Def.~3.7]{koller_probabilistic_2009}.
 
-\begin{definition}[Active trails and d-separation]
+\begin{definition}[Active trails and d-separation]\glsadd{pt:activeTrail}\glsadd{pt:dSeparation}
     A trail in a directed hypergraph $\graph=(\nodes,\edges)$ is a enumerated subset of variables $\catvariableof{[r]}$ such that for each $s\in[r-1]$ there is a hyperedge $\edge=(\incomingnodes,\outgoingnodes)$ with $\catvariableof{s}\in\incomingnodes$ and $\catvariableof{s}\in\outgoingnodes$ or $\catvariableof{s}\in\outgoingnodes$ and $\catvariableof{s}\in\incomingnodes$.
     We say that a trail in $\graph$ is blocked giving a set $\nodesc$, if any collider has a node in $\nodesc$ or in $\mathrm{Desc}(\nodesc)$ in the middle, and no chain or fork has a node in $\nodesc$ in the middle.
     Two subsets $\nodesa$ and $\nodesb$ are said to be d-separated given $\nodesc$, if any trail from $\nodesa$ to $\nodesb$ is blocked by $\nodesc$.

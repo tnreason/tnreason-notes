@@ -1,4 +1,4 @@
-\section{The mean polytope}\label{sec:meanPolytope}
+\section{The mean polytope}\label{sec:meanPolytope}\glsadd{pt:meanPolytope}
 
 Given a statistic function
 \begin{align*}
@@ -57,7 +57,7 @@ Since $\distmeasuredby{\basemeasure}$ is the convex hull of the vertices $\frac{
 When studying maximum entropy distributions, we will pay special attention to the faces of a polytope, which form the boundary.
 Here, we define them based on convex hulls and introduce tensor representations by refined base measures.
 
-\begin{definition}
+\begin{definition}\glsadd{pt:meanPolytope:face}
     We say that the convex hull of a subset $\genfaceimset\subset\genimset$ is a face of a polytope $\genmeanset$, if and only if there is a vector $\canparamofat{\facesymbol}{\selvariable}\in\parspace$ such that
     \begin{align*}
         \genfaceimset
@@ -72,7 +72,7 @@ The set $\facelatticeof{\genmeanset}$, partially ordered by the inclusion operat
 We now show that each face itself is a convex polytope corresponding to a refined base measure.
 
 \begin{definition}
-    \label{def:faceMeasure}
+    \label{def:faceMeasure}\glsadd{pt:baseMeasure:face}
     The refined base measure with respect to a face $\facein$ is the tensor $\genfacemeasurewith$ with coordinates to $\shortcatindicesin$ by
     \begin{align*}
         \genfacemeasurewith
@@ -190,7 +190,7 @@ Let us now investigate tensor network representations of refined base measures, 
 We now investigate the representation of refined base measures by \ComputationActivationNetworks{}.
 
 \begin{definition}
-    \label{def:faceRepresentability}
+    \label{def:faceRepresentability}\glsadd{pt:meanPolytope:face:representable}
     Let $\graph$ be a hypergraph whose nodes include $[\seldim]$.
     We say that a face $\facesymbol$ is representable by $\graph$ if and only if there is a set $\arbset$ of basis vectors with $\arbset\cap\genimset = \genfaceimset$ and there is a tensor network $\kcoreof{\graph}$ with respect to the hypergraph $\graph$ such that
     \begin{align*}
@@ -315,7 +315,7 @@ We show in the following example that all faces of a hypercube and a simplex are
 Let us now introduce relative interiors, which enable us to find disjoint partitions of the mean polytope.
 
 \begin{definition}[Relative Interior]
-    \label{def:relativeInterior}
+    \label{def:relativeInterior}\glsadd{pt:relativeInterior}
     The relative interior $\sbinteriorof{\arbset}$ of an arbitrary set $\arbset\subset\parspace$ is the interior of $\arbset$ in the affine subspace $\convhullof{\arbset}$.
 \end{definition}
 

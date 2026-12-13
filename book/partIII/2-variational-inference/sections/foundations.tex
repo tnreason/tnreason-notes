@@ -11,7 +11,7 @@ The fundamental inference problem are finding one parametrization given the othe
     \item {\bf Backward mapping:} Given the mean parameter $\meanparamwith$, find the face $\facesymbol$ such that $\meanparamwith$ is in the relative interior of the face, and the corresponding canonical parameter $\canparamwith$.
 \end{itemize}
 
-\subsection{Forward mapping}
+\subsection{Forward mapping}\glsadd{pt:forwardMap}
 
 The forward mapping is the contraction of the distribution with the selection encoding of the statistic, that is the map
 \begin{align*}
@@ -29,7 +29,7 @@ with
 
 Determining the face such that $\meanparamwith$ in the relative interior, and the corresponding canonical parameter.
 
-\subsubsection{Cross entropy minimization}
+\subsubsection{Cross entropy minimization}\glsadd{pt:crossEntropy}
 
 %
 The cross entropy between a distribution $\gendistributionwith$ and a maximum entropy distribution $\probofat{\facesymbol,\weightparam}{\shortcatvariables}$ is given by
@@ -76,4 +76,4 @@ Among the faces with $\genmeanwith\in\facesymbol$ the third term is minimal for 
     &\quad= \argmin_{\weightparamin}-\contraction{\genmeanwith,\weightparamwith} + \lnof{\contraction{\softacttensorwith,\kcoreofat{\facesymbolof{\genmean}}{\headvariables},\bencsstatwith}}
 \end{align*}
 
-\subsubsection{Definition of backward mapping}
+\subsubsection{Definition of backward mapping}\glsadd{pt:backwardMap}
