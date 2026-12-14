@@ -1,4 +1,4 @@
-\section{Counterfactuals}
+\section{Counterfactuals}\glsadd{pt:counterfactual}
 
 Following the formalism of Chapter~21 in \cite{koller_probabilistic_2009}, counterfactual queries are modeled as intervention queries on counterfactual twin networks.
 Counterfactual twin networks are two copies of the original causal model, one representing the factual world and one representing the counterfactual world.
@@ -7,7 +7,7 @@ These response variables are modeled as selection variables in the \tnreason{} f
 
 \input{examples/counterfactuals/patient_counterfactual}
 
-\subsection{Response Variables}
+\subsection{Response Variables}\glsadd{pt:counterfactual:response}
 
 We introduce response variables $\selvariableof{\catenumerator}$, such that $\catvariableof{\catenumerator}$ has a deterministic dependence on $\selvariableof{\catenumerator}$ and the parents of a variable to the variable itself.
 The dependence is captured by a function
@@ -32,7 +32,7 @@ The response augmented conditional probability core is defined as (see \figref{f
 
 \input{examples/counterfactuals/random-walk-response-variables}
 
-\subsection{Counterfactual Twinned Network}
+\subsection{Counterfactual Twinned Network}\glsadd{pt:counterfactual:twinned}
 
 To answer counterfactual queries, we now construct the counterfactual twinned network (see \figref{fig:counterfactualTwinnedNetwork}).
 

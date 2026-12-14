@@ -44,10 +44,9 @@
     \end{align*}
 
     The mean polytope is the convex hull of these, sketched as:
-    \begin{center}
-        \tdplotsetmaincoords{55}{20} % Set the viewpoint: (theta, phi)
-
-        \begin{tikzpicture}[tdplot_main_coords, scale=2,
+    \tdplotsetmaincoords{55}{20} % Set the viewpoint: (theta, phi)
+    \stantikzpic{
+        \begin{scope}[tdplot_main_coords, scale=2/0.35,
             mainline/.style={thick},
             invisibleline/.style={dashed, gray}
         ]
@@ -89,8 +88,8 @@
             \draw[->, gray] (0,0,0) -- (0,1.2,0) node[above] {$\meanparamat{\selvariable=1}$};
             \draw[->, gray] (0,0,0) -- (0,0,1.2) node[above] {$\meanparamat{\selvariable=2}$};
 
-        \end{tikzpicture}
-    \end{center}
+        \end{scope}
+    }
 %% Cube-like
     We notice, that the convex hull of any three out of the four vertices builds a facet.
     The only cube-like facet of these four (sketched in cyan in the above plot) is the convex hull of

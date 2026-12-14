@@ -1,10 +1,11 @@
-\begin{tikzpicture}[scale=0.3, thick] % , baseline = -3.5pt
+\stantikzpic{
+    \begin{scope}[scale=0.3/0.35]
 
-    \draw[->-] (0,1)--(0,3) node[midway,left] {\colorlabelsize $\headvariable$};
-    \draw (-3,1) rectangle (3,-1);
-    \node[anchor=center] (text) at (0,0) {\corelabelsize $\bencodingof{\kggroundingof{\rdf}}$};
-    \draw[-<-] (-2,-1)--(-2,-3) node[midway,left] {\colorlabelsize $\sindvariable$};
-    \draw[-<-] (0,-1)--(0,-3) node[midway,left] {\colorlabelsize $\pindvariable$};
-    \draw[-<-] (2,-1)--(2,-3) node[midway,left] {\colorlabelsize $\oindvariable$};
+        \draw[->-] (0,1)--(0,3) node[midway,left] {\colorlabelsize $\headvariable$};
+        \drawhblock{0}{0}{3}{$\bencodingof{\kggroundingof{\rdf}}$}
+        \draw[-<-] (-2,-1)--(-2,-3) node[midway,left] {\colorlabelsize $\sindvariable$};
+        \draw[-<-] (0,-1)--(0,-3) node[midway,left] {\colorlabelsize $\pindvariable$};
+        \draw[-<-] (2,-1)--(2,-3) node[midway,left] {\colorlabelsize $\oindvariable$};
 
-\end{tikzpicture}
+    \end{scope}
+}

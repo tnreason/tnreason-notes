@@ -79,9 +79,7 @@ We occasionally also allow for variables $\catvariable$ taking values in infinit
 % Diagrammatic representation in factor graphs
 We use a standard visualization of tensors (dating back to \cite{penrose_spinors_1987}) by blocks with lines depicting the axes of the tensor.
 Additionally, we assign to each axis of the tensor the corresponding variable $\catvariableof{\atomenumerator}$:
-\begin{center}
-    \input{preliminaries/notation/tikz-pics/hypercore}
-\end{center}
+\input{preliminaries/notation/tikz-pics/hypercore}
 We now associate categorical variables with nodes of a hypergraph and tensors with hyperedges, which are arbitrary subsets of nodes.
 Based on this association we continue with the definition of tensor networks.
 
@@ -111,7 +109,7 @@ As examples we now present the $\cpformat$ and the $\ttformat$ formats in our hy
 Let us now exploit our graphical approach to tensor networks in the definition of contractions.
 
 \begin{definition}
-    \label{def:contraction}
+    \label{def:contraction}\glsadd{not:contraction}
     Let $\tnetof{\graph}$ be a tensor network on a decorated hypergraph $\graph=(\nodes,\edges)$.
     For any subset $\secnodes\subset\nodes$ we define the contraction of $\tnetof{\graph}$ with open variables $\catvariableof{\secnodes}$ to be the tensor (for an example see \figref{fig:contraction})
     \begin{align*}
@@ -130,9 +128,7 @@ When an open variable $\catvariable$ does not appear in any tensor in a contract
 To ease notation, we often omit the set notation by brackets $\{\cdot\}$.
 
 \begin{figure}
-    \begin{center}
-        \input{preliminaries/notation/tikz-pics/contraction.tex}
-    \end{center}
+    \input{preliminaries/notation/tikz-pics/contraction.tex}
     \caption{
         Graphical depiction of a tensor network contraction with the open variables $\catvariableof{1},\catvariableof{3}$.
         Open variables are depicted by those without a dot at the end of the line.
@@ -166,9 +162,7 @@ Based on generic contractions, we now introduce the normalization of tensors, wh
 
 %% Diagrammatic notation
 In our graphical tensor notation, we depict normalized tensors by directed hyperedges (a), which are decorated by directed tensors (b), for example when $\catvariableof{\innodes}=(\catvariableof{2},\catvariableof{3})$ and $\catvariableof{\setwithout{\nodes}{\innodes}}=(\catvariableof{0},\catvariableof{1})$:
-\begin{center}
-    \input{preliminaries/notation/tikz-pics/directed_core.tex}
-\end{center}
+\input{preliminaries/notation/tikz-pics/directed_core.tex}
 
 \section{Function encoding and \ComputationActivationNetworks{}}
 
@@ -213,9 +207,7 @@ We now use one-hot encodings to encode functions between state sets.
     \end{align*}
 \end{definition}
 Basis encodings are normalized tensors and are thus depicted as decorations of directed edges in hypergraphs:
-\begin{center}
-    \input{preliminaries/notation/tikz-pics/bencoding}
-\end{center}
+\input{preliminaries/notation/tikz-pics/bencoding}
 
 % Image enumeration
 We further generalize basis encodings to arbitrary functions between finite sets by the use of bijective image enumeration maps.

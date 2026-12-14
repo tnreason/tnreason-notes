@@ -1,0 +1,297 @@
+\section{Sparse \computationCircuits{}}\label{sec:computationCircuits}
+
+We now construct circuits representing the computation network of a \CompActNet{}, i.e. the basis encoding of the statistic $\sstat$.
+A generic construction would treat each $\headvariableof{\selindex}$ as a variable of a Bayesian network with parents $\shortcatvariables$, and prepare its deterministic conditional distribution by a uniformly controlled rotation with $\catorder$ control qubits \cite{low_quantum_2014,mottonen_transformation_2005}, which requires $\mathcal{O}(2^{\catorder})$ gates.
+Instead, we exploit the sparsity mechanisms, which have been developed for basis encodings in \cite{goessmann_tensor_2026,goessmann_tensor-network_2025}, namely \decompositionSparsity{} and \polynomialSparsity{}.
+We show that both have precise analogues for quantum circuits, which are summarized in \tabref{tab:analogons}.
+
+\subsection{\ComputationCircuits{} and basis encodings}
+
+\begin{definition}[\ComputationCircuit{}]
+    Given a Boolean function $\exformula:\atomstates\rightarrow[2]$, its \emph{\computationCircuit{}} (also called oracle) is the unitary tensor
+    \begin{align*}
+        \qcbencodingofat{\exformula}{\cheadvariableof{}{\insymbol},\cheadvariableof{}{\outsymbol},\shortcatvariables}
+        &=
+        \sum_{\shortcatindicesin\wcols\exformulaat{\shortcatindices}=1}
+        \paulixat{\cheadvariableof{}{\insymbol},\cheadvariableof{}{\outsymbol}} \otimes
+        \onehotmapofat{\shortcatindices}{\shortcatvariables} \\
+        &\quad +
+        \sum_{\shortcatindicesin\wcols\exformulaat{\shortcatindices}=0}
+        \identityat{\cheadvariableof{}{\insymbol},\cheadvariableof{}{\outsymbol}} \otimes
+        \onehotmapofat{\shortcatindices}{\shortcatvariables} \, .
+    \end{align*}
+    For functions $\sstat:\atomstates\rightarrow[2]^{\seldim}$ the \computationCircuit{} $\qcbencodingof{\sstat}$ is the concatenation of the \computationCircuits{} to the coordinate functions $\sstatcoordinateof{\selindex}$, each with a distinct target qubit $\headvariableof{\selindex}$.
+\end{definition}
+
+Here the variables $\shortcatvariables$ represent control qubits, on which the \computationCircuit{} acts as the identity, i.e. the incoming and outgoing variables of these qubits are identified.
+
+\input{examples/computation-circuits/cnot-benc}
+\input{examples/computation-circuits/mcnot-benc}
+
+The \computationCircuit{} is the quantum analogue of the basis encoding, as we show next.
+
+\begin{lemma}
+    \label{lem:bencComCircuit}
+    For any Boolean function $\exformula$ we have (see \figref{fig:bencComCircuit})
+    \begin{align*}
+        \qcbencodingofat{\exformula}{\cheadvariableof{}{\insymbol},\cheadvariableof{}{\outsymbol},\shortcatvariables}
+        = \contractionof{
+            \bencodingofat{\exformula}{\headvariable,\shortcatvariables},
+            \bencodingofat{\oplus}{\cheadvariableof{}{\outsymbol},\cheadvariableof{}{\insymbol},\headvariable}
+        }{\cheadvariableof{}{\insymbol},\cheadvariableof{}{\outsymbol},\shortcatvariables} \, ,
+    \end{align*}
+    where $\oplus$ denotes the summation $\modtwoword$.
+    In particular, acting on a target qubit in the ground state, the \computationCircuit{} prepares the basis encoding
+    \begin{align*}
+        \contractionof{\fbasisat{\cheadvariableof{}{\insymbol}},\qcbencodingofat{\exformula}{\cheadvariableof{}{\insymbol},\cheadvariableof{}{\outsymbol},\shortcatvariables}}{\cheadvariableof{}{\outsymbol},\shortcatvariables}
+        = \bencodingofat{\exformula}{\cheadvariableof{}{\outsymbol},\shortcatvariables} \, .
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    For any $\shortcatindicesin$ the slice of the right hand side is $\bencodingofat{\oplus}{\cheadvariableof{}{\outsymbol},\cheadvariableof{}{\insymbol},\headvariable=\exformula(\shortcatindices)}$, which is $\paulixsymbol$ if $\exformula(\shortcatindices)=1$ and the identity else.
+    The second claim follows from $\contractionof{\fbasisat{\cheadvariableof{}{\insymbol}},\bencodingofat{\oplus}{\cheadvariableof{}{\outsymbol},\cheadvariableof{}{\insymbol},\headvariable}}{\cheadvariableof{}{\outsymbol},\headvariable}=\identityat{\cheadvariableof{}{\outsymbol},\headvariable}$.
+\end{proof}
+
+\begin{figure}[t]
+    \input{tikz-pics/computation-circuits/bencoding-computation-circuit}
+    \caption{Relation of \computationCircuit{} and basis encodings (\lemref{lem:bencComCircuit}).
+    The \computationCircuit{} of a function is the contraction of its \basisEncoding{} with the \basisEncoding{} of the summation $\modtwoword$.}
+    \label{fig:bencComCircuit}
+\end{figure}
+
+As a consequence, the \computationCircuit{} applied on the initial state $\frac{1}{\sqrt{2^{\catorder}}} \onesat{\shortcatvariables} \otimes \fbasisat{\cheadvariableof{}{\insymbol}}$ prepares the q-sample of the normalized basis encoding $2^{-\catorder}\cdot\bencodingofat{\exformula}{\headvariable,\shortcatvariables}$.
+The \computationCircuit{} prepares therefore the computation network of a \CompActNet{} with respect to the uniform distribution of $\shortcatvariables$.
+
+\subsection{Circuit \decompositionSparsity{}}
+
+The first sparsity mechanism exploits decompositions of functions into compositions of simpler functions, as is the central principle of neural networks.
+We use the formalization of such decompositions by circuits \cite{goessmann_tensor_2026}.
+A circuit $\graph=(\nodes,\edges)$ is a directed acyclic hypergraph, where each node appears at most once as an outgoing node of a hyperedge.
+The nodes, which do not appear as outgoing nodes, are the inputs and are labeled by the variables $\shortcatvariables$, and each hyperedge $\edge=(\incomingnodes,\outgoingnodes)$ is decorated by a function $\secexfunctionof{\edge}:[2]^{\cardof{\incomingnodes}}\rightarrow[2]^{\cardof{\outgoingnodes}}$.
+Recursively evaluating the hyperedge functions defines for each node $\node$ a function $\exfunctionof{\node}$ of the inputs.
+We distinguish the output nodes, which we label by $\headvariables$, and the remaining \emph{internal nodes} $\nodes^{\mathrm{int}}$ and denote the composed function by $\sstat=\exfunctionof{\graph}$.
+
+The following classical result states that basis encodings of composed functions are contractions of the basis encodings of their components, where each internal node corresponds with a hidden variable.
+
+\begin{theorem}[Classical \decompositionSparsity{} \cite{goessmann_tensor_2026}]
+    \label{the:classicalDecompositionSparsity}
+    For any circuit $\graph$ with composition function $\sstat=\exfunctionof{\graph}$ we have
+    \begin{align*}
+        \bencodingofat{\sstat}{\headvariables,\shortcatvariables}
+        = \contractionof{\left\{\bencodingofat{\secexfunctionof{\edge}}{\catvariableof{\outgoingnodes},\catvariableof{\incomingnodes}} \wcols \edge=(\incomingnodes,\outgoingnodes)\in\edges\right\}
+        }{\headvariables,\shortcatvariables} \, .
+    \end{align*}
+\end{theorem}
+
+In the quantum analogue, hidden variables are replaced by working qubits and contractions by concatenations of \computationCircuits{}.
+
+\begin{theorem}[Quantum \decompositionSparsity{}]
+    \label{the:quantumDecompositionSparsity}
+    Let $\graph$ be a circuit with composition function $\sstat=\exfunctionof{\graph}$.
+    We assign a qubit to each node of $\graph$ and concatenate the \computationCircuits{} $\qcbencodingof{\secexfunctionof{\edge}}$ for $\edgein$ in a topological order of $\graph$, where each $\qcbencodingof{\secexfunctionof{\edge}}$ is controlled by the qubits of $\incomingnodes$ and targets the qubits of $\outgoingnodes$.
+    When the working qubits of the internal nodes are initialized in the ground state, the concatenation is the tensor
+    \begin{align}
+        \label{eq:quantumDecompositionSparsity}
+        \contractionof{
+            \bencodingofat{\exfunctionof{\nodes^{\mathrm{int}}}}{\headvariableof{\nodes^{\mathrm{int}}},\shortcatvariables},
+            \qcbencodingofat{\sstat}{\cheadvariableof{[\seldim]}{\insymbol},\cheadvariableof{[\seldim]}{\outsymbol},\shortcatvariables}
+        }{\headvariableof{\nodes^{\mathrm{int}}},\cheadvariableof{[\seldim]}{\insymbol},\cheadvariableof{[\seldim]}{\outsymbol},\shortcatvariables} \, ,
+    \end{align}
+    where $\headvariableof{\nodes^{\mathrm{int}}}$ are the outgoing variables of the working qubits and $\exfunctionof{\nodes^{\mathrm{int}}}=\bigtimes_{\node\in\nodes^{\mathrm{int}}}\exfunctionof{\node}$.
+\end{theorem}
+\begin{proof}
+    We fix a state $\shortcatindicesin$ of the control qubits and show by induction along the topological order, that after the application of the \computationCircuits{} to the first $l$ hyperedges, each working qubit of an already processed internal node $\node$ is in the state $\onehotmapof{\exfunctionof{\node}(\shortcatindices)}$, while the unprocessed working qubits remain in the ground state.
+    For $l=0$ this is the initialization.
+    When processing the hyperedge $\edge=(\incomingnodes,\outgoingnodes)$, all qubits in $\incomingnodes$ are input qubits or already processed working qubits, which are in the basis states $\onehotmapof{\exfunctionof{\node}(\shortcatindices)}$.
+    By \lemref{lem:bencComCircuit} the \computationCircuit{} $\qcbencodingof{\secexfunctionof{\edge}}$ maps the ground state of an internal target qubit $\node\in\outgoingnodes$ to $\onehotmapof{\secexfunctionof{\edge}(\exfunctionof{\incomingnodes}(\shortcatindices))_\node}=\onehotmapof{\exfunctionof{\node}(\shortcatindices)}$, which shows the induction step.
+    On output qubits the \computationCircuit{} acts as $\paulixsymbol$ if $\exfunctionof{\node}(\shortcatindices)=1$ and as the identity else, which is the slice of $\qcbencodingof{\sstat}$.
+    Since the slices of both sides coincide for all $\shortcatindices$ the claim follows.
+\end{proof}
+
+The working qubits stay entangled with the input qubits, since they store the values of the internal nodes.
+For our sampling scheme, this is not an obstacle: The working qubits are deterministic functions of the input qubits and ignoring them in the measurement amounts to contracting the hidden variables in \theref{the:classicalDecompositionSparsity}.
+When a clean \computationCircuit{} is required, the working qubits can be uncomputed by applying the adjoint circuit on them (see \figref{fig:proofDecomposition}), as we show next for a single composition.
+
+\begin{lemma}[Uncomputation]
+    \label{lem:comCirDecSpar}
+    For functions $\exfunction:\atomstates\rightarrow[2]^{\seldim}$ and $\secexfunction:[2]^{\seldim}\rightarrow[2]^{r}$ we have (see \figref{fig:proofDecomposition})
+    \begin{align*}
+        &\qcbencodingofat{\secexfunction\circ\exfunction}{
+            \cheadvariableof{\secexfunction\circ\exfunction}{\insymbol},
+            \cheadvariableof{\secexfunction\circ\exfunction}{\outsymbol},
+            \shortcatvariables}
+        \otimes \fbasisat{\cheadvariableof{\exfunction}{\outsymbol}} \\
+        &\quad= \breakablecontractionof{\onehotmapofat{0}{\cheadvariableof{\exfunction}{\insymbol}},
+            \qcbencodingofat{\exfunction}{\cheadvariableof{\exfunction}{\insymbol},
+                \cheadvariableof{\exfunction}{\midsymbol},
+                \shortcatvariables},
+            \qcbencodingofat{\secexfunction}{
+                \cheadvariableof{\secexfunction\circ\exfunction}{\insymbol},
+                \cheadvariableof{\secexfunction\circ\exfunction}{\outsymbol},
+                \cheadvariableof{\exfunction}{\midsymbol}},
+            \qcbencodingofat{\exfunction}{\cheadvariableof{\exfunction}{\midsymbol},
+                \cheadvariableof{\exfunction}{\outsymbol},
+                \shortcatvariables}
+        }{
+            \cheadvariableof{\secexfunction\circ\exfunction}{\insymbol},\cheadvariableof{\secexfunction\circ\exfunction}{\outsymbol},\shortcatvariables,\cheadvariableof{\exfunction}{\outsymbol}
+        } \, .
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    We sketch the steps in \figref{fig:proofDecomposition}.
+    In the first equation we use \lemref{lem:bencComCircuit} and represent each \computationCircuit{} by a contraction of two basis encodings.
+    In the second equation we use the identity
+    \begin{align*}
+        \contractionof{\bencodingofat{\oplus}{\cheadvariable{\outsymbol},\cheadvariable{\insymbol},\headvariableof{\exfunction}},
+            \fbasisat{\cheadvariable{\insymbol}}}{\cheadvariable{\outsymbol},\headvariableof{\exfunction}}
+        = \identityat{\cheadvariable{\outsymbol},\headvariableof{\exfunction}} \, .
+    \end{align*}
+    In the third equation we use \theref{the:classicalDecompositionSparsity}, i.e. that the contraction of basis encodings is the basis encoding of the composition, and that $\exfunction\oplus\exfunction$ is the vanishing function, which basis encoding is a tensor product with $\fbasisat{\cheadvariableof{\exfunction}{\outsymbol}}$.
+    We use \lemref{lem:bencComCircuit} again in the fourth equation to arrive at the claim.
+\end{proof}
+
+\begin{figure}[t]
+    \input{tikz-pics/computation-circuits/proof-decomposition-sparsity}
+    \caption{
+        Proof of \lemref{lem:comCirDecSpar} based on basis calculus.
+    }\label{fig:proofDecomposition}
+\end{figure}
+
+\input{examples/computation-circuits/mcnot-decomposition}
+
+\subsection{Circuit \polynomialSparsity{}}
+
+The second sparsity mechanism exploits decompositions of functions into sums of monomials.
+Classically, the basis encoding of a Boolean function $\exformula$ is sparse, when $\exformula$ is a sum of few monomials $\contractionof{\onehotmapofat{\headindexof{\hardlegset}}{\catvariableof{\hardlegset}}}{\shortcatvariables}$, i.e. when it has a sparse $\cpformat$ decomposition with leg vectors in $\{\onesat{\catvariable},\fbasisat{\catvariable},\tbasisat{\catvariable}\}$ \cite{goessmann_tensor_2026}.
+In the quantum case, concatenating \computationCircuits{} with a shared target qubit results in sums $\modtwoword$, i.e. sums in the Galois field $\galoissemiring$, as we show next.
+
+\begin{lemma}
+    \label{lem:comCircuitMod2}
+    For Boolean functions $\formulaof{\selindex}:\atomstates\rightarrow[2]$, where $\selindexin$, the concatenation of their \computationCircuits{} sharing the target qubit is the \computationCircuit{} of their sum $\modtwoword$, that is (see \figref{fig:mod2ComputationCircuit})
+    \begin{align*}
+        \contractionof{
+            \{\qcbencodingofat{\formulaof{\selindex}}{\cheadvariable{\selindex},\cheadvariable{\selindex+1},\shortcatvariables} \wcols \selindexin\}
+        }{\cheadvariable{0},\cheadvariable{\seldim},\shortcatvariables}
+        = \qcbencodingofat{\bigoplus_{\selindexin}\formulaof{\selindex}}{\cheadvariable{0},\cheadvariable{\seldim},\shortcatvariables} \, .
+    \end{align*}
+    In particular, \computationCircuits{} sharing a target qubit commute.
+\end{lemma}
+\begin{proof}
+    For any $\shortcatindicesin$ the slice of the left hand side is the product of the matrices $\paulixsymbol^{\formulaof{\selindex}(\shortcatindices)}$, which is $\paulixsymbol^{\bigoplus_{\selindexin}\formulaof{\selindex}(\shortcatindices)}$ since $\paulixsymbol^2=\identity$.
+    This is the slice of the right hand side.
+\end{proof}
+
+\begin{figure}[t]
+    \input{tikz-pics/computation-circuits/mod2-sum-computation-circuit}
+    \caption{Equivalence of the composition of \computationCircuits{} with the \computationCircuit{} of their sum $\modtwoword$ (\lemref{lem:comCircuitMod2}).}
+    \label{fig:mod2ComputationCircuit}
+\end{figure}
+
+The corresponding sparse representations of Boolean functions are Reed-Muller expansions \cite{reed_class_1954,muller_application_1954}, which are $\cpformat$ decompositions in the semiring $\galoissemiring$.
+
+\begin{definition}[Mixed polarity Reed-Muller expansion]
+    The \emph{term} to a subset $\hardlegset\subset[\catorder]$ and a polarity $\headindexof{\hardlegset}\in[2]^{\cardof{\hardlegset}}$ is the function
+    \begin{align*}
+        \formulaof{\hardparam}(\shortcatindices)
+        = \prod_{\catenumerator\in\hardlegset\ncond\headindexof{\catenumerator}=1} \catindexof{\catenumerator}
+        \cdot \prod_{\catenumerator\in\hardlegset\ncond\headindexof{\catenumerator}=0} (1-\catindexof{\catenumerator}) \, .
+    \end{align*}
+    A \emph{mixed polarity Reed-Muller (MPRM) expansion} of a Boolean function $\formula$ is a set $\sliceset$ of tuples $\hardparam$ such that
+    \begin{align*}
+        \formula = \bigoplus_{\hardparam\in\sliceset} \formulaof{\hardparam} \, .
+    \end{align*}
+    We call $\cardof{\sliceset}$ its \emph{rank} and $\sum_{\hardparam\in\sliceset}\cardof{\hardlegset}$ its \emph{size}.
+\end{definition}
+
+The MPRM expansion is a $\cpformat$ decomposition in $\galoissemiring$ of rank $\cardof{\sliceset}$, where the leg vectors $\onesat{\catvariableof{\catenumerator}}$, $\tbasisat{\catvariableof{\catenumerator}}$ and $\fbasisat{\catvariableof{\catenumerator}}$ correspond with an absent literal, a positive literal $\catvariableof{\catenumerator}$ and a negative literal $\lnot\catvariableof{\catenumerator}$.
+Restricting to positive literals results in the algebraic normal form of $\formula$.
+Since a term is a conjunction of literals, its \computationCircuit{} is a multiple controlled $\mathrm{NOT}$ gate, where negative literals are realized by Pauli-X gates on the control qubits.
+
+\begin{lemma}
+    \label{lem:mprmTermRep}
+    The \computationCircuit{} of a term $\formulaof{\hardparam}$ is the multiple controlled $\mathrm{NOT}$ gate $\mathrm{MCNOT}^{\cardof{\hardlegset}}$ controlled by the qubits $\catvariableof{\hardlegset}$, conjugated by Pauli-X gates on the control qubits $\catvariableof{\catenumerator}$ with $\headindexof{\catenumerator}=0$ (see \figref{fig:qcbencodingPolynomial}).
+\end{lemma}
+\begin{proof}
+    For any state $\shortcatindices$ of the control qubits, the Pauli-X gates map the state of the qubits $\catvariableof{\hardlegset}$ to $\onetuple{\hardlegset}$ if and only if $\formulaof{\hardparam}(\shortcatindices)=1$.
+    The $\mathrm{MCNOT}^{\cardof{\hardlegset}}$ thus acts as $\paulixsymbol$ on the target qubit if and only if $\formulaof{\hardparam}(\shortcatindices)=1$ (see \exaref{exa:mcnotBenc}) and the second Pauli-X gates restore the control qubits.
+\end{proof}
+
+\begin{figure}[t]
+    \input{tikz-pics/computation-circuits/mprm-term-cc}
+    \caption{
+        \ComputationCircuit{} to a term $\formulaof{\hardparam}$, consisting in a multiple controlled $\mathrm{NOT}$ gate and Pauli-X gates for legs with $\headindexof{\catenumerator}=0$ (\lemref{lem:mprmTermRep}).
+    }\label{fig:qcbencodingPolynomial}
+\end{figure}
+
+\begin{theorem}[Quantum \polynomialSparsity{}]
+    \label{the:quantumPolynomialSparsity}
+    Let $\formula$ be a Boolean function with an MPRM expansion $\sliceset$.
+    Then $\qcbencodingof{\formula}$ is the concatenation of $\cardof{\sliceset}$ multiple controlled $\mathrm{NOT}$ gates with $\cardof{\hardlegset}$ controls, where $\hardparam\in\sliceset$, and at most $2\sum_{\hardparam\in\sliceset}\cardof{\hardlegset}$ Pauli-X gates.
+    It has a gate count of $\mathcal{O}\left(\sum_{\hardparam\in\sliceset}\cardof{\hardlegset}\right)$, i.e. linear in the size of the expansion.
+\end{theorem}
+\begin{proof}
+    Combine \lemref{lem:comCircuitMod2} with \lemref{lem:mprmTermRep} and use that a multiple controlled $\mathrm{NOT}$ gate with $k$ controls has a gate count of $\mathcal{O}(k)$ \cite{barenco_elementary_1995}.
+\end{proof}
+
+Every Boolean function has an MPRM expansion, for example the expansion into the full terms $\formulaof{([\catorder],\shortcatindices)}$ to its models $\shortcatindices\in\exformula^{-1}(1)$, since these terms have disjoint support and the summation $\modtwoword$ coincides with the standard sum.
+This expansion corresponds with the basis $\cpformat$ decomposition of the basis encoding, and shows that the rank of the sparsest MPRM expansion is bounded by the basis $\cpformat$ rank, i.e. the number of models.
+Often, MPRM expansions are much sparser, for example the parity function $\catvariableof{0}\oplus\dots\oplus\catvariableof{\catorder-1}$ has $2^{\catorder-1}$ models, but an MPRM expansion of rank $\catorder$ into the terms $\catvariableof{\catenumerator}$.
+Note that the quantum analogue of \polynomialSparsity{} differs from the classical one in the semiring, in which the monomials are summed: While contractions of tensor networks sum in the real numbers, concatenations of \computationCircuits{} sum in $\galoissemiring$.
+
+\subsection{Sparse \computationCircuits{} of statistics}
+
+Combining both sparsity mechanisms, we construct \computationCircuits{} along a circuit decomposition of the statistic, where each hyperedge function is represented by an MPRM expansion.
+
+\begin{corollary}
+    \label{cor:sparseComputationCircuit}
+    Let $\sstat:\atomstates\rightarrow[2]^{\seldim}$ be the composition function of a circuit $\graph=(\nodes,\edges)$ with internal nodes $\nodes^{\mathrm{int}}$, where to each hyperedge $\edgein$ and outgoing node $\node\in\outgoingnodes$ the coordinate $(\secexfunctionof{\edge})_\node$ has an MPRM expansion $\sliceset_{\edge,\node}$.
+    Then there is a circuit on $\catorder+\seldim+\cardof{\nodes^{\mathrm{int}}}$ qubits, which acts on the working qubits initialized in the ground state as \eqref{eq:quantumDecompositionSparsity} and consists of
+    \begin{align*}
+        \rmrank(\graph) \coloneqq \sum_{\edgein}\sum_{\node\in\outgoingnodes}\cardof{\sliceset_{\edge,\node}}
+    \end{align*}
+    multiple controlled $\mathrm{NOT}$ gates with in total
+    \begin{align*}
+        \rmsize(\graph) \coloneqq \sum_{\edgein}\sum_{\node\in\outgoingnodes}\sum_{\hardparam\in\sliceset_{\edge,\node}} \cardof{\hardlegset}
+    \end{align*}
+    controls, and at most $2\rmsize(\graph)$ Pauli-X gates.
+    Its gate count is in $\mathcal{O}(\rmsize(\graph))$.
+\end{corollary}
+\begin{proof}
+    Apply \theref{the:quantumDecompositionSparsity} and represent each \computationCircuit{} $\qcbencodingof{(\secexfunctionof{\edge})_\node}$ by \theref{the:quantumPolynomialSparsity}.
+\end{proof}
+
+The resources in \corref{cor:sparseComputationCircuit} coincide with those of the classical sparse representation of $\bencodingof{\sstat}$:
+The number of working qubits is the number of hidden variables in \theref{the:classicalDecompositionSparsity}, and the number of multiple controlled $\mathrm{NOT}$ gates is the sum of the $\cpformatof{\galoissemiring}$ ranks of the basis encodings of the hyperedge functions.
+Further, $\rmsize(\graph)$ is up to a constant the number of classical operations to evaluate $\sstat$ by the MPRM expansions, and thus the cost of a classical evaluation of the statistic in a classical rejection sampling scheme.
+We summarize these correspondences in \tabref{tab:analogons}.
+
+\begin{table}[t]
+    \centering
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Classical: basis encodings} & \textbf{Quantum: \computationCircuits{}} \\
+        \hline
+        Basis encoding $\bencodingofat{\exformula}{\headvariable,\shortcatvariables}$
+        & \ComputationCircuit{} $\qcbencodingofat{\exformula}{\cheadvariableof{}{\insymbol},\cheadvariableof{}{\outsymbol},\shortcatvariables}$ \\
+        Function evaluation by contraction & Target qubit initialized in $\fbasis$ (\lemref{lem:bencComCircuit}) \\
+        Contraction with uniform base measure $\onesat{\shortcatvariables}$ & Hadamard gates on the input qubits \\
+        \hline
+        \multicolumn{2}{|c|}{\DecompositionSparsity{}} \\
+        \hline
+        Hidden variable of an internal node & Working qubit initialized in $\fbasis$ \\
+        Contraction of basis encodings & Concatenation of \computationCircuits{} \\
+        Contraction of hidden variables & Ignoring working qubits in measurements \\
+        (Not needed) & Uncomputation for clean circuits (\lemref{lem:comCirDecSpar}) \\
+        \hline
+        \multicolumn{2}{|c|}{\PolynomialSparsity{}} \\
+        \hline
+        Sum of monomials in $\rr$ & Sum of terms in $\galoissemiring$ (\lemref{lem:comCircuitMod2}) \\
+        Monomial $\contractionof{\onehotmapofat{\headindexof{\hardlegset}}{\catvariableof{\hardlegset}}}{\shortcatvariables}$ & $\mathrm{MCNOT}^{\cardof{\hardlegset}}$ (\lemref{lem:mprmTermRep}) \\
+        Leg vectors $\onesat{\catvariable}$, $\tbasisat{\catvariable}$, $\fbasisat{\catvariable}$ & No control, control, negated control \\
+        $\cpformatof{\galoissemiring}$ rank & Number of $\mathrm{MCNOT}$ gates \\
+        Basis $\cpformat$ rank (number of models) & Fully controlled $\mathrm{MCNOT}$ to each model \\
+        \hline
+    \end{tabular}
+    \caption{Analogues between sparse representations of basis encodings in \tnreason{} \cite{goessmann_tensor_2026} and sparse \computationCircuits{}.}
+    \label{tab:analogons}
+\end{table}

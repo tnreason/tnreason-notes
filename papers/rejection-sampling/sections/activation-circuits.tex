@@ -1,0 +1,155 @@
+\section{\ActivationCircuits{} and ancilla augmentation}\label{sec:activationCircuits}
+
+The computation network of a \CompActNet{} consists of directed tensors and is thus prepared by \computationCircuits{}.
+The activation network, however, consists of generic non-negative tensors, which do not define conditional distributions.
+We turn it into a conditioned Bayesian network by ancilla augmentation, and prepare the result by uniformly controlled rotations.
+
+\subsection{Ancilla augmentation and rejection sampling}
+
+\begin{definition}[Ancilla augmentation]
+    Let $\probwith$ be a probability distribution.
+    A distribution $\secprobat{\shortcatvariables,\avariables}$ of $\shortcatvariables$ and ancilla variables $\avariables$ is called an \emph{ancilla augmentation} of $\probwith$, if there is $\acceptanceprob>0$ with
+    \begin{align*}
+        \secprobat{\shortcatvariables,\avariables=\onetuple{[\seldim]}}
+        = \acceptanceprob \cdot \probwith \, .
+    \end{align*}
+    We call $\acceptanceprob$ the \emph{acceptance probability}.
+\end{definition}
+
+Sampling from $\probwith$ can be done by rejection sampling, also called post-selection, on an ancilla augmentation:
+When drawing samples $(\shortcatindices,\aindexof{[\seldim]})$ from $\secprobat{\shortcatvariables,\avariables}$ and rejecting those with $\aindexof{[\seldim]}\neq\onetuple{[\seldim]}$, the accepted samples are distributed by $\probwith$.
+Each sample is accepted with probability $\acceptanceprob$ and the expected number of draws per accepted sample is $\frac{1}{\acceptanceprob}$.
+
+\subsection{\ActivationCircuits{}}
+
+We prepare conditional distributions of Boolean variables by rotations around the $Y$-axis.
+For $p\in[0,1]$ we define the angle
+\begin{align*}
+    h(p) = 2 \cdot \mathrm{cos}^{-1}\left(\sqrt{1-p}\right)
+\end{align*}
+and have
+\begin{align*}
+    \contractionof{\onehotmapofat{0}{\cavariable{\insymbol}},\yrotationofat{h(p)}{\cavariable{\insymbol},\cavariable{\outsymbol}}}{\cavariable{\outsymbol}}
+    = \coloredmatrixof{\sqrt{1-p} \\ \sqrt{p}}{\cavariable{\outsymbol}} \, .
+\end{align*}
+
+\begin{definition}[\ActivationCircuit{}]
+    Given a function $\exformula \wcols \atomstates \rightarrow [0,1]$ its \emph{\activationCircuit{}} is the uniformly controlled rotation
+    \begin{align*}
+        \qcaencodingofat{\exformula}{\cavariable{\insymbol},\cavariable{\outsymbol},\shortcatvariables}
+        = \sum_{\shortcatindicesin} \onehotmapofat{\shortcatindices}{\shortcatvariables}
+        \otimes \yrotationofat{h(\exformulaat{\shortcatindices})}{\cavariable{\insymbol},\cavariable{\outsymbol}} \, .
+    \end{align*}
+\end{definition}
+
+The \activationCircuit{} prepares on the target qubit the conditional distribution $\secprobat{\avariable=1|\indexedshortcatvariables}=\exformula(\shortcatindices)$.
+Concatenating \activationCircuits{} along a directed acyclic graph therefore prepares q-samples of Bayesian networks (see \figref{fig:cpdEncoding}), as has been shown in \cite{low_quantum_2014}.
+With $\catorder$ control qubits an \activationCircuit{} has a gate count of $\mathcal{O}(2^{\catorder})$ \cite{mottonen_transformation_2005}, which is why we use them only for the activation tensors, which are supported on few variables, and use the sparse \computationCircuits{} of \secref{sec:computationCircuits} for the statistic.
+
+\begin{figure}[t]
+    \input{tikz-pics/activation-circuits/directed-to-circuit}
+    \caption{
+        Representation of a conditional probability tensor by a controlled rotation.
+        a) Conditional probability tensor $\condprobat{\catvariableof{\catenumerator}}{\catvariableof{\parentsof{\catenumerator}}}$ in a Bayesian Network.
+        b) Its \ActivationCircuit{} to the function $\condprobat{\catvariableof{\catenumerator}=1}{\catvariableof{\parentsof{\catenumerator}}}$.
+    }\label{fig:cpdEncoding}
+\end{figure}
+
+\subsection{Ancilla augmentation of \CompActNets{}}
+
+To prepare a non-negative tensor $\acttensorofat{\edge}{\catvariableof{\edge}}$ by an \activationCircuit{}, we choose an upper bound
+\begin{align*}
+    \maxboundof{\edge}\geq\max_{\catindexof{\edge}}\acttensorofat{\edge}{\indexedcatvariableof{\edge}} \, ,
+\end{align*}
+which is positive unless $\acttensorof{\edge}$ vanishes, and use the \activationCircuit{} of the rescaled tensor $\frac{1}{\maxboundof{\edge}}\acttensorof{\edge}$ with a distinct ancilla qubit $\avariableof{\edge}$.
+The rescaling does not change the \CompActNet{}, but reduces the acceptance probability, which is largest when $\maxboundof{\edge}$ is the maximum.
+
+For elementary activation networks, each leg vector $\acttensorof{\selindex}$ is replaced by a directed ancilla augmentation (see \figref{fig:canElementaryAugmentation}).
+For activation networks with hidden variables, such as tensor trains, we further treat the hidden variables as input variables, which are prepared in the uniform state by Hadamard gates and whose measurement is ignored (see \figref{fig:canTTAugmentation}).
+Ignoring their measurement amounts to the contraction of the hidden variables in the activation network.
+To this end we assume, that the hidden variables have dimensions $2^{\hiddenqubitsof{\node}}$ for $\node\in\nodes^{\mathrm{hid}}$ and represent them by registers of $\hiddenqubitsof{\node}$ qubits.
+We denote the total number of hidden activation qubits by $\hiddenqubits=\sum_{\node\in\nodes^{\mathrm{hid}}}\hiddenqubitsof{\node}$ and the number of qubits on which $\acttensorof{\edge}$ depends by $\edgequbitsof{\edge}$.
+
+\begin{figure}[t]
+    \input{tikz-pics/activation-circuits/can-elementary-augmentation}
+    \caption{Ancilla augmentation of an elementary \ComputationActivationNetwork{} a) by replacing each leg vector of the elementary activation tensor by a directed ancilla augmentation b).}
+    \label{fig:canElementaryAugmentation}
+\end{figure}
+
+\begin{figure}[t]
+    \input{tikz-pics/activation-circuits/can-tt-augmentation}
+    \caption{Ancilla augmentation of a $\ttformat$ \ComputationActivationNetwork{} a) by a Bayesian Network b).
+    The hidden variables in the $\ttformat$ activation tensor are treated as input variables.
+    Marginalizing the hidden variables and conditioning on the ancilla variables in state $1$ reproduces the \ComputationActivationNetwork{}.}
+    \label{fig:canTTAugmentation}
+\end{figure}
+
+\begin{theorem}[Augmented q-samples of \CompActNets{}]
+    \label{the:canQSample}
+    Let $\probwith\in\realizabledistsof{\sstat,\graph}$ be a \CompActNet{} with activation network $\{\acttensorof{\edge}\wcols\edgein\}$ and partition function $\partitionfunction$, and choose upper bounds $\maxboundof{\edge}$ of the activation tensors.
+    Let $\canunitary$ be the circuit composed of (see \figref{fig:caCircuit})
+    \begin{itemize}
+        \item Hadamard gates on the $\catorder$ input qubits $\shortcatvariables$ and the $\hiddenqubits$ hidden activation qubits,
+        \item a \computationCircuit{} $\qcbencodingof{\sstat}$ with target qubits $\headvariables$, using working qubits initialized in the ground state, as in \corref{cor:sparseComputationCircuit},
+        \item the \activationCircuits{} $\qcaencodingof{\acttensorof{\edge}/\maxboundof{\edge}}$ for $\edgein$, each targeting a distinct ancilla qubit $\avariableof{\edge}$.
+    \end{itemize}
+    Acting on the ground state, $\canunitary$ prepares the q-sample of a distribution $\secprobtensor$, which is an ancilla augmentation of $\probwith$ with acceptance probability
+    \begin{align}
+        \label{eq:canAcceptanceProb}
+        \acceptanceprob
+        = \frac{\partitionfunction}{2^{\catorder+\hiddenqubits} \cdot \prod_{\edgein}\maxboundof{\edge}} \, .
+    \end{align}
+\end{theorem}
+\begin{proof}
+    By \theref{the:quantumDecompositionSparsity} the head qubits are in the state $\onehotmapof{\sstat(\shortcatindices)}$ and the working qubits in the state $\onehotmapof{\exfunctionof{\nodes^{\mathrm{int}}}(\shortcatindices)}$, when the input qubits are in a state $\shortcatindices$.
+    All amplitudes of the prepared state $\qstate$ are thus non-negative and, for states $\shortcatindices$ of the input qubits, $\decindexof{\nodes^{\mathrm{hid}}}$ of the hidden activation qubits and $\aindexof{\edges}$ of the ancilla qubits, its square is
+    \begin{align*}
+        \frac{1}{2^{\catorder+\hiddenqubits}} \prod_{\edgein}
+        \left(\frac{\acttensorofat{\edge}{\sstat(\shortcatindices)_\edge,\decindexof{\edge}}}{\maxboundof{\edge}}\right)^{\aindexof{\edge}}
+        \left(1-\frac{\acttensorofat{\edge}{\sstat(\shortcatindices)_\edge,\decindexof{\edge}}}{\maxboundof{\edge}}\right)^{1-\aindexof{\edge}}
+    \end{align*}
+    when the head and working qubits are in the computed states, and vanishes else.
+    Setting $\aindexof{\edges}=\onetuple{\edges}$ and summing over the states of the hidden activation qubits, we get the marginal
+    \begin{align*}
+        &\secprobat{\indexedshortcatvariables,\avariableof{\edges}=\onetuple{\edges}} \\
+        &\quad= \frac{1}{2^{\catorder+\hiddenqubits}\prod_{\edgein}\maxboundof{\edge}} \contraction{\{\acttensorofat{\edge}{\headvariableof{\edge}=\sstat(\shortcatindices)_\edge,\decvariableof{\edge}}\wcols\edgein\}} \\
+        &\quad= \frac{\partitionfunction}{2^{\catorder+\hiddenqubits}\prod_{\edgein}\maxboundof{\edge}} \cdot \probat{\indexedshortcatvariables} \, ,
+    \end{align*}
+    where we used that $\probat{\indexedshortcatvariables}=\frac{1}{\partitionfunction}\contractionof{\bencodingofat{\sstat}{\headvariables,\indexedshortcatvariables},\acttensor}{\varnothing}$.
+\end{proof}
+
+\begin{figure}[t]
+    \input{tikz-pics/activation-circuits/ca-circuit}
+    \caption{
+        Quantum circuit $\canunitary$ preparing the q-sample of an ancilla augmented \ComputationActivationNetwork{} (\theref{the:canQSample}), here for an elementary activation network.
+        We measure the input qubits $\shortcatvariables$ and the ancilla qubits $\avariableof{[\seldim]}$ and reject all samples, where an ancilla qubit is measured as $0$.
+    }\label{fig:caCircuit}
+\end{figure}
+
+\begin{remark}[Optimality of the acceptance probability]
+    \label{rem:renyi}
+    Among all ancilla augmentations, which have the uniform distribution as marginal on $\shortcatvariables$, the best acceptance probability is
+    \begin{align*}
+        \expof{-D_{\infty}\left[\probtensor\|\frac{1}{2^{\catorder}}\onesat{\shortcatvariables}\right]}=\left(2^{\catorder}\max_{\shortcatindices}\probat{\indexedshortcatvariables}\right)^{-1} \, ,
+    \end{align*}
+    where $D_{\infty}$ denotes the $\infty$-R\'enyi divergence.
+    For elementary activation networks with $\maxboundof{\selindex}=\max\acttensorof{\selindex}$, the acceptance probability \eqref{eq:canAcceptanceProb} attains this bound, if and only if there is a state $\shortcatindices$ maximizing all activation tensors simultaneously, i.e. if the activation is not frustrated by the statistic.
+    Otherwise, the local rescaling of the activation tensors loses a factor, which is the price for the local preparation of the activation by uniformly controlled rotations.
+\end{remark}
+
+\input{examples/activation-circuits/toy-accounting-circuit}
+
+\subsection{Resources of the augmented q-sample}
+
+By \corref{cor:sparseComputationCircuit} and the gate counts of uniformly controlled rotations \cite{mottonen_transformation_2005}, the circuit $\canunitary$ in \theref{the:canQSample} acts on
+\begin{align*}
+    \qubitnum = \catorder + \seldim + \cardof{\nodes^{\mathrm{int}}} + \hiddenqubits + \cardof{\edges}
+\end{align*}
+qubits (plus one working qubit for the realization of multiple controlled gates) and has a gate count of
+\begin{align}
+    \label{eq:canUnitaryCost}
+    \gatecount(\canunitary) \in \mathcal{O}\left(\catorder + \hiddenqubits + \rmsize(\graph_{\sstat}) + \sum_{\edgein} 2^{\edgequbitsof{\edge}}\right) \, ,
+\end{align}
+where $\graph_{\sstat}$ is the circuit decomposition of the statistic.
+The first two terms are the Hadamard gates, the third the computation and the last the activation.
+For elementary activation networks the last term is $2\seldim$.

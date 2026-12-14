@@ -1,22 +1,20 @@
-\begin{tikzpicture}[scale=0.4,thick,xscale=1] % , baseline = -3.5pt
+\stantikzpic{ % , baseline = -3.5pt
+\begin{scope}[scale=0.4/0.35]
 
     \begin{scope}
         [shift={(-11,0)}]
-        \draw (-2,-1) rectangle (6,-3);
-        \node[anchor=center] (text) at (2,-2) {\corelabelsize $ \expdist$};
+        \drawhblock{2}{-2}{4}{$ \expdist$}
         \draw[-<-] (0,-3)--(0,-5) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
         \draw[-<-] (1.5,-3)--(1.5,-5) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
         \node[anchor=center] (text) at (3,-4) {$\cdots$};
-        \draw[-<-] (4,-3)--(4,-5) node[midway,right] {\colorlabelsize $\catvariableof{\atomorder\shortminus1}$};
+        \drawtdwire{4}{-3}{$\catvariableof{\atomorder\shortminus1}$}
 
         \node[anchor=center] (text) at (8,-2) {$= \frac{1}{\partitionfunction} \cdot $};
     \end{scope}
 
-    \draw (-1.25,1) rectangle (1.25,3);
-    \node[anchor=center] (text) at (0,2) {\corelabelsize $\softactsymbolof{0,\canparam}$};
+    \drawhblock{0}{2}{1.25}{$\softactsymbolof{0,\canparam}$}
 
-    \draw (2.75,1) rectangle (5.25,3);
-    \node[anchor=center] (text) at (4,2) {\corelabelsize $\softactsymbolof{\seldim\shortminus 1,\canparam}$};
+    \drawhblock{4}{2}{1.25}{$\softactsymbolof{\seldim\shortminus 1,\canparam}$}
 
     \draw[->-] (0,-1)--(0,0);
     \node[left] (text) at (0,0) {\colorlabelsize $\headvariableof{0}$};
@@ -29,12 +27,11 @@
     \draw[] (4,0)--(4,1);
     \drawvariabledot{4}{0}
 
-    \draw (-1,-1) rectangle (5,-3);
-    \node[anchor=center] (text) at (2,-2) {\corelabelsize $\bencodingof{\sstat}$};
+    \drawhblock{2}{-2}{3}{$\bencodingof{\sstat}$}
     \draw[-<-] (0,-3)--(0,-5) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
     \draw[-<-] (1.5,-3)--(1.5,-5) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
     \node[anchor=center] (text) at (3,-4) {$\cdots$};
-    \draw[-<-] (4,-3)--(4,-5) node[midway,right] {\colorlabelsize $\catvariableof{\atomorder\shortminus1}$};
+    \drawtdwire{4}{-3}{$\catvariableof{\atomorder\shortminus1}$}
 
 
 %    \begin{scope}
@@ -62,4 +59,5 @@
 %
 %    \end{scope}
 
-\end{tikzpicture}
+\end{scope}
+}

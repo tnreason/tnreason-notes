@@ -1,4 +1,4 @@
-\begin{tikzpicture}[thick, scale=0.35] % , baseline = -3.5pt
+\stantikzpic{ % , baseline = -3.5pt
 
     \node[anchor=east] (text) at (-3,0) {${\exformula_{\selindices}} \quad\quad {=}$};
 
@@ -9,8 +9,7 @@
     \draw[->-] (2,3)--(2,4.5);
     \drawvariabledot{2}{4}
     \draw[] (2,5)--(2,4) node[right] {\colorlabelsize $\headvariableof{\fselectionmap}$};
-    \draw (1,5) rectangle (3,7);
-    \node[anchor=center] (text) at (2,6) {$\tbasis$};
+    \drawsmalltensor{2}{6}{$\tbasis$}
 
     \draw[] (7,-2.25)--(6,-2.25) node[below] {\colorlabelsize $\selvariableof{0}$};
     \drawvariabledot{6}{-2.25}
@@ -35,4 +34,4 @@
     \draw (7,-1.5) rectangle (9,-3);
     \node[anchor=center] (text) at (8,-2.25) {$\onehotmapof{\selindexof{0}}$};
 
-\end{tikzpicture}
+}

@@ -22,10 +22,9 @@
     \end{align*}
     We interpret the vertices by the strings of length $3$, which parity vanishes.
     Such constraints are common in the construction of codewords using parity-check codes (see \cite{gallager_low-density_1963}).
-    \begin{center}
-        \tdplotsetmaincoords{55}{30} % Set the viewpoint: (theta, phi)
-
-        \begin{tikzpicture}[tdplot_main_coords, scale=2,
+    \tdplotsetmaincoords{55}{30} % Set the viewpoint: (theta, phi)
+    \stantikzpic{
+        \begin{scope}[tdplot_main_coords, scale=2/0.35,
             mainline/.style={thick},
             invisibleline/.style={dashed, gray}
         ]
@@ -67,8 +66,8 @@
             \draw[->, gray] (0,0,0) -- (0,1.2,0) node[above] {$\meanparamat{\selvariable=1}$};
             \draw[->, gray] (0,0,0) -- (0,0,1.2) node[above] {$\meanparamat{\selvariable=2}$};
 
-        \end{tikzpicture}
-    \end{center}
+        \end{scope}
+    }
 
     All facets are non-cube-like, whereas all other faces are cube-like (the edges are labeled by the $6$ facets of $[0,1]^3$).
 

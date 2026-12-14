@@ -1,0 +1,39 @@
+\documentclass[a4paper,11pt,english]{article}
+\usepackage{arxiv}
+\input{arXiv-preamble}
+\subimport{../../../macros/}{all-macros.tex}
+\input{../paper-macros}
+\CatchFileDef{\mytitle}{../info/title.tex}{}
+
+\begin{document}
+
+    \title{\mytitle{}}
+    \author{Alex Goessmann}
+    \author{Martin Eigel}
+    \affil{Weierstrass Institute of Applied Analysis and Stochastics \\
+    Anton-Wilhelm-Amo-Straße 39\\
+    Berlin, 10117, Germany}
+
+    \maketitle
+
+    \begin{abstract}
+        \input{../info/abstract}
+    \end{abstract}
+
+    \subimport{..}{./sections/introduction.tex}
+    \subimport{..}{./sections/preliminaries.tex}
+    \subimport{..}{./sections/computation-circuits.tex}
+    \subimport{..}{./sections/activation-circuits.tex}
+    \subimport{..}{./sections/rejection-sampling.tex}
+    \subimport{..}{./sections/examples.tex}
+    \subimport{..}{./sections/conclusion.tex}
+
+    \vskip 0.2in
+    \bibliographystyle{plainnat}
+    \bibliography{../../../references}
+
+    \appendix
+
+    \subimport{..}{./appendix/implementation.tex}
+
+\end{document}

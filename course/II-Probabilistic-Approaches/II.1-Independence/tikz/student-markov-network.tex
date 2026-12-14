@@ -1,18 +1,17 @@
-\begin{tikzpicture}
+\stantikzpic{
 
-    \drawtextnode{1}{0.4}{$\edgeof{0}$};
-    \draw[thick] (0,0) -- (1,2/3);
-    \draw[thick] (2,0) -- (1,2/3);
-    \draw[thick] (1,2) -- (1,2/3);
+    \drawtextnode{3}{1.2}{$\edgeof{0}$};
+    \draw (0,0) -- (3,2);
+    \draw (6,0) -- (3,2);
+    \draw (3,6) -- (3,2);
 
-    \draw[thick] (2,0) -- (3,2) node[midway,right] {$\edgeof{1}$};
-    \draw[thick] (1,2) -- (-1,2) node[midway,above] {$\edgeof{2}$};
+    \draw (6,0) -- (9,6) node[midway,right] {$\edgeof{1}$};
+    \draw (3,6) -- (-3,6) node[midway,above] {$\edgeof{2}$};
 
     \drawvariablenode{0}{0}{$\catvariableof{D}$}{XD}
-    \drawvariablenode{2}{0}{$\catvariableof{I}$}{XI}
-    \drawvariablenode{1}{2}{$\catvariableof{G}$}{XG}
-    \drawvariablenode{3}{2}{$\catvariableof{S}$}{XS}
-    \drawvariablenode{-1}{2}{$\catvariableof{L}$}{XL}
+    \drawvariablenode{6}{0}{$\catvariableof{I}$}{XI}
+    \drawvariablenode{3}{6}{$\catvariableof{G}$}{XG}
+    \drawvariablenode{9}{6}{$\catvariableof{S}$}{XS}
+    \drawvariablenode{-3}{6}{$\catvariableof{L}$}{XL}
 
-
-\end{tikzpicture}
+}

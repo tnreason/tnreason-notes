@@ -1,0 +1,22 @@
+\stantikzpic{
+    \drawvblock{0}{0}{3}{$\onehotmapof{\gensubgroup}$}
+    \drawhwire{1}{2}{$\catvariableof{0}$}
+    \drawtextnode{2}{0}{\colorlabelsize $\vdots$}
+    \drawhwire{1}{-2}{$\catvariableof{\catorder\shortminus1}$}
+
+    \draw (3,-3) rectangle (6,3);
+    \drawtextnode{4.5}{0}{$\ftsymbol$}
+    \drawhwire{6}{2}{$\selvariableof{0}$}
+    \drawtextnode{7}{0}{\colorlabelsize $\vdots$}
+    \drawhwire{6}{-2}{$\selvariableof{\catorder\shortminus1}$}
+
+    \drawtextnode{11}{0}{$= \quad \frac{\cardof{\gensubgroup}}{\sqrt{\cardof{\gengroup}}} \cdot$}
+
+    \begin{scope}[shift={(16,0)}]
+        \draw (-1.5,-3) rectangle (1.5,3);
+        \drawtextnode{0}{0}{\corelabelsize $\onehotmapof{\genannihilator}$}
+        \drawhwire{1.5}{2}{$\selvariableof{0}$}
+        \drawtextnode{2.5}{0}{\colorlabelsize $\vdots$}
+        \drawhwire{1.5}{-2}{$\selvariableof{\catorder\shortminus1}$}
+    \end{scope}
+}

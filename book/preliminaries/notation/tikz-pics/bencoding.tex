@@ -1,15 +1,16 @@
-\begin{tikzpicture}[scale=0.4,thick] % , baseline = -3.5pt
+\stantikzpic{
+    \begin{scope}[scale=0.4/0.35]
 
-    \draw[->-] (0,-1)--(0,1) node[midway,left] {\colorlabelsize $\headvariableof{0}$};
-    \draw[->-] (1.5,-1)--(1.5,1) node[midway,left] {\colorlabelsize $\headvariableof{1}$};
-    \node[anchor=center] (text) at (3,0) {$\cdots$};
-    \draw[->-] (4,-1)--(4,1) node[midway,right] {\colorlabelsize $\headvariableof{\seccatorder\shortminus1}$};
+        \draw[->-] (0,-1)--(0,1) node[midway,left] {\colorlabelsize $\headvariableof{0}$};
+        \draw[->-] (1.5,-1)--(1.5,1) node[midway,left] {\colorlabelsize $\headvariableof{1}$};
+        \drawtextnode{3}{0}{$\cdots$}
+        \draw[->-] (4,-1)--(4,1) node[midway,right] {\colorlabelsize $\headvariableof{\seccatorder\shortminus1}$};
 
-    \draw (-1,-1) rectangle (5,-3);
-    \node[anchor=center] (text) at (2,-2) {\corelabelsize $\bencodingof{\statesetfunction}$};
-    \draw[-<-] (0,-3)--(0,-5) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
-    \draw[-<-] (1.5,-3)--(1.5,-5) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
-    \node[anchor=center] (text) at (3,-4) {$\cdots$};
-    \draw[-<-] (4,-3)--(4,-5) node[midway,right] {\colorlabelsize $\catvariableof{\atomorder\shortminus1}$};
+        \drawhblock{2}{-2}{3}{$\bencodingof{\statesetfunction}$}
+        \draw[-<-] (0,-3)--(0,-5) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
+        \draw[-<-] (1.5,-3)--(1.5,-5) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
+        \drawtextnode{3}{-4}{$\cdots$}
+        \draw[-<-] (4,-3)--(4,-5) node[midway,right] {\colorlabelsize $\catvariableof{\atomorder\shortminus1}$};
 
-\end{tikzpicture}
+    \end{scope}
+}

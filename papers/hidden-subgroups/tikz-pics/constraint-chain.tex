@@ -1,0 +1,29 @@
+\stantikzpic{
+    \begin{scope}[shift={(-11,0)}]
+        \drawhblock{0}{0}{3}{$\bencodingof{\pairingfunction}$}
+        \drawtdwire{-2}{-1}{$\catvariableof{[\catorder]}$}
+        \drawtdwire{2}{-1}{$\selvariableof{[\catorder]}$}
+        \draw[->-] (0,1) -- (0,3) node[midway,right] {\colorlabelsize $\offsetvariableof{}$};
+        \drawtextnode{5.5}{0}{$=$}
+    \end{scope}
+
+    \drawsmalltensor{0}{4}{$\fbasis$}
+    \draw[->-] (0,3) -- (0,1) node[midway,right] {\colorlabelsize $\partialsumvariableof{\shortminus1}$};
+    \drawhblock{0}{0}{2}{$\bencodingof{\secexfunctionof{0}}$}
+    \drawtdwire{-1}{-1}{$\catvariableof{0}$}
+    \drawtdwire{1}{-1}{$\selvariableof{0}$}
+    \drawrdwire{4}{0}{$\partialsumvariableof{0}$}
+
+    \drawhblock{6}{0}{2}{$\bencodingof{\secexfunctionof{1}}$}
+    \drawtdwire{5}{-1}{$\catvariableof{1}$}
+    \drawtdwire{7}{-1}{$\selvariableof{1}$}
+    \drawrdwire{10}{0}{$\partialsumvariableof{1}$}
+
+    \drawtextnode{11}{0}{\colorlabelsize $\cdots$}
+    \drawrdwire{14}{0}{$\partialsumvariableof{\catorder\shortminus2}$}
+
+    \drawhblock{16}{0}{2}{$\bencodingof{\secexfunctionof{\catorder\shortminus1}}$}
+    \drawtdwire{15}{-1}{$\catvariableof{\catorder\shortminus1}$}
+    \drawtdwire{17}{-1}{$\selvariableof{\catorder\shortminus1}$}
+    \draw[->-] (16,1) -- (16,3) node[midway,right] {\colorlabelsize $\offsetvariableof{}$};
+}

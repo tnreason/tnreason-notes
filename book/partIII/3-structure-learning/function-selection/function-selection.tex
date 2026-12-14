@@ -66,9 +66,7 @@ We depict the basis encoding $\bsencodingof{\fselectionmap}$ of formula selectin
 
 % Depiction
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz/formula_selecting_map.tex}
-    \end{center}
+    \input{tikz/formula_selecting_map.tex}
     \caption{Representation of the basis encoding $\bsencodingof{\fselectionmap}$ to a selection encoded formula selecting map as an
     a) Factor of a Graphical Model with a selection variable $\selvariable$ and a computed variable $\headvariableof{\fselectionmap}$.
     b) Decorating Tensor Core with selection variable corresponding with an additional axis.}
@@ -186,9 +184,7 @@ The introduced tensors $\selectorcomponentof{\selindexof{\vselectionsymbol}}$ ar
 %Decomposed into disconnected strands for each atomkey, which connect on the selection axis and on the atom truth axis.
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz/variable_selector.tex}
-    \end{center}
+    \input{tikz/variable_selector.tex}
     \caption{Decomposition of the basis encoding of a variable selecting tensor into a network of tensors defined in \theref{the:varSelectorDecomposition}.
     The decomposition is in a $\cpformat$ format (see \charef{cha:sparseRepresentation}). %, when grouping the indices  $\selindexof{\selenumerator}$ and $\atomlegindexof{\atomicformulaof{\selindexof{\selenumerator}}}$).
     }
@@ -288,9 +284,7 @@ In the reminder of this section we will provide an example, where each selection
 
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz/folded_selector.tex}
-    \end{center}
+    \input{tikz/folded_selector.tex}
     \caption{Basis encoding of the folded map $\fselectionmap$.}
     \label{fig:foldedSelector}
 \end{figure}
@@ -365,9 +359,7 @@ Each neuron has a tensor network decomposition by a connective selector tensor a
 %We thus have a parameter space $\parspace$ parametrizing the possible assignments to the skeleton in its basis vectors.
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz/logical_neuron.tex}
-    \end{center}
+    \input{tikz/logical_neuron.tex}
     \caption{Example of a logical neuron $\lneuron$ of order $\selorder=2$.
     a) Selection and categorical variables and their interdependencies visualized in a hypergraph.
     b) Basis encoding of the logical neuron and tensor network decomposition into variable selecting and connective selecting tensors.
@@ -428,9 +420,7 @@ We notice that the architecture graph is a scheme to construct the variable depe
 To this end, we replace each neuron $\lneuron\in\nodesof{\larchitecture}/\inneuronset$ by an output variable $\headvariableof{\lneuron}$ and further add selection variables $\selvariableof{\lneuron}$ to the directed edges, that is to each directed hyperedge $(\{\lneuron\}, \parentsof{\lneuron})\in\edgesof{\larchitecture}$ we construct a directed hyperedge $(\{\headvariableof{\lneuron}\}, \catvariableof{\parentsof{\lneuron}}\cup\selvariableof{\lneuron})$.
 
 \begin{figure}[t]
-    \begin{center}
-        \input{tikz/architecture_graph.tex}
-    \end{center}
+    \input{tikz/architecture_graph.tex}
     \caption{Example of an architecture graph $\graphof{\larchitecture}$ with input neurons $\inneuronset=\{\lneuronof{0},\lneuronof{1},\lneuronof{2},\lneuronof{3}\}$ and output neurons $\outneuronset=\{\lneuronof{6},\lneuronof{7}\}$
     }
     \label{fig:architectureGraph}

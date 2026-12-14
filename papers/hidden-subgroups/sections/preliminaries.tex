@@ -1,0 +1,109 @@
+\section{Preliminaries}\label{sec:preliminaries}
+
+\subsection{Tensor network notation}
+
+We use the tensor network notation of \cite{goessmann_tensor_2026}.
+Tensors are multi-linear arrays, whose modes are labeled by variables, which are denoted in brackets as $\hypercorewith$.
+The variable $\catvariableof{\catenumerator}$ takes values in $[\catdimof{\catenumerator}]=\{0,\ldots,\catdimof{\catenumerator}-1\}$ and we abbreviate tuples by $\shortcatvariables$ and their states by $\shortcatindices$.
+One-hot encodings of states are denoted by $\onehotmapofat{\shortcatindices}{\shortcatvariables}$, the trivial tensor by $\onesat{\shortcatvariables}$, and the encoding of a subset $\arbset\subset\facstates$ by
+\begin{align*}
+    \onehotmapofat{\arbset}{\shortcatvariables} = \sum_{\shortcatindices\in\arbset} \onehotmapofat{\shortcatindices}{\shortcatvariables} \, .
+\end{align*}
+Contractions are denoted by angle brackets, where the variables left open are specified in further brackets, and $\contraction{\cdot}$ denotes a contraction to a scalar.
+Variables appearing in multiple tensors of a network are shared, i.e. summed over jointly in the contraction.
+
+To any function $\exfunction:\facstates\rightarrow[\headdim]$ we define its basis encoding
+\begin{align*}
+    \bencodingofat{\exfunction}{\headvariable,\shortcatvariables}
+    = \sum_{\shortcatindicesin} \onehotmapofat{\exfunction(\shortcatindices)}{\headvariable} \otimes \onehotmapofat{\shortcatindices}{\shortcatvariables} \, .
+\end{align*}
+Basis encodings are directed tensors and their contractions represent compositions of functions:
+When a function is decomposed into a circuit of simpler functions, its basis encoding is the contraction of the basis encodings of the components, where the internal nodes of the circuit become hidden variables \cite{goessmann_tensor_2026}.
+We refer to this mechanism as decomposition sparsity.
+
+\subsection{Selecting networks and structure learning}
+
+Structure learning selects a function from a hypothesis set $\{\formulaof{\selindex}\wcols\selindex\in\arbsetof{\selvariable}\}$ of Boolean functions $\formulaof{\selindex}:\facstates\rightarrow[2]$.
+Such sets are represented jointly by the selection encoding \cite{goessmann_tensor_2026}
+\begin{align*}
+    \subgroupselectorat{\shortcatvariables,\selvariable}
+    = \sum_{\selindex\in\arbsetof{\selvariable}} \formulaofat{\selindex}{\shortcatvariables} \otimes \onehotmapofat{\selindex}{\selvariable} \, ,
+\end{align*}
+where the selection variable $\selvariable$ enumerates the hypotheses.
+The selection encoding is exponentially large when the hypothesis set is, and the central task is to find tensor network decompositions, which we call \emph{selecting networks}, where $\selvariable$ is itself a tuple of variables.
+
+\subsection{Group fields and subgroup encodings}
+
+We enrich the indices of tensors by the structure of the finite Abelian group
+\begin{align*}
+    \gengroup = \facgroup \, ,
+\end{align*}
+where $\cyclicgroupof{\catdimof{\catenumerator}}$ is the cyclic group with elements $[\catdimof{\catenumerator}]$ and addition $\modspace\catdimof{\catenumerator}$.
+Since any finite Abelian group is isomorphic to such a product, this is no restriction.
+Tensors $\hypercorewith$ are then group fields, i.e. functions $\gengroup\rightarrow\compnums$ \cite{goessmann_tensor_2026}.
+Subgroups $\gensubgroup\subset\gengroup$ and their cosets $\exgroupelement+\gensubgroup$ are encoded by the subset encodings $\onehotmapofat{\gensubgroup}{\shortcatvariables}$ and $\onehotmapofat{\exgroupelement+\gensubgroup}{\shortcatvariables}$, which we call subgroup and coset encodings.
+
+We denote by $\lcmdim$ the least common multiple of $\catdimof{0},\ldots,\catdimof{\catorder-1}$ and define the pairing
+\begin{align*}
+    \pairingof{\selindexof{[\catorder]}}{\catindexof{[\catorder]}}
+    = \sum_{\catenumeratorin} \frac{\lcmdim}{\catdimof{\catenumerator}} \cdot \selindexof{\catenumerator} \cdot \catindexof{\catenumerator} \modspace \lcmdim
+    \quad \in \cyclicgroupof{\lcmdim} \, ,
+\end{align*}
+which is well-defined since $\frac{\lcmdim}{\catdimof{\catenumerator}}$ is an integer and bilinear with respect to the group operations.
+The characters of $\gengroup$, i.e. the homomorphisms into the unit circle, are enumerated by $\selindexof{[\catorder]}\in\gengroup$ as
+\begin{align*}
+    \characterofat{\selindexof{[\catorder]}}{\catindexof{[\catorder]}}
+    = \expof{\twopii \sum_{\catenumeratorin} \frac{\selindexof{\catenumerator}\cdot\catindexof{\catenumerator}}{\catdimof{\catenumerator}}}
+    = \expof{\frac{\twopii}{\lcmdim}\cdot \pairingof{\selindexof{[\catorder]}}{\catindexof{[\catorder]}}} \, .
+\end{align*}
+The annihilator of a subgroup $\gensubgroup\subset\gengroup$ is the subgroup of characters which are trivial on $\gensubgroup$, i.e.
+\begin{align*}
+    \genannihilator
+    = \left\{ \selindexof{[\catorder]}\in\gengroup \wcols \uniquantwrtof{\catindexof{[\catorder]}\in\gensubgroup}{\pairingof{\selindexof{[\catorder]}}{\catindexof{[\catorder]}}=0} \right\} \, .
+\end{align*}
+By Pontryagin duality \cite{serre_linear_1977,terras_fourier_1999} the annihilator of the annihilator is the original subgroup, $\big(\genannihilator\big)^{\annihilatorsymbol}=\gensubgroup$, and $\cardof{\gensubgroup}\cdot\cardof{\genannihilator}=\cardof{\gengroup}$.
+The annihilator is isomorphic to the dual group of the quotient $\gengroup/\gensubgroup$, and thus to $\gengroup/\gensubgroup$ itself.
+We denote by $\rankof{\genannihilator}$ the minimal number of generators of $\genannihilator$, which equals the minimal number of generators of $\gengroup/\gensubgroup$.
+In the Boolean case $\catdimof{\catenumerator}=2$ the subgroups are linear subspaces of $\galoissemiring^{\catorder}$, the annihilator is the orthogonal complement and $\rankof{\genannihilator}=\catorder-\dim\gensubgroup$ is the codimension.
+
+\subsection{Fourier transform of subgroup encodings}
+
+The Fourier transform of $\gengroup$ is the tensor
+\begin{align*}
+    \ftat{\selvariableof{[\catorder]},\shortcatvariables}
+    = \frac{1}{\sqrt{\cardof{\gengroup}}} \sum_{\selindexof{[\catorder]},\shortcatindices\in\gengroup}
+    \characterofat{\selindexof{[\catorder]}}{\shortcatindices} \cdot \onehotmapofat{\selindexof{[\catorder]}}{\selvariableof{[\catorder]}} \otimes \onehotmapofat{\shortcatindices}{\shortcatvariables} \, ,
+\end{align*}
+which is unitary and decomposes into the tensor product of the Fourier transforms of the cyclic factors.
+The Fourier transform maps coset encodings onto the annihilator, up to phases (see \figref{fig:fourierSubgroup}).
+
+\begin{lemma}[\cite{goessmann_tensor_2026}]
+    \label{lem:cosetTransform}
+    For any subgroup $\gensubgroup\subset\gengroup$ and $\exgroupelement\in\gengroup$ we have
+    \begin{align*}
+        \contractionof{
+            \ftat{\selvariableof{[\catorder]},\shortcatvariables},
+            \onehotmapofat{\exgroupelement+\gensubgroup}{\shortcatvariables}
+        }{\indexedselvariableof{[\catorder]}}
+        = \begin{cases}
+              \frac{\cardof{\gensubgroup}}{\sqrt{\cardof{\gengroup}}} \cdot \characterofat{\selindexof{[\catorder]}}{\exgroupelement} & \ifspace \selindexof{[\catorder]}\in\genannihilator \\
+              0 & \elsetext
+        \end{cases} \, .
+    \end{align*}
+    In particular, measuring the Fourier transform of the q-sample $\frac{1}{\sqrt{\cardof{\gensubgroup}}}\onehotmapof{\exgroupelement+\gensubgroup}$ of a coset produces an element of $\genannihilator$ drawn uniformly at random.
+\end{lemma}
+\begin{proof}
+    By the homomorphism property of characters, the coordinate of the contraction at $\selindexof{[\catorder]}$ is
+    \begin{align*}
+        \frac{1}{\sqrt{\cardof{\gengroup}}}\characterofat{\selindexof{[\catorder]}}{\exgroupelement}\sum_{\shortcatindices\in\gensubgroup}\characterofat{\selindexof{[\catorder]}}{\shortcatindices} \, .
+    \end{align*}
+    The restriction of $\characterof{\selindexof{[\catorder]}}$ to $\gensubgroup$ is a character of $\gensubgroup$, whose sum over $\gensubgroup$ is $\cardof{\gensubgroup}$ if it is trivial, i.e. if $\selindexof{[\catorder]}\in\genannihilator$, and vanishes else.
+    The second claim follows, since all coordinates on $\genannihilator$ have the absolute $\frac{\sqrt{\cardof{\gensubgroup}}}{\sqrt{\cardof{\gengroup}}}=\frac{1}{\sqrt{\cardof{\genannihilator}}}$.
+\end{proof}
+
+\begin{figure}[t]
+    \input{tikz-pics/fourier-subgroup}
+    \caption{The Fourier transform of a subgroup encoding is proportional to the subgroup encoding of its annihilator (\lemref{lem:cosetTransform}).
+    For coset encodings, the coordinates on the annihilator are further multiplied by phases.}
+    \label{fig:fourierSubgroup}
+\end{figure}

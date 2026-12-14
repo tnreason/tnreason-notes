@@ -1,4 +1,5 @@
-\begin{tikzpicture}[scale=0.45, yscale=1.2, thick] % , baseline = -3.5pt
+\stantikzpic{
+\begin{scope}[scale=0.45/0.35, yscale=1.2] % , baseline = -3.5pt
 
 \begin{scope}[shift={(-14,0)}]
 
@@ -87,4 +88,5 @@
 \draw[->-] (11.5,5)--(11.5,6) node[midway,left] {\colorlabelsize $\headvariableof{\lneuron}$};  %{\colorlabelsize $\catvariableof{\placeholderof{0} \placeholderof{1} \placeholderof{2}}$};
 \draw[-<-] (14.5,4.25)--(15.5,4.25) node[midway,above] {\colorlabelsize $\selvariableof{\cselectionsymbol}$};
 
-\end{tikzpicture}
+\end{scope}
+}

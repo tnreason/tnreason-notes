@@ -1,0 +1,14 @@
+\section{Conclusion and outlook}
+
+We have presented a quantum rejection sampling scheme for \ComputationActivationNetworks{}, which outputs exact samples.
+Its circuits are built from two components, which correspond with the two parts of a \CompActNet{}:
+Sparse \computationCircuits{}, which transfer the decomposition and polynomial sparsity of basis encodings to concatenations of multiple controlled $\mathrm{NOT}$ gates, and \activationCircuits{}, which prepare the activation network on ancilla qubits.
+The end-to-end resource theorem bounds the expected gate count per sample by the classical cost of a rejection sampling repetition times $\acceptanceprob^{-1/2}$, a quadratic improvement over classical rejection sampling.
+
+Since amplitude amplification is optimal for unstructured search \cite{bennett_strengths_1997,zwierz_general_2010}, an improvement beyond the quadratic speedup requires to exploit further structure.
+The acceptance probability is limited by the uniform distribution of the input qubits, as quantified by the $\infty$-R\'enyi divergence in \remref{rem:renyi}.
+A promising direction is therefore to replace the uniform state by a coarse approximation of the \CompActNet{}, for example by a q-sample prepared by a variational circuit or by a \CompActNet{} with a subset of the statistics, which reduces the $\infty$-R\'enyi divergence and increases the acceptance probability.
+A related direction is the amplification of the activation without ancilla qubits, where Grover operators along the statistics shift the canonical parameters of the prepared distribution in discrete steps.
+
+The samples can be used for forward inference, i.e. the estimation of marginal probabilities, and as subroutines of parameter estimation and variational inference of \CompActNets{}.
+Replacing the sampling by amplitude estimation \cite{brassard_quantum_2002,montanaro_quantum_2015} would further provide a quadratic speedup in the estimation of such moments.

@@ -1,0 +1,48 @@
+\section{Introduction}
+
+\neuroSymbolicAI{} can be approached in the tensor network formalism \tnreason{} \cite{goessmann_tensor_2026}, which unifies logical, neural and probabilistic paradigms of artificial intelligence.
+Its central model class are \ComputationActivationNetworks{} (\CompActNets{}), which compose a computation network, encoding a Boolean statistic such as a set of propositional formulas or a discrete neural network, with an activation network, which assigns weights to the computed values.
+\CompActNets{} include Markov Logic Networks, exponential families with Boolean statistics and uniform distributions on the models of propositional knowledge bases.
+Drawing samples from them is a central inference task, but it is in general hard, since it includes the search for models of propositional formulas.
+
+Quantum circuits are, by the axioms of quantum mechanics, tensor networks as well.
+This motivates the search for quantum algorithms, which exploit the structure of \CompActNets{} in inference.
+In this work we study quantum rejection sampling of \CompActNets{}:
+We construct a circuit, whose measurement distribution is an ancilla augmentation of the \CompActNet{}, i.e. a distribution which reproduces the \CompActNet{} after post-selection on ancilla qubits, and amplify the probability of acceptance by amplitude amplification.
+
+\subsection{Contributions}
+
+\begin{itemize}
+    \item \textbf{Sparse \computationCircuits{} with classical analogues (\secref{sec:computationCircuits}):}
+    We show that the sparsity mechanisms of basis encodings in \tnreason{} have precise analogues for \computationCircuits{}, i.e. for oracles of Boolean functions (see \tabref{tab:analogons}).
+    \DecompositionSparsity{}, i.e. the decomposition of a function into a circuit of simpler functions, corresponds with the concatenation of \computationCircuits{}, where hidden variables become working qubits (\theref{the:quantumDecompositionSparsity}).
+    \PolynomialSparsity{} corresponds with mixed polarity Reed-Muller expansions, i.e. $\cpformat$ decompositions in the Galois field $\galoissemiring$, where each term becomes a multiple controlled $\mathrm{NOT}$ gate (\theref{the:quantumPolynomialSparsity}).
+    As a consequence, the statistic of a \CompActNet{} is computed by a circuit with the same resources as a classical evaluation (\corref{cor:sparseComputationCircuit}), instead of the exponential number of gates in generic constructions of conditional distributions.
+    \item \textbf{End-to-end resource theorem (\secref{sec:sampling}):}
+    We prepare the activation network by uniformly controlled rotations on ancilla qubits and show that the resulting circuit prepares the q-sample of an ancilla augmentation of the \CompActNet{} with an explicit acceptance probability $\acceptanceprob$ (\theref{the:canQSample}).
+    Combined with amplitude amplification, we bound the number of qubits and the expected gate count per exact sample in terms of the sparsity of the statistic, the activation hypergraph and $\frac{1}{\sqrt{\acceptanceprob}}$, also when $\acceptanceprob$ is unknown (\theref{the:endToEnd}).
+    This is a quadratic improvement over classical rejection sampling, which requires $\frac{1}{\acceptanceprob}$ repetitions of an evaluation with the same scaling of resources.
+    \item \textbf{Examples and implementation:}
+    We illustrate the scheme on sampling models of propositional formulas and on a hybrid logic network (\secref{sec:examples}), and provide the \python{} library \qcreason{} for the preparation and simulation of the circuits (\secref{sec:implementation}).
+\end{itemize}
+
+\subsection{Related work}
+
+Amplitude amplification \cite{brassard_exact_1997,brassard_quantum_2002} generalizes the search algorithm of Grover \cite{grover_fast_1996} and achieves a quadratic speedup, which is optimal for unstructured search \cite{bennett_strengths_1997}.
+The exponential search algorithm \cite{boyer_tight_1998} achieves this speedup without knowledge of the number of solutions, and fixed-point variants avoid the overrotation \cite{yoder_fixed-point_2014}.
+Quantum rejection sampling has been introduced in \cite{ozols_quantum_2013} as a quantum analogue of rejection sampling for the transformation of quantum states.
+
+The work closest to ours is \cite{low_quantum_2014}, which prepares q-samples of Bayesian networks by uniformly controlled rotations and samples from Bayesian networks conditioned on evidence by amplitude amplification, see also the review in \cite[Sect.~7.3.2]{schuld_machine_2021}.
+We extend this approach in two directions.
+First, ancilla augmentation of the activation network enables sampling from undirected models, namely \CompActNets{} with arbitrary activation hypergraphs including hidden variables, where the evidence of \cite{low_quantum_2014} corresponds with hard logical constraints in the activation network.
+Second, the deterministic conditional distributions of the computation network are realized by sparse \computationCircuits{} instead of generic uniformly controlled rotations \cite{mottonen_transformation_2005,shende_synthesis_2006}, whose gate count grows exponentially in the number of parents.
+Sampling from Markov Logic Networks, which are a special case of \CompActNets{}, has been discussed in the review \cite{wittek_quantum_2017}.
+
+Further circuit preparation schemes for distributions include the scheme of \cite{grover_creating_2002} for efficiently integrable distributions, which however does not provide a quantum advantage for sampling \cite{herbert_no_2021}, and approximate low-rank schemes \cite{araujo_low-rank_2023}.
+Quantum speedups of Markov chain Monte Carlo methods based on quantum walks \cite{szegedy_quantum_2004,somma_quantum_2008} are complementary to our approach, as we discuss in \secref{sec:sampling}.
+
+\subsection{Outline}
+
+We introduce the tensor network notation, \CompActNets{} and quantum circuits in \secref{sec:preliminaries}.
+In \secref{sec:computationCircuits} we develop sparse \computationCircuits{} and their classical analogues, and in \secref{sec:activationCircuits} \activationCircuits{} and the ancilla augmentation of \CompActNets{}.
+We state the end-to-end resource theorem in \secref{sec:sampling} and discuss examples in \secref{sec:examples}.

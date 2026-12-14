@@ -1,4 +1,4 @@
-\section{Intervention}
+\section{Intervention}\glsadd{pt:intervention}
 
 So far, there are several hypergraphs to model a probability distributions by a Bayesian Network.
 We now want to understand the directed hyperedges as causal relationships between the variables, beyond encoding of conditional independencies (see \exaref{exa:patientTreatmentOutcome}).
@@ -8,7 +8,7 @@ To this end, we model the effects of interventions, which will distinguish betwe
 
 Interventions on Bayesian Networks are modeled by the do-calculus \cite{pearl_causality_2009}, which we capture here based on do-variables.
 
-\subsection{Do calculus}
+\subsection{Do calculus}\glsadd{pt:doCalculus}
 
 We introduce the do-variables $\dovariableof{\catenumerator}$ taking values in $[\catdimof{\catenumerator}+1]$ for each variable $\catvariableof{\catenumerator}$ of dimension $\catdimof{\catenumerator}$, which model the effects of interventions.
 The states are interpreted as
@@ -118,7 +118,7 @@ Compared to the conditional queries studied in \secref{sec:causalityAssociation}
 More general than in the randomized controlled trial we have to deal with confounding variables.
 The Backdoor Criterion and the Frontdoor Criterion exploit mediator variables $\mediatorvar$, which are also observable and block certain causal paths to unobserved confounding variables $\confoundervar$.
 
-\begin{definition}\label{def:backdoorCriterion}
+\begin{definition}\label{def:backdoorCriterion}\glsadd{pt:backdoor}
     Let there be a directed acyclic hypergraph, such that $\intervenedvar$ is topologically ordered before $\observedvar$.
     A backdoor path is a path through the hypergraph, such that the first and the second node in the path are in the outgoing and the incoming nodes of a hyperedge.
     %If a variable from a set of variables $\mediatorvar$ is contained in
@@ -252,7 +252,7 @@ See \figref{fig:backdoorCriterion} for a typical hypergraph where $\mediatorvar$
     \label{fig:backdoorCriterion}
 \end{figure}
 
-\subsubsection{Frontdoor Criterion}
+\subsubsection{Frontdoor Criterion}\glsadd{pt:frontdoor}
 
 We now state the frontdoor criterion, see \cite{pearl_causal_2016}.
 

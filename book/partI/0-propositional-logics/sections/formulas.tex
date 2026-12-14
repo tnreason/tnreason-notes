@@ -14,7 +14,7 @@ Logics is especially useful in interpreting boolean tensors representing Proposi
 To make this more precise, we associate each such tensor with a formula $\exformula$ being a composition of the atomic variables with logical connectives as we proof next.
 
 \begin{definition}
-    \label{def:formulas}
+    \label{def:formulas}\glsadd{pl:formula}\glsadd{pl:model}\glsadd{pl:satisfiability}
     A propositional formula $\formulaat{\shortcatvariables}$ depending on $\atomorder$ atoms $\catvariableof{\atomenumerator}$ is a boolean-valued tensor
     \begin{align*}
         \formulaat{\shortcatvariables} \defcols \atomstates \rightarrow \ozset \subset \rr \, .
@@ -41,9 +41,7 @@ Thus, any propositional formula is the sum over the one-hot encodings of its mod
 This is equal to the encoding of the set of models, which will be introduced in \charef{cha:basisCalculus} (see \defref{def:subsetEncoding}).
 
 We depict this decomposition in the diagrammatic notation by
-\begin{center}
-    \input{./tikz/formula_direct.tex}
-\end{center}
+\input{./tikz/formula_direct.tex}
 
 %% Semantic approach
 We here chose a semantic approach to propositional logic in contrary to the standard syntactical approach.
@@ -51,7 +49,7 @@ Instead of defining formulas by connectives acting on atomic formulas, we define
 They are interpreted by marking possible states as models, given the knowledge of $\exformula$.
 The syntactical side will then be introduced later by studying decompositions of formulas.
 
-\subsection{Knowledge bases}
+\subsection{Knowledge bases}\glsadd{pl:knowledgeBase}
 
 \todo{
 Review the notation:

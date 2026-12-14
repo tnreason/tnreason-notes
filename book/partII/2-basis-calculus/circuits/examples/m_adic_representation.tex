@@ -69,8 +69,7 @@
     \end{align*}
 
     \begin{figure}[t]
-        \begin{center}
-            \begin{tikzpicture}[scale=0.35, thick]
+        \stantikzpic{
 
                 \begin{scope}[shift={(-0.5,10)}]
 
@@ -84,14 +83,10 @@
                     \draw[thick, dashed, rounded corners=10pt]  ($(-5,-3)+(of)$) -- ($(-5,-3)-(of)$)  -- ($(28.5,-3)-(of)$) -- ($(28.5,-3)+(of)$) -- cycle;
                     \node[anchor=center] (A) at (-3,-3) {\corelabelsize $\node^{\insymbol}$};
 
-                    \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (Y0) at (1.5,3) {};
-                    \node[] (text) at (1.5,3) {\corelabelsize $\headvariableof{0}$};
-                    \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (X00) at (0,-3) {};
-                    \node[] (text) at (0,-3) {\corelabelsize $\catvariableof{0}$};
-                    \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (X10) at (3,-3) {};
-                    \node[] (text) at (3,-3) {\corelabelsize $\tildecatvariableof{0}$};
-                    \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (Z0) at (5,0) {};
-                    \node[] (text) at (5,0) {\corelabelsize $\thirdcatvariableof{0}$};
+                    \drawvariablenode{1.5}{3}{$\headvariableof{0}$}{Y0}
+                    \drawvariablenode{0}{-3}{$\catvariableof{0}$}{X00}
+                    \drawvariablenode{3}{-3}{$\tildecatvariableof{0}$}{X10}
+                    \drawvariablenode{5}{0}{$\thirdcatvariableof{0}$}{Z0}
 
                     \coordinate (m0) at (1.5,0);
                     \node[anchor=east]  at (1.5,0) {$\edgeof{0}$};
@@ -100,14 +95,10 @@
                     \draw[->-] (m0) -- (Y0);
                     \draw[->-] (m0) -- (Z0);
 
-                    \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (Y1) at (8.5,3) {};
-                    \node[] (text) at (8.5,3) {\corelabelsize $\headvariableof{1}$};
-                    \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (X01) at (7,-3) {};
-                    \node[] (text) at (7,-3) {\corelabelsize $\catvariableof{1}$};
-                    \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (X11) at (10,-3) {};
-                    \node[] (text) at (10,-3) {\corelabelsize $\tildecatvariableof{1}$};
-                    \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (Z1) at (12,0) {};
-                    \node[] (text) at (12,0) {\corelabelsize $\thirdcatvariableof{1}$};
+                    \drawvariablenode{8.5}{3}{$\headvariableof{1}$}{Y1}
+                    \drawvariablenode{7}{-3}{$\catvariableof{1}$}{X01}
+                    \drawvariablenode{10}{-3}{$\tildecatvariableof{1}$}{X11}
+                    \drawvariablenode{12}{0}{$\thirdcatvariableof{1}$}{Z1}
 
                     \coordinate (m1) at (8.5,0);
                     \node[anchor=east]  at (8.5,0.75) {$\edgeof{1}$};
@@ -120,17 +111,12 @@
                     \draw[->-] (Z1) -- (15,0) node[anchor=west]{$\cdots$};
 
                     \begin{scope}[shift={(15,0)}]
-                        \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (Z0) at (5,0) {};
-                        \node[] (text) at (5,0) {\corelabelsize $\thirdcatvariableof{\catorder\shortminus2}$};
+                        \drawvariablenode{5}{0}{$\thirdcatvariableof{\catorder\shortminus2}$}{Z0}
 
-                        \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (Y1) at (8.5,3) {};
-                        \node[] (text) at (8.5,3) {\corelabelsize $\headvariableof{\catorder\shortminus 1}$};
-                        \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (X01) at (7,-3) {};
-                        \node[] (text) at (7,-3) {\corelabelsize $\catvariableof{\catorder\shortminus1}$};
-                        \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (X11) at (10,-3) {};
-                        \node[] (text) at (10,-3) {\corelabelsize $\tildecatvariableof{\catorder\shortminus1}$};
-                        \node[circle, draw, thick, fill=\nodegrayscale, minimum size = \nodeminsize] (Z1) at (12,3) {};
-                        \node[] (text) at (12,3) {\corelabelsize $\headvariableof{\catorder}$};
+                        \drawvariablenode{8.5}{3}{$\headvariableof{\catorder\shortminus 1}$}{Y1}
+                        \drawvariablenode{7}{-3}{$\catvariableof{\catorder\shortminus1}$}{X01}
+                        \drawvariablenode{10}{-3}{$\tildecatvariableof{\catorder\shortminus1}$}{X11}
+                        \drawvariablenode{12}{3}{$\headvariableof{\catorder}$}{Z1}
 
                         \coordinate (me) at (8.5,0);
                         \node[anchor=east]  at (8.5,1) {$\edgeof{\catorder\shortminus 1}$};
@@ -161,16 +147,14 @@
 
                 \node[anchor=east]  at (-1.5,0) {$=$};
 
-                \draw (-1,-1) rectangle (3,1);
-                \node[anchor=center] (A) at (1,0) {\corelabelsize $\bencodingof{\modsumsymbol,0}$};
+                \drawhblock{1}{0}{2}{$\bencodingof{\modsumsymbol,0}$}
                 \draw[->-] (1,1)--(1,3) node[midway,left] {\colorlabelsize $\headvariableof{0}$};
                 \draw[-<-] (0,-1)--(0,-2.5) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
                 \draw[-<-] (2,-1)--(2,-2.5) node[midway,right] {\colorlabelsize $\tildecatvariableof{0}$};
                 \draw[->-] (3,0)--(6,0) node[midway,above] {\colorlabelsize $\thirdcatvariableof{0}$};
 
                 \begin{scope}[shift={(7,0)}]
-                    \draw (-1,-1) rectangle (3,1);
-                    \node[anchor=center] (A) at (1,0) {\corelabelsize $\bencodingof{\modsumsymbol,1}$};
+                    \drawhblock{1}{0}{2}{$\bencodingof{\modsumsymbol,1}$}
                     \draw[->-] (1,1)--(1,3) node[midway,left] {\colorlabelsize $\headvariableof{1}$};
                     \draw[-<-] (0,-1)--(0,-2.5) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
                     \draw[-<-] (2,-1)--(2,-2.5) node[midway,right] {\colorlabelsize $\tildecatvariableof{1}$};
@@ -181,18 +165,14 @@
 
                 \begin{scope}[shift={(22,0)}]
                     \draw[->-] (-4,0)--(-1,0) node[midway,above] {\colorlabelsize $\thirdcatvariableof{\catorder\shortminus 2}$};
-                    \draw (-1,-1) rectangle (3,1);
-                    \node[anchor=center] (A) at (1,0) {\corelabelsize $\bencodingof{\modsumsymbol,\catorder-1}$};
+                    \drawhblock{1}{0}{2}{$\bencodingof{\modsumsymbol,\catorder-1}$}
                     \draw[->-] (1,1)--(1,3) node[midway,left] {\colorlabelsize $\headvariableof{\catorder\shortminus1}$};
                     \draw[-<-] (0,-1)--(0,-2.5) node[midway,left] {\colorlabelsize $\catvariableof{\catorder\shortminus1}$};
                     \draw[-<-] (2,-1)--(2,-2.5) node[midway,right] {\colorlabelsize $\tildecatvariableof{\catorder\shortminus1}$};
                     \draw (3,0)--(4.5,0) -- (4.5,1);
                     \draw[->-] (4.5,1)--(4.5,3) node[midway,left] {\colorlabelsize $\headvariableof{\catorder}$};
                 \end{scope}
-
-
-            \end{tikzpicture}
-        \end{center}
+        }
         \caption{Example of a decomposition hypergraph to the sum of integers (see \exaref{exa:madicRepresentation}).
         a) Hypergraph of directed edges $\edgeof{\catenumerator}$ for $\catenumeratorin$, each decorated by an integer summation $+$ preparing an index $\headvariableof{\catenumerator}$ of the resulting sum.
         b) Corresponding tensor network decomposition of the basis encoded composition function, which is the sum of integers in $\catdim$-adic representation.}

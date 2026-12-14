@@ -1,4 +1,4 @@
-\begin{tikzpicture}[scale=0.35,thick,xscale=1] % , baseline = -3.5pt
+\stantikzpic{ % , baseline = -3.5pt
 
     \draw (-1.25,1) rectangle (1.25,3);
     \node[anchor=center] (text) at (0,2) {$\hypercoreof{0}$};
@@ -17,19 +17,11 @@
     \draw[] (4,0)--(4,1);
     \drawvariabledot{4}{0}
 
-    \draw (-1,-1) rectangle (5,-3);
-    \node[anchor=center] (text) at (2,-2) {\corelabelsize $\bencodingof{\sstat}$};
+    \drawhblock{2}{-2}{3}{$\bencodingof{\sstat}$}
     \draw[-<-] (0,-3)--(0,-5) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
     \draw[-<-] (1.5,-3)--(1.5,-5) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
     \node[anchor=center] (text) at (3,-4) {$\cdots$};
-    \draw[-<-] (4,-3)--(4,-5) node[midway,right] {\colorlabelsize $\catvariableof{\atomorder\shortminus1}$};
-
-    \draw (-1,-1) rectangle (5,-3);
-    \node[anchor=center] (text) at (2,-2) {\corelabelsize $\bencodingof{\sstat}$};
-    \draw[-<-] (0,-3)--(0,-5) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
-    \draw[-<-] (1.5,-3)--(1.5,-5) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
-    \node[anchor=center] (text) at (3,-4) {$\cdots$};
-    \draw[-<-] (4,-3)--(4,-5) node[midway,right] {\colorlabelsize $\catvariableof{\atomorder\shortminus1}$};
+    \drawtdwire{4}{-3}{$\catvariableof{\atomorder\shortminus1}$}
 
     \node[anchor=center] (text) at (6,-4.5) {$.$};
 
@@ -37,4 +29,4 @@
 %\drawatomindices{3.5}{-12}	
 %\draw (5.5,-9)--(5.5,-7) node[midway,right] {\colorlabelsize $\catvariableof{\exformula}$};
 
-\end{tikzpicture}
+}

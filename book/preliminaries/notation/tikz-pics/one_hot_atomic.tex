@@ -1,7 +1,8 @@
-\begin{tikzpicture}[scale=0.3,thick] % , baseline = -3.5pt
+\stantikzpic{
+    \begin{scope}[scale=0.3/0.35]
 
-\draw (1,1) rectangle (3,3);
-\node[anchor=center] (text) at (2,2) {\corelabelsize $\onehotmapof{\catindex}$};
-\draw (2,-1)--(2,1) node[midway,right] {\colorlabelsize $\catvariable$};
+        \drawsmalltensor{2}{2}{\corelabelsize $\onehotmapof{\catindex}$}
+        \draw (2,-1)--(2,1) node[midway,right] {\colorlabelsize $\catvariable$};
 
-\end{tikzpicture}
+    \end{scope}
+}

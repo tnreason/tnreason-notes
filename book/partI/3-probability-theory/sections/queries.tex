@@ -1,4 +1,4 @@
-\sect{Queries}
+\sect{Queries}\glsadd{pt:query}
 
 The efficient retrieval of information stored in probability distributions has to exploit the available decomposition schemes.
 To avoid the instantiation of a distribution based on its decomposition, we directly define deductive reasoning schemes by contractions, which can be executed using the available decomposition.
@@ -10,7 +10,7 @@ We exploit basis calculus in defining categorical variables $\headvariableof{\ex
 More details on this scheme are provided in \charef{cha:basisCalculus}, see \defref{def:functionRelationEncoding} therein.
 
 \begin{definition}
-    \label{def:queries}
+    \label{def:queries}\glsadd{pt:query:marginal}
     The marginal query of a probability distribution $\probat{\shortcatvariables}$ by a query statistic
     \begin{align*}
         \exfunction \defcols \facstates \rightarrow \arbsetof{\exfunction}
@@ -72,7 +72,7 @@ Given a statistic $\sstat$ and a distribution $\probwith$, each feature $\sstatc
 %	& =  \contraction{ \probat{\exfunction} ,\onehotmapof{z}} \, .
 %\end{align*}
 
-\subsect{Mode Queries}\label{sec:modeQueries}
+\subsect{Mode Queries}\label{sec:modeQueries}\glsadd{pt:query:mode}
 
 A different kind of queries are mode queries, which we formalize by the searches of the indices to maximal coordinates in a tensor.
 
@@ -126,7 +126,7 @@ and conclude that
 
 
 
-\subsect{Energy Representations}
+\subsect{Energy Representations}\glsadd{pt:energy}
 
 For exponential families (see \secref{sec:exponentialFamilies}) we have observed, that often energy tensors have feasible tensor network representations, whereas the corresponding probability distributions can get infeasible.
 We therefore investigate here schemes to answer queries based on the energy tensor instead of the distribution.

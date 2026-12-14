@@ -54,11 +54,10 @@
     We emphasize that the directed belief propagation \algoref{alg:treeBeliefPropagation} is exact even if the hypergraph fails to be a tree, provided that we have directed and boolean tensors..
 
     \begin{figure}[t]
-        \begin{center}
-            \begin{tikzpicture}[scale=0.5, thick]
+        \stantikzpic{
+        \begin{scope}[scale=0.5/0.35]
 
-                \draw (-1,-1) rectangle (3,1);
-                \node[anchor=center] (A) at (1,0) {\corelabelsize $\bencodingof{\modsumsymbol,0}$};
+                \drawhblock{1}{0}{2}{$\bencodingof{\modsumsymbol,0}$}
                 \draw[->-] (1,1)--(1,3) node[midway,left] {\colorlabelsize $\headvariableof{0}$};
                 \draw[-<-] (0,-1)--(0,-2.5) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
                 \draw (-0.75,-2.5) rectangle (0.75,-4);
@@ -75,8 +74,7 @@
                 \node[\newmessagecolor,anchor=center] (A) at (4.5,2.25) {\colorlabelsize $\messagesymbol^{(0,2)}$};
 
                 \begin{scope}[shift={(7,0)}]
-                    \draw (-1,-1) rectangle (3,1);
-                    \node[anchor=center] (A) at (1,0) {\corelabelsize $\bencodingof{\modsumsymbol,1}$};
+                    \drawhblock{1}{0}{2}{$\bencodingof{\modsumsymbol,1}$}
                     \draw[->-] (1,1)--(1,3) node[midway,left] {\colorlabelsize $\headvariableof{1}$};
                     \draw[-<-] (0,-1)--(0,-2.5) node[midway,left] {\colorlabelsize $\catvariableof{1}$};
                     \draw (-0.75,-2.5) rectangle (0.75,-4);
@@ -100,8 +98,7 @@
                     \node[\newmessagecolor,anchor=center] (A) at (-2.5,2.25) {\colorlabelsize $\messagesymbol^{(\catorder\shortminus2,2)}$};
 
                     \draw[->-] (-4,0)--(-1,0) node[midway,above] {\colorlabelsize $\thirdcatvariableof{\catorder\shortminus 2}$};
-                    \draw (-1,-1) rectangle (3,1);
-                    \node[anchor=center] (A) at (1,0) {\corelabelsize $\bencodingof{\modsumsymbol,\catorder\shortminus1}$};
+                    \drawhblock{1}{0}{2}{$\bencodingof{\modsumsymbol,\catorder\shortminus1}$}
                     \draw[->-] (1,1)--(1,3) node[midway,left] {\colorlabelsize $\headvariableof{\catorder\shortminus1}$};
                     \draw[-<-] (0,-1)--(0,-2.5) node[midway,left] {\colorlabelsize $\catvariableof{\catorder\shortminus1}$};
                     \draw (-0.75,-2.5) rectangle (0.75,-4);
@@ -116,10 +113,8 @@
                     \draw (3,0)--(4.5,0) -- (4.5,1);
                     \draw[->-] (4.5,1)--(4.5,3) node[midway,left] {\colorlabelsize $\headvariableof{\catorder}$};
                 \end{scope}
-
-
-            \end{tikzpicture}
-        \end{center}
+        \end{scope}
+        }
         \caption{Computation of the integer sum in $\catdim$-adic representation by the Directed Belief Propagation \algoref{alg:directedBeliefPropagation} (see \exaref{exa:madicPropagation}).
         The summands are represented by one-hot encodings of the digits $\shortcatindices$ and $\tildecatindexof{[\catorder]}$, from which the messages start.
         The $\catenumerator$-th digit (for $\catenumerator\in\{0,\ldots,\catorder-1\}$) of the sum is computed based on the first messages of the epoch labeled by $\messagesymbol^{(\catenumerator,[2])}$,

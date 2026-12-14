@@ -7,7 +7,7 @@ Entailment is the central consequence relation among logical formulas.
 Let us define this relation first based on the models of a knowledge base and a test formula.
 
 \begin{definition}[Entailment of propositional formulas]
-    \label{def:logicalEntailment}
+    \label{def:logicalEntailment}\glsadd{pl:entailment}\glsadd{pl:contradiction}
     Given two propositional formulas $\kb$ and $\exformula$ we say that $\kb$ entails $\exformula$, denoted by $\kb\models\exformula$, if any model of $\kb$ is also a model of $\exformula$, that is
     \begin{align*}
         \uniquantwrtof{\shortatomindicesin}{\imppremhead{\kbat{\indexedshortcatvariables}=1}{\formulaat{\indexedshortcatvariables}=1}} \, .
@@ -23,7 +23,7 @@ To use the tensor network formalism for the decision of entailment, we will in t
 First of all, we can decide entailment based on vanishing contractions with the negated test formula.
 
 \begin{theorem}[Contraction Criterion of Entailment]
-    \label{the:contCriterionLogEntailment}
+    \label{the:contCriterionLogEntailment}\glsadd{pl:entailment:contraction}
     We have $\kb\models\exformula$ if and only if
     \begin{align*}
         \contraction{\kb,\lnot\exformula} = 0 \, .
@@ -92,7 +92,7 @@ For two propositional formulas, we denote to this end $\exformula\prec\secexform
 \end{align*}
 
 \begin{theorem}[Partial Ordering Criterion of Entailment]
-    \label{the:orderingEntailmentCriterion}
+    \label{the:orderingEntailmentCriterion}\glsadd{pl:entailment:ordering}
     We have $\kb\models\exformula$ if and only if $\kbat{\shortcatvariables}\prec\exformulaat{\shortcatvariables}$.
 \end{theorem}
 \begin{proof}
@@ -120,7 +120,7 @@ This is especially interesting for the sparse representation of Knowledge Bases.
 %Towards getting insights on this we first show that entailed formulas can be dropped from the Knowledge Base.
 
 \begin{theorem}[Redundancy Criterion of Entailment]
-    \label{the:ReduncancyOfEntailed}
+    \label{the:ReduncancyOfEntailed}\glsadd{pl:entailment:redundancy}
     If and only if $\kb\models\exformula$ we have
     \begin{align*}
         \kbat{\shortcatvariables}= \contractionof{\kb,\exformula}{\shortcatvariables}  \, .
@@ -166,9 +166,7 @@ The function further refuses to add a formula, which would make the Knowledge Ba
 
 
 \begin{figure}
-    \begin{center}
-        \input{tikz/entailment/ask-decision-table.tex}
-    \end{center}
+    \input{tikz/entailment/ask-decision-table.tex}
     \caption{Table of possible logical relations between a knowledge base $\kb$ and $\formula$, based on whether the knowledge base entails the formula ($\kb\models\formula$) and its negation ($\kb\models\lnot\formula$).}\label{fig:askDecisionTable}
 \end{figure}
 

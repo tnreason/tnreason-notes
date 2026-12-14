@@ -1,6 +1,6 @@
-\begin{tikzpicture}[scale=0.35]
+\stantikzpic{
 
-    \node[anchor=center] at (-4,6) {$a)$};
+    \drawtextnode{-4}{6}{$a)$}
 
     \node[anchor=east] at (0,0) {$\begin{pmatrix}
                                       0 \\ 0
@@ -30,7 +30,7 @@
     \begin{scope}
         [shift={(20,2)}]
 
-        \node[anchor=center] at (-4,4) {$b)$};
+        \drawtextnode{-4}{4}{$b)$}
 
         %\draw[\concolor] (4,3) to[bend right=20] (2,5);
         %\draw[\concolor] (0,3) to[bend left=20] (2,5);
@@ -76,12 +76,11 @@
 
 %        \node[anchor=center,\probcolor] (text) at (7,0) {\corelabelsize $\softactsymbolof{1,\canparam}$};
 
-        \draw (-1,-1) rectangle (5,-3);
-        \node[anchor=center] (text) at (2,-2) {\corelabelsize $\bencodingof{(\formulaof{0},\formulaof{1})}$};
+        \drawhblock{2}{-2}{3}{$\bencodingof{(\formulaof{0},\formulaof{1})}$}
         \draw[-<-] (0,-3)--(0,-5) node[midway,left] {\colorlabelsize $\catvariableof{0}$};
 
         \draw[-<-] (4,-3)--(4,-5) node[midway,right] {\colorlabelsize $\catvariableof{1}$};
 
     \end{scope}
 
-\end{tikzpicture}
+}
