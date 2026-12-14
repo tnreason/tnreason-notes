@@ -1,43 +1,49 @@
 \section{Introduction}
 
-\neuroSymbolicAI{} can be approached in the tensor network formalism \tnreason{} \cite{goessmann_tensor_2026}, unifying logical, neural and probabilistic paradigms of artificial intelligence.
-Quantum Circuits are also, by the axioms of quantum mechanics, tensor networks.
-This motivates this work, which investigates quantum algorithms for inference leading to efficiency increases compared with classical alternatives.
-We study an rejection sampling inference scheme of the broad model class.
-Quantum rejection sampling then brings an square root quantum advantage.
-To be more precise, we consider \ComputationActivationNetworks{}, a generic model class in \tnreason{} fo \neuroSymbolicAI{}.
+\neuroSymbolicAI{} bridges the symbolic tradition of Artificial Intelligence (AI) with the neural paradigm.
+The symbolic tradition is based on identifying explainable structure within the models, while the neural paradigm is based on learning from data.
+We in this work study the task of structure learning from data, which is a central task in \neuroSymbolicAI{}.
 
-\subsection{Related works}
+% tnreason approach to structure learning
+The \tnreason{} approach \cite{goessmann_tensor_2026} is based on the observation that the different sparsity principles of AI can be captured by tensor network decompositions, whereas inference schemes are formulated in tensor network contractions.
+Here structure learning is based on common tensor network decompositions of hypothesis sets of functions, which we call selecting networks:
+A single tensor network with additional selection variables represents all hypotheses, such that fixing the selection variables recovers an individual function.
+Greedy structure learning, which iteratively adds the feature with the steepest gradient of the likelihood, known as grafting \cite{perkins_grafting_2003}, then becomes a mode query on the contraction of the selecting network with the difference of the empirical distribution and the current model.
 
-Quantum rejection sampling has been developed in these works:
-\begin{itemize}
-    \item \cite{grover_fast_1996} Grover algorithm (search in unstructured database)
-    \item \cite{brassard_exact_1997,brassard_quantum_2002} generalization to amplitude amplification
-    \item \cite{ozols_quantum_2013} introduced quantum rejection sampling (using amplitude amplification)
-    \item \cite{low_quantum_2014} used quantum rejection sampling for Bayesian network sampling (which is NP-hard when conditioned on evidence, see e.g. \cite{koller_probabilistic_2009})
-    \item No exponential speedups expected by Quantum Computing in AI \cite{bennett_strengths_1997}
-\end{itemize}
-
-Several applications of Quantum Inference on symbolic AI have been studied.
-The novelty of our approach is a concise framework extending these approaches and connecting with generic neural decompositions of functions (see \computationCircuits{}).
-
-Main approach for sampling: Quantum Inference scheme on Bayesian networks \cite{low_quantum_2014}
-\begin{itemize}
-    \item Extend to more general tensor networks than Bayesian networks: \ComputationActivationNetworks{}
-\end{itemize}
-
-Further literature:
-\begin{itemize}
-    \item \cite{schuld_machine_2021}: Sect 7.3.2 Reviewing the paper \cite{low_quantum_2014} as an application of fault-tolerant quantum computing
-    \item \cite{wittek_quantum_2017}: Review of Markov Logic Network sampling (which are a special case of \ComputationActivationNetworks{})
-\end{itemize}
-
+% Intractabilities
+Such mode queries are in general intractable, since the hypothesis sets are exponentially large.
+In this work we identify a structure learning instance, where the mode query is solved efficiently by a quantum algorithm, namely by the quantum Fourier transform, while classical algorithms require exponentially many queries to the data.
+The hypotheses are coset encodings of subgroups of a finite Abelian group, i.e. features which indicate whether a data point satisfies a set of linear conditions modulo integers.
+In the Boolean case these are the codeword indicators of linear codes and their cosets, given by parity checks.
+The instance is the first grafting step on data, which is uniformly distributed on a coset of a hidden subgroup, starting from the uniform distribution.
 
 \subsection{Contributions}
 
-We apply an adjusted quantum rejection sampling approach of \cite{low_quantum_2014} for \ComputationActivationNetworks{} \cite{goessmann_tensor_2026}.
-The main adjustments are:
 \begin{itemize}
-    \item {\bf Sparse representation of uniformly controlled unitaries:} We apply similar sparsity mechanisms as for classical \ComputationActivationNetworks{} to decompose the uniformly controlled unitaries.
-    \item {\bf Ancilla augmentation:} To sample also from generic tensor networks, we introduce ancilla variables such that generic tensor networks are conditioned Bayesian networks.
+    \item \textbf{Selecting networks of subgroup encodings (\secref{sec:selectingNetworks}):}
+    Based on Pontryagin duality, we describe subgroups by generators of their annihilators, each of which poses a linear condition.
+    We show that each condition is the basis encoding of a pairing function, which decomposes into a chain of directed cores, whose selection variables choose the generator (\lemref{lem:chainDecomposition}).
+    The coset encodings of all subgroups, whose annihilator is generated by at most $\genrank$ elements, are thus represented by $\genrank$ parallel chains sharing the data variables (\theref{the:selectingNetwork}).
+    The network has $\genrank\cdot\catorder$ cores, while it selects among exponentially many hypotheses.
+    \item \textbf{Hidden subgroup structure learning (\secref{sec:structureLearning}):}
+    When the empirical distribution is uniform on a coset of a hidden subgroup and the current model is the uniform distribution, the hidden coset is the unique solution of the grafting step (\theref{the:uniqueMaximizer}).
+    A single step of greedy structure learning then reproduces the empirical distribution exactly.
+    \item \textbf{Quantum solution with exponential advantage (\secref{sec:quantumAlgorithm}):}
+    The measurement outcomes of the quantum Fourier transform of coset states are uniform elements of the annihilator, and thus directly the indices of the selection variables of the selecting network.
+    With $\genrank+\mathcal{O}(1)$ queries to the labels of the data, the quantum algorithm finds a solution of the grafting step with high probability (\theref{the:quantumGrafting}), while classical algorithms need $\Omega(2^{\genrank/2})$ queries (\propref{prop:classicalLowerBound}).
 \end{itemize}
+
+\subsection{Related work}
+
+The hidden subgroup problem underlies the exponential quantum speedups of Simon's algorithm \cite{simon_power_1997} and Shor's algorithms for factoring and discrete logarithms \cite{shor_polynomial-time_1997}, and is solved efficiently for finite Abelian groups by the quantum Fourier transform \cite{kitaev_quantum_1995}.
+We refer to \cite{lomont_hidden_2004,childs_quantum_2010} for reviews.
+In quantum learning theory, Fourier sampling has been used to learn parities and DNF formulas from quantum examples \cite{bshouty_learning_1998}, see \cite{arunachalam_guest_2017} for a survey.
+Our contribution is the embedding of the hidden subgroup problem into the structure learning of graphical models and \ComputationActivationNetworks{}:
+The quantum Fourier transform solves a grafting step \cite{perkins_grafting_2003,pietra_inducing_1997}, and the learned structure is represented by a tensor network, whose selection variables are directly read off from the measurements.
+The learned networks are the factor graphs of linear codes \cite{gallager_low-density_1963,mackay_information_2003}.
+
+\subsection{Outline}
+
+We introduce tensor network notation, selecting networks and subgroup encodings in \secref{sec:preliminaries}.
+In \secref{sec:selectingNetworks} we construct the selecting networks of subgroup encodings.
+We then pose the hidden subgroup instance of structure learning in \secref{sec:structureLearning} and solve it by the quantum Fourier transform in \secref{sec:quantumAlgorithm}.

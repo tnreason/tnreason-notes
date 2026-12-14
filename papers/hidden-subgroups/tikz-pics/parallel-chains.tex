@@ -1,0 +1,44 @@
+\stantikzpic{
+    % chain 0 (top), selection legs from above
+    \begin{scope}[shift={(0,6)}]
+        \drawsmalltensor{-5}{0}{$\fbasis$}
+        \draw[->-] (-4,0) -- (-2,0);
+        \drawhblock{0}{0}{2}{$\bencodingof{\secexfunctionof{0}}$}
+        \drawrdwire{4}{0}{}
+        \drawhblock{6}{0}{2}{$\bencodingof{\secexfunctionof{1}}$}
+        \drawrdwire{10}{0}{}
+        \drawtextnode{11}{0}{\colorlabelsize $\cdots$}
+        \drawrdwire{14}{0}{}
+        \drawhblock{16}{0}{2}{$\bencodingof{\secexfunctionof{\catorder\shortminus1}}$}
+        \draw[->-] (18,0) -- (20,0) node[midway,above] {\colorlabelsize $\offsetvariableof{0}$};
+        \foreach \x/\l in {1/0, 7/1, 17/{\catorder\shortminus1}} {
+            \draw[->-] (\x,3) -- (\x,1) node[midway,right] {\colorlabelsize $\selvariableof{0,\l}$};
+        }
+    \end{scope}
+
+    % chain r-1 (bottom), selection legs from below
+    \begin{scope}[shift={(0,-1)}]
+        \drawsmalltensor{-5}{0}{$\fbasis$}
+        \draw[->-] (-4,0) -- (-2,0);
+        \drawhblock{0}{0}{2}{$\bencodingof{\secexfunctionof{0}}$}
+        \drawrdwire{4}{0}{}
+        \drawhblock{6}{0}{2}{$\bencodingof{\secexfunctionof{1}}$}
+        \drawrdwire{10}{0}{}
+        \drawtextnode{11}{0}{\colorlabelsize $\cdots$}
+        \drawrdwire{14}{0}{}
+        \drawhblock{16}{0}{2}{$\bencodingof{\secexfunctionof{\catorder\shortminus1}}$}
+        \draw[->-] (18,0) -- (20,0) node[midway,above] {\colorlabelsize $\offsetvariableof{\genrank\shortminus1}$};
+        \foreach \x/\l in {1/0, 7/1, 17/{\catorder\shortminus1}} {
+            \draw[->-] (\x,-3) -- (\x,-1) node[midway,right] {\colorlabelsize $\selvariableof{\genrank\shortminus1,\l}$};
+        }
+    \end{scope}
+
+    % shared variables X_k, copied into all chains
+    \foreach \x/\l in {-1/0, 5/1, 15/{\catorder\shortminus1}} {
+        \draw[->-] (\x,2.5) -- (\x,5);
+        \draw[->-] (\x,2.5) -- (\x,0);
+        \draw (\x,2.5) -- (\x-1.5,2.5) node[left] {\colorlabelsize $\catvariableof{\l}$};
+        \drawvariabledot{\x}{2.5}
+    }
+    \drawtextnode{10.5}{2.5}{\colorlabelsize $\vdots$}
+}

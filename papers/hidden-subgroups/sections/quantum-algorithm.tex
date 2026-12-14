@@ -1,0 +1,110 @@
+\section{Quantum Fourier transform for the grafting step}\label{sec:quantumAlgorithm}
+
+\subsection{Data access}
+
+The empirical distribution of the hidden subgroup instance is a class of data, namely those data points which share a label with a given data point.
+We formalize the access to the data by a labeling function
+\begin{align*}
+    \hidingfunction \defcols \gengroup \rightarrow \labelset \, ,
+\end{align*}
+which is constant on the cosets of $\hiddensubgroup$ and takes distinct values on distinct cosets, as in the hidden subgroup problem \cite{lomont_hidden_2004,childs_quantum_2010}.
+We further assume a single labeled data point $\exgroupelement^{\star}$, such that the empirical distribution is the uniform distribution on its class $\hiddencoset=\hidingfunction^{-1}(\hidingfunction(\exgroupelement^{\star}))=\exgroupelement^{\star}+\hiddensubgroup$.
+A quantum algorithm accesses $\hidingfunction$ by the oracle, i.e. the \computationCircuit{} of $\hidingfunction$,
+\begin{align*}
+    \onehotmapof{\shortcatindices}\otimes\onehotmapof{\headindex} \mapsto \onehotmapof{\shortcatindices}\otimes\onehotmapof{\headindex+\hidingfunction(\shortcatindices)} \, ,
+\end{align*}
+and a classical algorithm by queries $\shortcatindices\mapsto\hidingfunction(\shortcatindices)$.
+We measure the complexity of the grafting step by the number of such queries.
+
+\subsection{Quantum algorithm}
+
+Each round of the algorithm prepares a coset state by the oracle and measures its Fourier transform (see \figref{fig:qftCircuit}):
+\begin{enumerate}
+    \item Prepare the uniform superposition $\frac{1}{\sqrt{\cardof{\gengroup}}}\onesat{\shortcatvariables}$ by the Fourier transform of the ground state, and a label register in the ground state.
+    \item Apply the oracle of $\hidingfunction$ and discard (or measure) the label register.
+    The input register is then in the q-sample $\frac{1}{\sqrt{\cardof{\hiddensubgroup}}}\onehotmapof{\exgroupelement+\hiddensubgroup}$ of a coset, where $\exgroupelement$ is uniformly random.
+    \item Apply the Fourier transform to the input register and measure the selection $\selindexof{[\catorder]}\in\gengroup$.
+\end{enumerate}
+By \lemref{lem:cosetTransform}, each round produces an element of $\hiddenannihilator$ drawn uniformly at random, independent of the coset $\exgroupelement+\hiddensubgroup$.
+After $k$ rounds with outcomes $\selinds{0},\ldots,\selinds{k-1}$, we set the selection variables of $k$ chains of the selecting network to the outcomes and the offsets to
+\begin{align*}
+    \offsetindexof{j} = \pairingof{\selinds{j}}{\exgroupelement^{\star}} \quad \text{for} \quad j\in[k] \, .
+\end{align*}
+The measured outcomes are thus directly the indices of the selection variables of the selecting network.
+
+\begin{figure}[t]
+    \input{tikz-pics/qft-circuit}
+    \caption{
+        Quantum circuit of a round of the algorithm.
+        The Fourier transform $\ftsymbol$ of the ground state prepares the uniform superposition, the oracle $\qcbencodingof{\hidingfunction}$ computes the label and the second Fourier transform maps the coset state onto the annihilator of the hidden subgroup.
+        The measurement outcomes are the indices of the selection variables $\selvars{j}$ of a chain of the selecting network.
+    }\label{fig:qftCircuit}
+\end{figure}
+
+\begin{lemma}
+    \label{lem:randomGeneration}
+    Let $K$ be a finite Abelian group with $\rankof{K}\leq\genrank$, whose exponent divides $\lcmdim$, and let $\omega(\lcmdim)$ denote the number of distinct prime divisors of $\lcmdim$.
+    Then $k$ independent uniformly random elements of $K$ generate $K$ with probability at least $1-\omega(\lcmdim)\cdot 2^{\genrank-k}$.
+\end{lemma}
+\begin{proof}
+    If the elements do not generate $K$, they lie in a maximal subgroup $M\subsetneq K$, which has prime index $p$ dividing $\cardof{K}$ and thus $\lcmdim$.
+    The subgroups of index $p$ correspond with the hyperplanes of the $\mathbb{F}_p$-vector space $K/pK$, whose dimension is at most $\genrank$, so there are at most $\frac{p^{\genrank}-1}{p-1}\leq 2p^{\genrank-1}$ of them.
+    The probability that all $k$ elements lie in a fixed subgroup of index $p$ is $p^{-k}$.
+    By a union bound the failure probability is at most
+    $\sum_{p} 2 p^{\genrank-1-k} \leq \omega(\lcmdim) \cdot 2^{\genrank-k}$, where the sum is over the prime divisors of $\lcmdim$ and we used $k\geq\genrank-1$.
+\end{proof}
+
+\begin{theorem}[Quantum grafting step]
+    \label{the:quantumGrafting}
+    In the hidden subgroup instance with $\rankof{\hiddenannihilator}\leq\genrank$, let $\delta\in(0,1)$ and
+    \begin{align*}
+        k = \genrank + \left\lceil \log_2\left(\frac{\omega(\lcmdim)}{\delta}\right) \right\rceil \, .
+    \end{align*}
+    With probability at least $1-\delta$, the above algorithm with $k$ rounds outputs a selection of the selecting network with $k$ chains, whose slice is the coset encoding $\onehotmapof{\hiddencoset}$, i.e. the unique solution of the grafting step \eqref{eq:graftingProblem} over $\hypothesisof{k}\supset\hypothesisof{\genrank}$.
+    It uses $k$ oracle queries, $2k$ quantum Fourier transforms over $\gengroup$ and $\mathcal{O}(k\cdot\catorder)$ classical arithmetic operations in $\cyclicgroupof{\lcmdim}$.
+\end{theorem}
+\begin{proof}
+    By \lemref{lem:cosetTransform} the outcomes are independent and uniformly distributed in $\hiddenannihilator$, whose exponent divides $\lcmdim$.
+    By \lemref{lem:randomGeneration} they generate $\hiddenannihilator$ with probability at least $1-\delta$.
+    In this case \lemref{lem:cosetByConditions} shows that the selected set $\cosetof{\selinds{[k]}}{\offsetindexof{[k]}}$ is the coset of $\hiddensubgroup$ containing $\exgroupelement^{\star}$, i.e. $\hiddencoset$.
+    By \theref{the:uniqueMaximizer}, applied with $k\geq\rankof{\hiddenannihilator}$ chains, this is the unique solution of the grafting step.
+    The offsets require $k$ evaluations of the pairing, each with $\mathcal{O}(\catorder)$ operations.
+\end{proof}
+
+When $\catdimof{\catenumerator}$ are powers of two, the quantum Fourier transform over $\cyclicgroupof{\catdimof{\catenumerator}}$ is realized exactly with $\mathcal{O}(\log^2\catdimof{\catenumerator})$ gates \cite{nielsen_quantum_2010}, and in the Boolean case it consists of $\catorder$ Hadamard gates.
+For general dimensions, approximate Fourier transforms can be used \cite{kitaev_quantum_1995}.
+If a selecting network with exactly $\rankof{\hiddenannihilator}$ chains is desired, a minimal generating set can be computed from the outcomes classically, by Gaussian elimination in the Boolean case and by Smith normal forms in general.
+
+\subsection{Classical lower bound}
+
+We now show that classical algorithms need exponentially many queries in $\genrank$, by generalizing the argument of \cite{simon_power_1997}.
+
+\begin{proposition}
+    \label{prop:classicalLowerBound}
+    Let $\gengroup=\galoissemiring^{\catorder}$ and $1\leq\genrank<\catorder$.
+    Let $\hiddensubgroup$ be drawn uniformly among the subspaces of codimension $\genrank$ and $\hidingfunction$ be a uniformly random injective labeling of its cosets.
+    Then any classical randomized algorithm making $k$ queries to $\hidingfunction$ outputs $\hiddensubgroup$ with probability at most
+    \begin{align*}
+        k^2 \cdot 2^{-\genrank} + 2^{1-\genrank(\catorder-\genrank)} \, .
+    \end{align*}
+\end{proposition}
+\begin{proof}
+    We say that a collision occurs, when two queried points lie in the same coset, i.e. when their difference lies in $\hiddensubgroup$.
+    We can assume $k^2\leq 2^{\genrank}$, since the bound is trivial otherwise.
+    As long as no collision occurred, the answers are distinct labels, which are uniformly random and independent of $\hiddensubgroup$.
+    Conditioned on the absence of collisions among the first $i-1$ queries, the posterior of $\hiddensubgroup$ is therefore uniform among the subspaces of codimension $\genrank$ avoiding the set $\Delta$ of at most $\frac{k^2}{2}$ pairwise differences of these queries.
+    For any nonzero $d$ we have $\mathbb{P}(d\in\hiddensubgroup)=\frac{2^{\catorder-\genrank}-1}{2^{\catorder}-1}\leq 2^{-\genrank}$ and by a union bound $\mathbb{P}(\hiddensubgroup\cap\Delta=\varnothing)\geq 1-\frac{k^2}{2}2^{-\genrank}\geq\frac{1}{2}$.
+    The $i$-th query collides with one of the previous ones with posterior probability at most $(i-1)\cdot\frac{2^{-\genrank}}{1/2}$, and summing over $i\in[k]$ the probability of any collision is at most $k^2\cdot2^{-\genrank}$.
+    Without collision, the output depends only on the transcript, and the posterior of $\hiddensubgroup$ is uniform on at least half of the $N\geq 2^{\genrank(\catorder-\genrank)}$ subspaces of codimension $\genrank$, such that the output is correct with probability at most $\frac{2}{N}$.
+\end{proof}
+
+A classical algorithm with constant success probability therefore requires $\Omega(2^{\genrank/2})$ queries, while the quantum algorithm requires $\genrank+\mathcal{O}(1)$ queries.
+This is an exponential separation in the number $\genrank$ of chains of the selecting network, which is the complexity measure of the learned structure.
+For $\genrank=\catorder-1$, i.e. a hidden subgroup with two elements, this is Simon's problem \cite{simon_power_1997}, with an exponential separation in the number of variables.
+
+\begin{remark}[Access by samples]
+    The separation relies on the oracle access to the labels.
+    If instead independent samples of the empirical distribution are given, then the differences of samples are uniform elements of $\hiddensubgroup$, and $\hiddensubgroup$ can be computed classically by linear algebra over $\gengroup$ from $\rankof{\hiddensubgroup}+\mathcal{O}(1)$ samples.
+    If copies of the q-sample $\frac{1}{\sqrt{\cardof{\hiddensubgroup}}}\onehotmapof{\hiddencoset}$ are given, the quantum algorithm needs $\rankof{\hiddenannihilator}+\mathcal{O}(1)$ copies.
+    The quantum advantage in this access model is thus a reduction of the number of samples from the complexity of the subgroup to the complexity of its annihilator, i.e. the number of chains of the selecting network.
+\end{remark}

@@ -1,0 +1,32 @@
+\stantikzpic{
+    % label register
+    \drawsmalltensor{0}{9}{$\fbasis$}
+    \draw (1,9) -- (8,9);
+    \drawhblock{9.5}{9}{1.5}{$\qcbencodingof{\hidingfunction}$}
+    \draw (11,9) -- (13,9);
+    \drawtextnode{14.5}{9}{\colorlabelsize discard}
+
+    \draw (9,8) -- (9,5);
+    \drawvariabledot{9}{5}
+    \draw (10,8) -- (10,1);
+    \drawvariabledot{10}{1}
+
+    % input register
+    \drawsmalltensor{0}{5}{$\fbasis$}
+    \draw (1,5) -- (3,5);
+    \drawsmalltensor{0}{1}{$\fbasis$}
+    \draw (1,1) -- (3,1);
+    \drawtextnode{0}{3.2}{\colorlabelsize $\vdots$}
+    \drawvblock{4}{3}{3}{$\ftsymbol$}
+    \draw (5,5) -- (15,5);
+    \draw (5,1) -- (15,1);
+    \drawvblock{16}{3}{3}{$\ftsymbol$}
+    \draw (17,5) -- (18,5);
+    \draw (17,1) -- (18,1);
+    \drawqcmeasuresymbol{19}{5}
+    \drawqcmeasuresymbol{19}{1}
+    \drawhwire{20}{5}{$\selvariableof{j,0}$}
+    \drawhwire{20}{1}{$\selvariableof{j,\catorder\shortminus1}$}
+    \drawtextnode{19}{3.2}{\colorlabelsize $\vdots$}
+    \drawtextnode{-2.5}{3}{\corelabelsize $\shortcatvariables$}
+}

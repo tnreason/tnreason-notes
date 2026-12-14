@@ -2,6 +2,7 @@
 \usepackage{arxiv}
 \input{arXiv-preamble}
 \subimport{../../../macros/}{all-macros.tex}
+\input{../paper-macros}
 \CatchFileDef{\mytitle}{../info/title.tex}{}
 
 \begin{document}
@@ -20,20 +21,14 @@
     \end{abstract}
 
     \subimport{..}{./sections/introduction.tex}
-    \subimport{..}{./sections/notation.tex}
-    \subimport{..}{./sections/computation_circuits.tex}
-    \subimport{..}{./sections/activation_circuits.tex}
-    \subimport{..}{./sections/sampling.tex}
+    \subimport{..}{./sections/preliminaries.tex}
+    \subimport{..}{./sections/subgroup-networks.tex}
+    \subimport{..}{./sections/structure-learning.tex}
+    \subimport{..}{./sections/quantum-algorithm.tex}
     \subimport{..}{./sections/conclusion.tex}
-
-
 
     \vskip 0.2in
     \bibliographystyle{plainnat}
-    \bibliography{../../../references.bib}
-
-    \appendix
-
-    \subimport{..}{./appendix/implementation.tex}
+    \bibliography{../../../references}
 
 \end{document}

@@ -1,0 +1,86 @@
+\section{Structure learning of subgroup statistics}\label{sec:structureLearning}
+
+\subsection{Greedy structure learning by grafting}
+
+We consider structure learning of \ComputationActivationNetworks{} (\CompActNets{}) \cite{goessmann_tensor_2026}, i.e. of distributions
+\begin{align*}
+    \probat{\shortcatvariables}
+    = \normalizationof{\bencodingofat{\sstat}{\headvariables,\shortcatvariables},\acttensorat{\headvariables}}{\shortcatvariables} \, ,
+\end{align*}
+where $\sstat$ is a statistic of Boolean features and $\acttensor$ an activation network.
+Greedy structure learning iteratively extends the statistic by a feature from a hypothesis set and then refits the activation \cite{pietra_inducing_1997,koller_probabilistic_2009}.
+Given the current model $\currentdistribution$ and the empirical distribution $\empdistribution$, the gradient heuristic, also called grafting \cite{perkins_grafting_2003}, selects the feature, along which the gradient of the cross entropy $\centropyof{\empdistribution}{\cdot}$ is steepest.
+Adding a feature $\formula$ with a canonical parameter $\canparam$, i.e. multiplying the current model by $\expof{\canparam\cdot\formula}$ and normalizing, the gradient at $\canparam=0$ is \cite{goessmann_tensor_2026}
+\begin{align*}
+    \frac{\partial}{\partial\canparam}\centropyof{\empdistribution}{\probof{\canparam}}\Big|_{\canparam=0}
+    = - \left(\contraction{\empdistribution,\formula} - \contraction{\currentdistribution,\formula}\right) \, .
+\end{align*}
+The grafting step therefore solves
+\begin{align}
+    \label{eq:graftingProblem}
+    \max_{\formula\in\hypothesisof{}} \graftobjective(\formula)
+    \quad\text{where}\quad
+    \graftobjective(\formula) = \contraction{\empdistribution,\formula} - \contraction{\currentdistribution,\formula} \, .
+\end{align}
+The first term, the positive phase, prefers features supported by the data, while the second, the negative phase, penalizes features already supported by the current model.
+
+Given a selecting network $\subgroupselector$ of the hypothesis set, the objectives of all hypotheses are the coordinates of the contraction (see \figref{fig:graftingContraction})
+\begin{align*}
+    \graftobjective[\selvariable]
+    = \contractionof{\subgroupselectorat{\shortcatvariables,\selvariable}, \empdistributionwith - \currentdistributionwith}{\selvariable} \, ,
+\end{align*}
+and solving \eqref{eq:graftingProblem} is a mode query on this energy tensor, which is the mode of the proposal distribution
+\begin{align*}
+    \normalizationof{\expof{\invtemp\cdot\graftobjective[\selvariable]}}{\selvariable}
+\end{align*}
+in the limit of large inverse temperature $\invtemp$ \cite{goessmann_tensor_2026}.
+Classically, such mode queries can be approached by simulated annealing, Gibbs sampling or higher-order binary optimization over the selection variables, whose number grows linearly with the number of cores of the selecting network.
+For the subgroup hypotheses of \theref{the:selectingNetwork}, we show next that the mode query has a structure, which is solved by the quantum Fourier transform.
+
+\begin{figure}[t]
+    \input{tikz-pics/grafting-contraction}
+    \caption{The grafting objectives of all hypotheses as a contraction of the selecting network with the difference of the empirical distribution and the current model.
+    For the subgroup selecting network, the selection variables are $\selvariable=(\selvars{[\genrank]},\offsetvariableof{[\genrank]})$.}
+    \label{fig:graftingContraction}
+\end{figure}
+
+\subsection{The hidden subgroup instance}
+
+We study the following instance of the grafting step:
+\begin{itemize}
+    \item \textbf{Data:} The empirical distribution is the uniform distribution on a coset $\hiddencoset=\exgroupelement^{\star}+\hiddensubgroup$ of a hidden subgroup $\hiddensubgroup\neq\gengroup$, i.e.
+    \begin{align*}
+        \empdistributionwith = \frac{1}{\cardof{\hiddensubgroup}} \onehotmapofat{\hiddencoset}{\shortcatvariables} \, .
+    \end{align*}
+    \item \textbf{Current model:} Nothing has been learned so far and the current model is the uniform distribution $\currentdistributionwith=\frac{1}{\cardof{\gengroup}}\onesat{\shortcatvariables}$, as in the initialization of greedy structure learning.
+    \item \textbf{Hypothesis:} The hypothesis set is $\hypothesisof{\genrank}$ for some $\genrank\geq\rankof{\hiddenannihilator}$, represented by the selecting network of \theref{the:selectingNetwork}.
+\end{itemize}
+For a coset $\exgroupelement+\gensubgroup$ the grafting objective is then
+\begin{align*}
+    \graftobjective(\onehotmapof{\exgroupelement+\gensubgroup})
+    = \frac{\cardof{(\exgroupelement+\gensubgroup)\cap\hiddencoset}}{\cardof{\hiddensubgroup}} - \frac{\cardof{\gensubgroup}}{\cardof{\gengroup}} \, .
+\end{align*}
+The positive phase measures the fraction of the data covered by the coset and the negative phase its size relative to the whole group.
+
+\begin{theorem}[Hidden coset is the unique grafting solution]
+    \label{the:uniqueMaximizer}
+    In the hidden subgroup instance, the coset encoding $\onehotmapof{\hiddencoset}$ is the unique maximizer of the grafting objective over $\hypothesisof{\genrank}$, with value $\graftobjective(\onehotmapof{\hiddencoset})=1-\frac{\cardof{\hiddensubgroup}}{\cardof{\gengroup}}\geq\frac{1}{2}$.
+\end{theorem}
+\begin{proof}
+    Since $\hiddensubgroup\neq\gengroup$ is a proper subgroup, its index is at least $2$ and $\graftobjective(\onehotmapof{\hiddencoset})\geq\frac{1}{2}$.
+    Let $\exgroupelement+\gensubgroup\neq\hiddencoset$ be another coset.
+    If $\hiddencoset\subset\exgroupelement+\gensubgroup$, then $\hiddensubgroup\subsetneq\gensubgroup$ and the objective is $1-\frac{\cardof{\gensubgroup}}{\cardof{\gengroup}}<\graftobjective(\onehotmapof{\hiddencoset})$.
+    Otherwise, the intersection $(\exgroupelement+\gensubgroup)\cap\hiddencoset$ is either empty or a coset of the subgroup $\gensubgroup\cap\hiddensubgroup$.
+    In the latter case $\gensubgroup\cap\hiddensubgroup$ is a proper subgroup of $\hiddensubgroup$, since otherwise $\hiddensubgroup\subset\gensubgroup$ and the coset $\exgroupelement+\gensubgroup$ would contain $\hiddencoset$.
+    By Lagrange's theorem the intersection has thus in both cases at most $\frac{\cardof{\hiddensubgroup}}{2}$ elements and the objective is at most $\frac{1}{2}-\frac{\cardof{\gensubgroup}}{\cardof{\gengroup}}<\frac{1}{2}$.
+\end{proof}
+
+After the grafting step, the canonical parameter of the selected feature is fitted by moment matching, i.e. such that $\contraction{\probtensor,\onehotmapof{\hiddencoset}}=\contraction{\empdistribution,\onehotmapof{\hiddencoset}}=1$.
+This is achieved in the limit $\canparam\rightarrow\infty$, i.e. by the Boolean activation $\acttensor=\tbasis$, which turns the feature into a hard logical constraint.
+The resulting \CompActNet{} is $\normalizationof{\onehotmapof{\hiddencoset}}{\shortcatvariables}=\empdistribution$, i.e. structure learning terminates after a single step with the exact empirical distribution.
+Its computation network is the slice of the selecting network at the learned selection, i.e. $\genrank$ chains of partial sums, which in the Boolean case are the parity checks of a linear code.
+
+While the maximizer is unique as a coset, its selection indices are not, since any generating set of $\hiddenannihilator$ (padded by $0$) together with the corresponding offsets selects it.
+The selection variables thus need not be found individually:
+It suffices to find any generating set of $\hiddenannihilator$ and a single element of $\hiddencoset$.
+This is exactly what the quantum Fourier transform provides.
