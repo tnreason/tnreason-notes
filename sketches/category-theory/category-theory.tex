@@ -6,6 +6,34 @@
 \usepackage{import}
 \subimport{../../macros/}{all-macros}
 
+% local notation of this sketch
+\usepackage{booktabs}
+\newtheorem{proposition}{Proposition}
+\newcommand{\catname}[1]{\mathbf{#1}}
+\newcommand{\MatS}{\catname{Mat}_{\gensemiring}}
+\newcommand{\Matof}[1]{\catname{Mat}_{#1}}
+\newcommand{\FinSet}{\catname{FinSet}}
+\newcommand{\ParFun}{\catname{Par}}
+\newcommand{\Rel}{\catname{Rel}}
+\newcommand{\FinStoch}{\catname{FinStoch}}
+\newcommand{\FHilb}{\catname{FHilb}}
+\newcommand{\CPM}{\catname{CPM}}
+\newcommand{\Isom}{\catname{Isom}}
+\newcommand{\unitobj}{\mathbb{1}}
+\newcommand{\copymor}[1]{\delta_{#1}}
+\newcommand{\discmor}[1]{\varepsilon_{#1}}
+\newcommand{\cupmor}[1]{\eta_{#1}}
+\newcommand{\fgraphof}[1]{\Gamma_{#1}}
+\newcommand{\otimesS}{\otimes}
+\newcommand{\comp}{\circ}
+\newcommand{\Bool}{\mathbb{B}}
+\newcommand{\Rnn}{\mathbb{R}_{\geq 0}}
+\newcommand{\Rext}{\mathbb{R}\cup\{-\infty\}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\normfac}{\lambda}
+\providecommand{\propref}[1]{Proposition~\ref{#1}}
+\providecommand{\tabref}[1]{Table~\ref{#1}}
+
 \begin{document}
     \title{Category theory abstractions for \tnreason{}}
 
@@ -13,85 +41,416 @@
     \date{\today}
 
     \begin{abstract}
-        We investigate the abstractions of tensor networks by string diagrams of categories for usage in the \tnreason{} formalism.
+        We describe the \tnreason{} formalism in the language of symmetric monoidal categories and their string diagrams.
+        Contractions with respect to a commutative semiring are the composition in a hypergraph category $\MatS$, and tensor networks are its string diagrams, such that the choice of the semiring, and thus the reasoning task, is the choice of a category.
+        Semiring homomorphisms are functors between these categories, which explains which statements transfer between probabilistic, logical and optimization reasoning.
+        Basis encodings are characterized as the morphisms commuting with the copy and discard morphisms, which is the categorical content of their decomposition sparsity and holds uniformly in all semirings.
+        In the quantum setting, the same characterization is the no-cloning theorem, and we identify three obstructions to the direct preparation of \ComputationActivationNetworks{} by quantum circuits:
+        Basis encodings of non-injective functions are not isometric, activation cores are non-causal effects, and coordinatewise square roots only commute with deterministic contractions.
+        The non-causal part is realized by postselection, whose success probability is the normalization of the network, and we argue that this cost is unavoidable.
     \end{abstract}
 
+    \tableofcontents
 
-    \section{Semiring contractions as categories}
+    \section{Overview and benefits}
 
-    Each semiring $\gensemiring=\gensemiringexp$ defines a category:
+    The \tnreason{} formalism \cite{goessmann_tensor_2026} describes reasoning by contractions of tensor networks, where the semiring of the contraction specifies the reasoning task, and by encoding schemes such as basis encodings, which turn functions into tensors.
+    Category theory offers a language, in which these ingredients are morphisms, compositions and functors, and tensor networks are string diagrams \cite{baez_physics_2011,biamonte_categorical_2011,coecke_picturing_2017,heunen_categories_2019}.
+    We sketch this abstraction and list the benefits we see:
+    \begin{enumerate}
+        \item \textbf{Semirings as categories:} The contraction with respect to a commutative semiring $\gensemiring$ is the composition in a category $\MatS$ (\secref{sec:semiringCategories}).
+        Probabilistic, logical and optimization reasoning are carried out in different categories, while the tensor networks, as string diagrams, are the same syntactic objects.
+        The independence of contractions on the contraction order is the coherence of the categorical structure.
+        \item \textbf{Transfer between reasoning tasks:} Semiring homomorphisms induce functors (\secref{sec:changeSemiring}).
+        This explains, why the support of probabilistic contractions is computed by Boolean contractions, why there is no such relation for real or complex amplitudes, and how optimization arises as a limit of probabilistic contractions.
+        \item \textbf{Basis encodings as deterministic morphisms:} Basis encodings are exactly the morphisms commuting with copy and discard (\theref{the:determinism}).
+        This makes the basis encoding scheme a structure preserving functor $\FinSet\rightarrow\MatS$ for any semiring, which is the categorical form of decomposition sparsity (\secref{sec:basisEncodings}).
+        \item \textbf{Directed and undirected models:} Directed tensors are the causal morphisms, which are normalized locally, whereas \ComputationActivationNetworks{} are normalized globally (\secref{sec:normalization}).
+        \item \textbf{Quantum circuits:} The quantum circuit constructions in \tnreason{} are interpretations of the same diagrams in $\FHilb$ and $\CPM(\FHilb)$ (\secref{sec:quantum}).
+        The difference between causal and non-causal processes explains, which parts of a \ComputationActivationNetwork{} can be prepared deterministically, and which part needs postselection, i.e. rejection sampling (\secref{sec:obstructions}).
+    \end{enumerate}
+
+
+    \section{Semiring contractions as categories}\label{sec:semiringCategories}
+
+    \subsection{The category of $\gensemiring$-valued tensors}
+
+    Let $\gensemiring=\gensemiringexp$ be a commutative semiring.
+
+    \begin{definition}[Contraction category]
+        The category $\MatS$ has
+        \begin{itemize}
+            \item as objects finite sets $V$, which we understand as the value sets of (tuples of) categorical variables, and
+            \item as morphisms $A\defcols V\rightarrow W$ the tensors $A[W,V]$, i.e. maps $W\times V\rightarrow S$.
+        \end{itemize}
+        Composition is the contraction
+        \begin{align*}
+            (B\comp A)[u,v] = \bigoplus_{w\in W} B[u,w]\otimes A[w,v] \, ,
+        \end{align*}
+        and the identity is the delta tensor $\mathrm{id}_V[v',v]=\srone$ if $v=v'$ and $\srzero$ else.
+        The monoidal product is the cartesian product $V\times V'$ on objects and the tensor product $(A\otimes A')[(w,w'),(v,v')]=A[w,v]\otimes A'[w',v']$ on morphisms, with unit object the singleton $\unitobj=\{\ast\}$.
+    \end{definition}
+
+    Morphisms $\unitobj\rightarrow V$ are tensors with a single leg, which we call states, and morphisms $V\rightarrow\unitobj$ are called effects.
+    Scalars are morphisms $\unitobj\rightarrow\unitobj$, i.e. elements of $S$.
+    The distinction between input and output legs is only a bookkeeping device: By the compact structure below, any tensor $T[V_1,\ldots,V_n]$ can be bent into a morphism between any partition of its legs.
+
+    \begin{proposition}
+        $\MatS$ is a symmetric monoidal category.
+        For each object $V$, the delta tensors define
+        \begin{align*}
+            \copymor{V}\defcols V\rightarrow V\times V \, , \quad \copymor{V}[v',v'',v]=\srone \Leftrightarrow v=v'=v''
+            \qquad\text{and}\qquad
+            \discmor{V}\defcols V\rightarrow\unitobj \, , \quad \discmor{V}[v]=\srone \, ,
+        \end{align*}
+        which, together with their transposes, form a special commutative Frobenius monoid on $V$.
+        In particular, $\MatS$ is a hypergraph category \cite{fong_hypergraph_2019} and compact closed with cups $\cupmor{V}=\copymor{V}\comp\discmor{V}^{T}\defcols\unitobj\rightarrow V\times V$, the identity matrix seen as a state.
+    \end{proposition}
+    \begin{proof}
+        Associativity of the composition and the interchange law follow from associativity, commutativity and distributivity of $\gensemiring$.
+        The Frobenius equations are statements about delta tensors, which reduce to the equality of the index constraints of both sides, and hold since all nonzero coordinates are $\srone$ and sums have at most one nonzero term.
+    \end{proof}
+
+    The Frobenius structure of delta tensors is the categorical counterpart of the hypergraph picture of \tnreason{}:
+    A variable shared by several cores is a node of a hypergraph, which in a string diagram is a spider, i.e. a delta tensor connecting all legs of that variable.
+    By the spider fusion law, connected spiders merge, which is the statement that the identification of variables is transitive.
+
+    \subsection{Tensor networks as string diagrams}
+
+    A tensor network, given by a hypergraph with cores on the hyperedges and open variables, is a string diagram, i.e. a morphism in the free hypergraph category generated by its cores \cite{fong_hypergraph_2019}.
+    Choosing for each core a tensor with values in $\gensemiring$ defines a unique structure preserving functor into $\MatS$, and the contraction of the network is the image of the diagram under this functor.
     \begin{itemize}
-        \item Objects are the elements of the cyclic group
-        \item Morphisms are maps from the objects to $\gensemiring$
+        \item \textbf{Contraction orders:} Two contraction orders of a tensor network are two ways to write the same morphism as a composition of smaller ones.
+        Their results coincide, since the functor is well-defined on diagrams, which is a coherence theorem for symmetric monoidal (hypergraph) categories.
+        Message passing on trees and the junction tree algorithm exploit this freedom, and their correctness in any commutative semiring \cite{aji_generalized_2000} is thus a statement about $\MatS$ for arbitrary $\gensemiring$.
+        \item \textbf{Same syntax, different semantics:} The same diagram is interpreted in different categories $\MatS$.
+        The reasoning task is specified by the choice of the category, not by the network.
     \end{itemize}
 
-    {\bf Open question:} Are monads the property needed for message passing?
+    \begin{table}[h]
+        \centering
+        \resizebox{\textwidth}{!}{\begin{tabular}{llll}
+            \toprule
+            Semiring $\gensemiring$ & Category & Interpretation of contractions & Reasoning task \\
+            \midrule
+            $(\Bool,\lor,\land,0,1)$ & $\Matof{\Bool}\cong\Rel$ & relational composition & logical entailment, constraint satisfaction \\
+            $(\Rnn,+,\cdot,0,1)$ & $\Matof{\Rnn}\supset\FinStoch$ & marginalization & probabilistic inference \\
+            $(\Rnn,\max,\cdot,0,1)$ & $\Matof{\max,\cdot}$ & max-marginals & mode queries, MAP \\
+            $(\Rext,\max,+,-\infty,0)$ & $\Matof{\max,+}$ & tropical composition & energy optimization \\
+            $(\mathbb{R},+,\cdot,0,1)$ & $\Matof{\mathbb{R}}$ & linear maps & signed energies, gradients \\
+            $(\compnums,+,\cdot,0,1)$ & $\Matof{\compnums}\cong\FHilb$ & linear maps & quantum amplitudes \\
+            \bottomrule
+        \end{tabular}}
+        \caption{Semirings of \tnreason{} and their contraction categories.}
+        \label{tab:semirings}
+    \end{table}
+
+    \subsection{Monads}
+
+    Concerning the question, which categorical structure underlies message passing:
+    The category $\MatS$ is the Kleisli category of the free $\gensemiring$-semimodule monad $V\mapsto S^{V}$ restricted to finite sets, since a morphism $V\rightarrow W$ is a map assigning to each $v\in V$ an $\gensemiring$-valued vector over $W$, and Kleisli composition is the contraction.
+    For $\gensemiring=\Bool$ this is the powerset monad with Kleisli category $\Rel$, and the subcategory $\FinStoch$ is the Kleisli category of the distribution monad on finite sets.
+    Monads thus describe the semantics of the morphisms (relations, kernels, weighted maps), whereas message passing relies on the distributive law of the semiring, i.e. on the monoidal structure of $\MatS$.
+    Exactness of message passing on trees is a statement on the rewriting of string diagrams, which holds in all $\MatS$.
 
 
-    The contraction category on a semiring $\gensemiring$ is a symmetric monoidal category, where the functor is the tensor product.
+    \section{Change of semiring as functors}\label{sec:changeSemiring}
 
-    \subsubsection{Properties}
+    \begin{proposition}\label{prop:homomorphismFunctor}
+        Each semiring homomorphism $h\defcols\gensemiring\rightarrow\gensemiring'$ defines a functor $\Matof{h}\defcols\MatS\rightarrow\Matof{\gensemiring'}$, which is the identity on objects and applies $h$ coordinatewise.
+        This functor preserves the monoidal product, copy and discard, i.e. it is a strict functor of hypergraph categories.
+        In particular, for any tensor network $\tnetof{}$ with cores in $S$ the contraction commutes with $h$:
+        \begin{align*}
+            h\left(\contractionof{\tnetof{}}{V}\right) = \contractionof{h(\tnetof{})}{V} \, .
+        \end{align*}
+    \end{proposition}
+    \begin{proof}
+        $h$ commutes with $\oplus$ and $\otimes$ and therefore with sums of products, and $h(\srzero)=\srzero'$, $h(\srone)=\srone'$ ensure that delta tensors are mapped to delta tensors.
+    \end{proof}
 
-    \begin{lemma}
-        Each contraction category on a semiring $\gensemiring$ is a cd-category.
-        The copy morphism is the delta tensor on that semiring, and the discarding morphism the vector of coordinates $\srone$.
+    \begin{example}[Support functor]
+        The support map $\supp\defcols\Rnn\rightarrow\Bool$, $a\mapsto[a\neq 0]$, is a semiring homomorphism, since a sum of nonnegative numbers vanishes if and only if all summands vanish.
+        By \propref{prop:homomorphismFunctor}, the support of the contraction of a nonnegative tensor network is the Boolean contraction of the supports of its cores.
+        This is the formal reason, why logical reasoning (on the support of distributions) is a coarsening of probabilistic reasoning in \tnreason{}, and why hard logical constraints can be added to probabilistic models as Boolean cores.
+        For $\mathbb{R}$ and $\compnums$ the support map is not a homomorphism, since $1+(-1)=0$.
+        Cancellations, and in the quantum setting interference, are exactly the obstruction to reasoning about supports by Boolean contractions.
+    \end{example}
+
+    \begin{example}[Embedding of relations]
+        The map $\Bool\rightarrow\gensemiring$, $0\mapsto\srzero$, $1\mapsto\srone$ is a homomorphism if and only if $\srone\oplus\srone=\srone$.
+        Thus $\Rel$ embeds functorially into $\Matof{\max,\cdot}$ and $\Matof{\max,+}$, but not into $\Matof{\Rnn}$, where composition counts the number of paths.
+        We will see in \secref{sec:basisEncodings}, that the subcategory of functions embeds into all $\MatS$.
+    \end{example}
+
+    \begin{example}[Dequantization]
+        For $\invtemp>0$ the map $a\mapsto\frac{1}{\invtemp}\ln a$ is a semiring isomorphism from $(\Rnn,+,\cdot)$ to $(\Rext,\oplus_{\invtemp},+)$ with $a\oplus_{\invtemp}b=\frac{1}{\invtemp}\ln(e^{\invtemp a}+e^{\invtemp b})$, and thus an isomorphism of the contraction categories.
+        Since $\max(a,b)\leq a\oplus_{\invtemp}b\leq\max(a,b)+\frac{\ln 2}{\invtemp}$, the tropical category $\Matof{\max,+}$ is the limit $\invtemp\rightarrow\infty$, known as Maslov dequantization \cite{litvinov_maslov_2007}.
+        A contraction with $N$ summands in each coordinate satisfies
+        \begin{align*}
+            \left|\frac{1}{\invtemp}\ln\contractionof{e^{\invtemp\tnetof{}}}{V} - \contractionof{\tnetof{}}{V}^{(\max,+)}\right| \leq \frac{\ln N}{\invtemp} \, ,
+        \end{align*}
+        which is the categorical form of the statement, that mode queries are the low temperature limit of probabilistic inference in tempered distributions.
+    \end{example}
+
+    \begin{remark}[Coordinatewise maps, which are not functors]
+        The square root $a\mapsto\sqrt{a}$ on $\Rnn$ and the Born rule $\psi\mapsto|\psi|^2$ from $\compnums$ to $\Rnn$ are multiplicative but not additive.
+        They do not define functors, i.e. they do not commute with contractions in general.
+        Both are central for quantum circuit preparation, and we characterize in \lemref{lem:sqrtDeterministic} the contractions with which they commute.
+    \end{remark}
+
+
+    \section{Basis encodings as deterministic morphisms}\label{sec:basisEncodings}
+
+    Following Markov categories \cite{fritz_synthetic_2020,cho_disintegration_2019}, we call a morphism $A\defcols V\rightarrow W$ copyable, if $\copymor{W}\comp A=(A\otimes A)\comp\copymor{V}$, and total, if $\discmor{W}\comp A=\discmor{V}$.
+    For a partial function $f\defcols V\rightharpoonup W$ we denote by $\bencodingof{f}[W,V]$ its basis encoding, with coordinates $\srone$ at $(f(v),v)$ for $v$ in the domain of $f$ and $\srzero$ else.
+
+    \begin{theorem}\label{the:determinism}
+        Let $\gensemiring$ be a commutative semiring without zero divisors, whose only multiplicative idempotents are $\srzero$ and $\srone$.
+        Then a morphism $A\defcols V\rightarrow W$ in $\MatS$ is
+        \begin{itemize}
+            \item copyable if and only if $A=\bencodingof{f}$ for a partial function $f\defcols V\rightharpoonup W$, and
+            \item copyable and total if and only if $A=\bencodingof{f}$ for a function $f\defcols V\rightarrow W$.
+        \end{itemize}
+    \end{theorem}
+    \begin{proof}
+        Copyability states for all $v\in V$ and $w,w'\in W$
+        \begin{align*}
+            A[w,v]\otimes A[w',v] = \begin{cases} A[w,v] & \text{if } w=w' \\ \srzero & \text{else} \end{cases} \, .
+        \end{align*}
+        For $w=w'$ each coordinate is a multiplicative idempotent and thus in $\{\srzero,\srone\}$.
+        For $w\neq w'$ the absence of zero divisors implies that at most one coordinate in each column $A[W,v]$ is nonzero.
+        Thus $A$ is the basis encoding of the partial function mapping $v$ to the position of the nonzero coordinate, if it exists.
+        Totality demands $\bigoplus_{w}A[w,v]=\srone$, i.e. that each column has a nonzero coordinate.
+        The converse directions are direct computations.
+    \end{proof}
+
+    The assumption holds for all semirings in \tabref{tab:semirings}.
+    For the tropical semiring $(\Rext,\max,+)$, where $\srone=0$ and $\srzero=-\infty$, the idempotents of $+$ are indeed only $0$ and $-\infty$.
+
+    \begin{corollary}[Basis encoding functor]\label{cor:basisFunctor}
+        For any such semiring, the basis encoding defines a faithful functor
+        \begin{align*}
+            \bencodingof{} \defcols \FinSet \rightarrow \MatS \, , \quad V\mapsto V \, , \quad f\mapsto\bencodingof{f} \, ,
+        \end{align*}
+        which preserves the monoidal product ($\bencodingof{f\times g}=\bencodingof{f}\otimes\bencodingof{g}$), copy ($\bencodingof{v\mapsto(v,v)}=\copymor{V}$) and discard.
+        Its image is the subcategory of copyable and total morphisms, and it extends to partial functions $\ParFun\rightarrow\MatS$ with image the copyable morphisms.
+    \end{corollary}
+    \begin{proof}
+        Functoriality $\bencodingof{g\comp f}=\bencodingof{g}\comp\bencodingof{f}$ holds since each sum in the contraction has at most one nonzero term, which is $\srone$, and thus does not depend on the addition of $\gensemiring$.
+        The characterization of the image is \theref{the:determinism}.
+    \end{proof}
+
+    \corref{cor:basisFunctor} is the categorical form of the decomposition sparsity of basis encodings in \tnreason{}:
+    $\FinSet$ is a cartesian category, and a computation network, i.e. a composition of functions with shared (copied) intermediate variables, is a string diagram in $\FinSet$.
+    Its image under the functor is the contraction of the basis encodings of its components, which is the basis encoding of the composed function.
+    The intermediate variables of the circuit are the hidden variables of the tensor network decomposition.
+    Since the functor exists for all semirings, decomposition sparsity is independent of the reasoning task, in contrast to relations (Example above), whose encodings depend on the idempotency of the addition.
+
+
+    \section{Normalization and directed tensors}\label{sec:normalization}
+
+    Total morphisms in $\Matof{\Rnn}$ are the stochastic matrices, i.e. conditional distributions, which form the Markov category $\FinStoch$ \cite{fritz_synthetic_2020}.
+    In \tnreason{} they are the directed tensors, which we highlight by directed hyperedges.
+    Totality is preserved by composition and tensor products, so that any diagram of directed tensors, such as a Bayesian network, is normalized by construction.
+    Normalization is thus a local property in directed models.
+
+    The normalization of an arbitrary nonnegative tensor $T$, i.e. $T/\contractionof{T}{\varnothing}$, is in contrast not functorial: The normalization of a composite is not the composite of the normalized parts, and the partition function is a global property of the diagram.
+
+    \subsection{\ComputationActivationNetworks{} as diagrams}
+
+    A \ComputationActivationNetwork{} with statistic $\sstat\defcols V\rightarrow W$ and activation tensor $\acttensor[W]$ is the effect
+    \begin{align*}
+        \acttensor\comp\bencodingof{\sstat} \defcols V\rightarrow\unitobj \, , \qquad (\acttensor\comp\bencodingof{\sstat})[v] = \acttensor[\sstat(v)] \, ,
+    \end{align*}
+    which we turn into a state by the compact structure, or equivalently by
+    \begin{align*}
+        \tilde{\probtensor} = (\mathrm{id}_V\otimes\acttensor)\comp(\mathrm{id}_V\otimes\bencodingof{\sstat})\comp\copymor{V}\comp\discmor{V}^{T} \, .
+    \end{align*}
+    Read from right to left, this is a recipe: Start with the unnormalized uniform state $\discmor{V}^{T}$, copy the variables, compute the statistic deterministically and apply the activation effect to the result.
+    The computation part lies in the image of the basis encoding functor, and the activation is an effect.
+    The distribution is $\probtensor=\tilde{\probtensor}/Z$ with $Z=\discmor{V}\comp\tilde{\probtensor}$.
+    Interpreted in $\Matof{\Bool}$ the same diagram is the set of models of a constraint satisfaction problem, and in $\Matof{\max,\cdot}$ its contraction with $\discmor{V}$ is the maximal weight, i.e. the mode query.
+    In \secref{sec:obstructions} we will see that each step of the recipe has a quantum counterpart, but with different costs.
+
+
+    \section{Quantum circuits}\label{sec:quantum}
+
+    \subsection{Hilbert spaces and classical structures}
+
+    The category $\FHilb$ of finite-dimensional Hilbert spaces with a chosen basis is $\Matof{\compnums}$, with the additional dagger $A^{\dagger}=\bar{A}^{T}$ \cite{abramsky_categorical_2004,selinger_dagger_2007}.
+    Isometries are the morphisms with $A^{\dagger}\comp A=\mathrm{id}$, unitaries additionally satisfy $A\comp A^{\dagger}=\mathrm{id}$, and normalized pure states are isometries $\unitobj\rightarrow V$.
+    The delta Frobenius structure is a dagger Frobenius algebra, and the commutative dagger Frobenius algebras on a Hilbert space correspond exactly with its orthonormal bases \cite{coecke_new_2013}.
+    Variables in \tnreason{}, as spiders, are therefore classical structures, i.e. they come with the computational basis.
+
+    \begin{corollary}[No-cloning]
+        A morphism $A$ in $\FHilb$ commutes with copying, $\copymor{W}\comp A=(A\otimes A)\comp\copymor{V}$, if and only if it is the basis encoding of a partial function.
+        In particular, a state $\psi$ satisfies $\copymor{V}\comp\psi=\psi\otimes\psi$ if and only if it is a basis state or zero.
+    \end{corollary}
+    \begin{proof}
+        Apply \theref{the:determinism} to the field $\compnums$, and note that states are morphisms $\unitobj\rightarrow V$.
+    \end{proof}
+
+    The copy morphism is an isometry, since $\copymor{V}^{\dagger}\comp\copymor{V}=\mathrm{id}_V$ by specialness, and realized by fan-out of CNOT gates.
+    The discard morphism $\discmor{V}$ is in contrast not an isometry, and its normalization $\discmor{V}^{T}/\sqrt{\cardof{V}}$ is the uniform superposition prepared by Hadamard gates.
+
+    \subsection{Mixed states, causality and measurements}
+
+    Mixed states and channels are the morphisms of the category $\CPM(\FHilb)$ of completely positive maps \cite{selinger_dagger_2007,coecke_picturing_2017}, into which $\FHilb$ embeds by doubling $A\mapsto A\otimes\bar{A}$.
+    In $\CPM(\FHilb)$ the discard is the trace, and a morphism $\Phi$ is called causal, if it preserves the discard, i.e. if it is trace-preserving.
+    Causal morphisms form a symmetric monoidal subcategory containing unitaries, preparation of normalized states, measurements and discarding.
+    Every quantum circuit without postselection is a causal morphism, and conversely by Stinespring dilation every causal morphism is realized by a circuit with ancillas, which are discarded at the end.
+
+    The classical part of $\CPM(\FHilb)$ is obtained by the dephasing maps $\mathrm{dec}_V$, which delete the off-diagonal elements of density matrices: The morphisms of the form $\mathrm{dec}_W\comp\Phi\comp\mathrm{dec}_V$ are the nonnegative matrices $\Matof{\Rnn}$, and the causal ones among them form $\FinStoch$ \cite{coecke_picturing_2017}.
+    Measurement in the computational basis of a pure state $\psi$ is the composition with dephasing, which results in the distribution $|\psi|^{2}$ by the Born rule.
+    The Born rule is thus a functor from the classical part of $\CPM(\FHilb)$, but there is no functor $\Matof{\compnums}\rightarrow\Matof{\Rnn}$ applying $|\cdot|^2$ coordinatewise, which is the categorical expression of interference.
+
+    \subsection{Fourier transform and complementary structures}
+
+    For the group $\cyclicgroupof{m}$, the quantum Fourier transform $\ftsymbol$ conjugates the copy structure into a second Frobenius structure, given by the basis encoding of the group operation:
+    \begin{align*}
+        (\ftsymbol\otimes\ftsymbol)\comp\copymor{\cyclicgroupof{m}}\comp\ftsymbol^{\dagger} = \frac{1}{\sqrt{m}}\left(\bencodingof{+}\right)^{T} \, ,
+    \end{align*}
+    where $\bencodingof{+}[S,A,B]$ is the basis encoding of the addition $(a,b)\mapsto a+b$.
+    Indeed, applied to $\ket{s}$ the left side is $m^{-3/2}\sum_{x,a,b}\omega^{(a+b-s)x}\ket{a,b}=m^{-1/2}\sum_{a+b=s}\ket{a,b}$ with $\omega=e^{2\pi i/m}$.
+    The copy and addition structures are complementary in the sense of \cite{coecke_interacting_2011}, which for $m=2$ is the pair of Z and X spiders of the ZX calculus, where the X spider is the parity check, i.e. the basis encoding of XOR.
+    The Fourier transform of subgroup encodings into annihilator encodings, used in the hidden subgroup algorithm, is a consequence: Subgroups are built from addition spiders and are mapped onto diagrams of copy spiders, i.e. into linear conditions.
+
+
+    \section{Why quantum circuits cannot directly prepare \CompActNets{}}\label{sec:obstructions}
+
+    The q-sample of a \ComputationActivationNetwork{} is the pure state
+    \begin{align*}
+        \ket{\sqrt{\probtensor}} = \frac{1}{\sqrt{Z}}\sum_{v\in V}\sqrt{\acttensor[\sstat(v)]}\,\ket{v} \, ,
+    \end{align*}
+    whose measurement is a sample of $\probtensor$.
+    We go through the recipe of \secref{sec:normalization} and identify, which steps are causal morphisms in $\CPM(\FHilb)$, and thus available to quantum circuits.
+
+    \subsection{Obstruction 1: basis encodings are isometric only for injective functions}
+
+    \begin{proposition}\label{prop:isometricEncodings}
+        The basis encoding $\bencodingof{f}$ of a function $f\defcols V\rightarrow W$ is an isometry in $\FHilb$ if and only if $f$ is injective, and unitary if and only if $f$ is bijective.
+        The graph $\fgraphof{f}=(\mathrm{id}_V\otimes\bencodingof{f})\comp\copymor{V}\defcols V\rightarrow V\times W$ is an isometry for every function $f$.
+    \end{proposition}
+    \begin{proof}
+        $(\bencodingof{f})^{\dagger}\comp\bencodingof{f}[v',v]=[f(v)=f(v')]$, which is the identity if and only if $f$ is injective.
+        The columns of $\fgraphof{f}$ are the distinct basis vectors $\ket{v,f(v)}$.
+    \end{proof}
+
+    The basis encoding functor of \corref{cor:basisFunctor} therefore does not land in the isometries, and non-injective functions lose information, which a unitary process cannot.
+    The graph construction is the reversible embedding of Bennett \cite{bennett_logical_1973}: For $W=\cyclicgroupof{m}$, the unitary $U_f\ket{v,w}=\ket{v,w+f(v)}$ satisfies $U_f\comp(\mathrm{id}_V\otimes\ket{0})=\fgraphof{f}$.
+    The graph construction is however not functorial: Composing graphs keeps the intermediate value,
+    \begin{align*}
+        (\mathrm{id}_V\otimes\fgraphof{g})\comp\fgraphof{f}\ket{v} = \ket{v,f(v),g(f(v))} \neq \ket{v,g(f(v))} = \fgraphof{g\comp f}\ket{v} \, ,
+    \end{align*}
+    and removing it requires the discard, which is not an isometry, or uncomputation.
+    The intermediate variables of a computation network, i.e. the hidden variables of its tensor network decomposition, become ancilla registers of the quantum circuit.
+    This obstruction is harmless: It costs ancilla qubits and a constant factor in gates, and the computation part of a \ComputationActivationNetwork{} is prepared by a causal, in fact unitary, circuit.
+
+    \subsection{Obstruction 2: activation cores are non-causal effects}
+
+    After the computation, the state is $\cardof{V}^{-1/2}\sum_{v}\ket{v,\sstat(v)}$ and the activation remains to be applied as an effect $\sqrt{\acttensor}\defcols W\rightarrow\unitobj$ on the head register.
+    In $\CPM(\FHilb)$ the doubled effect is causal only if it equals the trace, which is never the case for a nontrivial pure effect.
+    Activation effects are therefore not realizable by causal processes, i.e. by quantum circuits without postselection.
+
+    They are realizable with postselection:
+    For $\acttensor\leq m$ coordinatewise, the controlled rotation $R\ket{w,0}=\ket{w}\big(a_w\ket{0}+\sqrt{1-a_w^2}\ket{1}\big)$ with $a_w=\sqrt{\acttensor[w]/m}$ is unitary and
+    \begin{align*}
+        (\mathrm{id}_W\otimes\bra{0})\comp R\comp(\mathrm{id}_W\otimes\ket{0}) = D_{a} \qquad\text{and}\qquad \sqrt{\acttensor/m} = \discmor{W}\comp D_{a} \, ,
+    \end{align*}
+    where $D_a$ is the diagonal operator with entries $a_w$.
+    The activation is thus applied by the diagonal block of a unitary, which is a block encoding in the sense of \cite{gilyen_quantum_2019}.
+    The only non-causal part is the projection $\bra{0}$ on the ancilla.
+    After uncomputing the head register by $U_{\sstat}^{\dagger}$, the postselected state is the q-sample, and the success probability is the squared norm of the unnormalized state
+    \begin{align*}
+        \normfac = \frac{1}{\cardof{V}}\sum_{v\in V}\frac{\acttensor[\sstat(v)]}{m} = \frac{Z}{m\cdot\cardof{V}} \, .
+    \end{align*}
+    For factored activation cores $m$ is the product of their maxima, and for hidden variables of the computation $\cardof{V}$ is replaced accordingly, which recovers the acceptance probability of quantum rejection sampling.
+    The causal/non-causal split of $\CPM(\FHilb)$ thus reproduces the split of a \ComputationActivationNetwork{} into its computation part (deterministic, free) and its activation part (non-causal, postselected), and the global normalization $Z$, which was not functorial classically, reappears as the success probability of the postselection.
+    Amplitude amplification replaces postselection by $\mathcal{O}(1/\sqrt{\normfac})$ reflections.
+
+    \subsection{Obstruction 3: square roots commute only with deterministic contractions}
+
+    \begin{lemma}\label{lem:sqrtDeterministic}
+        For any effect $e\defcols W\rightarrow\unitobj$ in $\Matof{\Rnn}$ and function $f\defcols V\rightarrow W$ we have $\sqrt{e\comp\bencodingof{f}}=\sqrt{e}\comp\bencodingof{f}$, where the square root is taken coordinatewise.
+        This fails in general for morphisms $B$ in place of $\bencodingof{f}$, which are not copyable.
     \end{lemma}
+    \begin{proof}
+        $(e\comp\bencodingof{f})[v]=e[f(v)]$ is a single term.
+        For the failure, take $B=\discmor{\{0,1\}}^{T}\defcols\unitobj\rightarrow\{0,1\}$ and $e=\discmor{\{0,1\}}$, where $\sqrt{e\comp B}=\sqrt{2}\neq 2=\sqrt{e}\comp B$.
+    \end{proof}
 
-    \begin{lemma}
-        Each contraction category on a semiring $\gensemiring$ has a cap by the delta tensor seen as an effect.
-    \end{lemma}
+    By \lemref{lem:sqrtDeterministic} the amplitudes of the q-sample are again a \ComputationActivationNetwork{} with activation $\sqrt{\acttensor}$, so the q-sample has the same diagrammatic structure as the distribution.
+    This is the property which makes \ComputationActivationNetworks{} the natural class for quantum preparation.
+    For networks with sums over hidden variables, such as latent variable models or general tensor networks with nonnegative cores, the square root does not distribute.
+    One then prepares a purification $\sum_{v,h}\sqrt{\probtensor[v,h]}\ket{v,h}$, whose measurement on $V$ samples the marginal correctly, but whose reduced state on $V$ is mixed and not the coherent q-sample.
+    This suffices for sampling, but not for algorithms that interfere the q-sample coherently on $V$ alone.
 
-    \section{Normalization}
+    \subsection{The cost of non-causality is unavoidable}
 
-    Directed tensors are normalizations in the $\mathrm{Mat}$ category.
-    We highlight them in the \tnreason{} formalism by directed hyperedges.
+    The obstructions 1 and 3 are removed by ancillas and by the restriction to deterministic computations.
+    Obstruction 2 is essential, as the following arguments indicate.
 
-    When choosing the $\mathrm{CPM}$ functor mapping $\mathrm{Hilb}$ to $\mathrm{Quant}$, quantum states are the normalized pure density matrices and unitaries channels.
+    \begin{proposition}\label{prop:npHardness}
+        Suppose there is a classical polynomial-time algorithm, which maps each \ComputationActivationNetwork{} with Boolean activation, polynomial-size computation network and $Z>0$ to a polynomial-size quantum circuit without postselection, which prepares a state with constant fidelity to its q-sample.
+        Then $\mathrm{NP}\subseteq\mathrm{BQP}$.
+    \end{proposition}
+    \begin{proof}
+        A 3-SAT formula is a \ComputationActivationNetwork{}, with the clause evaluations as computation network and the activation as the indicator of all clauses being satisfied, and its q-sample is the uniform superposition of the satisfying assignments.
+        Measuring a state with fidelity $F$ to the q-sample returns a satisfying assignment with probability at least $F$, which is classically verified.
+        Repeating a constant number of times decides satisfiability with one-sided error, and for unsatisfiable formulas no assignment is accepted.
+    \end{proof}
+
+    \begin{remark}[Postselection]
+        Allowing postselection, i.e. non-causal effects, in polynomial-size circuits gives the class $\mathrm{PostBQP}=\mathrm{PP}$ \cite{aaronson_quantum_2005}.
+        This matches the classical situation, where the partition function $Z$ is $\#\mathrm{P}$-hard to compute: The non-causal effects carry exactly the information of the global normalization.
+    \end{remark}
+
+    \begin{proposition}\label{prop:queryLowerBound}
+        If the activation tensor is accessed by an oracle, any quantum algorithm preparing the q-sample with constant fidelity needs $\Omega(1/\sqrt{\normfac})$ oracle queries in the worst case.
+    \end{proposition}
+    \begin{proof}
+        Take $\sstat=\mathrm{id}_V$, $m=1$ and $\acttensor$ the indicator of an unknown element $v^{\star}$.
+        Then $Z=1$, $\normfac=1/\cardof{V}$, and the q-sample is $\ket{v^{\star}}$, so that its preparation solves unstructured search, which needs $\Omega(\sqrt{\cardof{V}})$ queries \cite{bennett_strengths_1997}.
+    \end{proof}
+
+    The quadratic speedup of amplitude amplification over classical rejection sampling, which needs $\mathcal{O}(1/\normfac)$ proposals, is therefore optimal in the oracle model, and the end-to-end resource bound of quantum rejection sampling is tight up to constants.
+
+    \subsection{Summary: quantum--classical dictionary}
+
+    \begin{table}[h]
+        \centering
+        \resizebox{\textwidth}{!}{\begin{tabular}{lll}
+            \toprule
+            \tnreason{} concept & $\Matof{\Rnn}$ & $\CPM(\FHilb)$ \\
+            \midrule
+            variables, hyperedges & delta spiders & classical structures (bases) \\
+            computation network & image of $\FinSet$, copyable and total & graph isometries, Bennett unitaries with ancillas \\
+            directed tensors & total morphisms, $\FinStoch$ & causal morphisms, channels \\
+            marginalization & discard $\discmor{V}$ & partial trace \\
+            activation cores & effects & non-causal effects, postselection \\
+            partition function $Z$ & global, non-functorial normalization & success probability $\normfac=Z/(m\cardof{V})$ \\
+            rejection sampling & $\mathcal{O}(1/\normfac)$ proposals & amplitude amplification, $\mathcal{O}(1/\sqrt{\normfac})$ \\
+            \bottomrule
+        \end{tabular}}
+        \caption{Correspondence of the \tnreason{} constructions in the classical and quantum contraction categories.}
+        \label{tab:dictionary}
+    \end{table}
 
 
-    \section{Encoding schemes as functors}
+    \section{Open questions}
 
     \begin{itemize}
-        \item Basis encodings, selection encodings as functors from the $\mathrm{FinSet}$ category to the $\mathrm{Mat}$ category
-        \item Computation circuits and activation circuits as functors from the $\mathrm{FinSet}$ category to the $\mathrm{Hilb}$ category
+        \item \textbf{Selection encodings:} Selecting networks are linear in the selection variables, and thus morphisms $\mathrm{Sel}\otimes V\rightarrow W$ in $\MatS$.
+        Can hypothesis classes and structure learning be described by a functor from a category of parametrized functions?
+        \item \textbf{Message passing beyond trees:} Loopy belief propagation is not a diagram rewriting.
+        Is there a categorical description of its fixed points, e.g. by lax functors or enrichment over ordered semirings?
+        \item \textbf{Graded non-causality:} Can the cost $\normfac$ be organized as a grading of $\CPM(\FHilb)$, which is additive under composition (in $\log\normfac$), to obtain compositional resource bounds for larger quantum algorithms built from \ComputationActivationNetworks{}?
+        \item \textbf{Tropical quantum analogues:} The dequantization limit relates $\Matof{\Rnn}$ and $\Matof{\max,+}$.
+        Is there a quantum counterpart, relating amplitude amplification and quantum optimization, e.g. by tempered q-samples in the limit $\invtemp\rightarrow\infty$?
     \end{itemize}
-
-    \subsection{Basis encodings as the $\mathrm{L}_{\mathbb{B}}$ functor}
-
-    The category $\mathrm{FinSet}$ is defined as:
-    \begin{itemize}
-        \item Objects are finite sets
-        \item Morphisms are total functions between them
-    \end{itemize}
-
-    The category $\mathrm{Mat}_{\mathbb{B}}$ of Boolean tensors is defined as:
-    \begin{itemize}
-        \item Objects are cyclic groups
-        \item Morphisms are Boolean tensors
-    \end{itemize}
-
-    The basis encoding scheme is the $\mathrm{L}_{\mathbb{B}}$ functor:
-    \begin{itemize}
-        \item Finite sets $\arbset$ are mapped to cyclic groups $\cyclicgroupof{\cardof{\arbset}}$
-        \item Functions are mapped to Boolean tensors
-    \end{itemize}
-
-    % Deterministic
-    Basis encodings are always deterministic morphisms: The contraction with the copy morphism (the delta tensor) is equal to the contraction of two basis encodings with different head variables.
-
-    % Further embeddings
-    There are different functors mapping Boolean matrices to further categories.
-    Functors into any contraction category on a semiring just replace the $0$ and $1$ coordinates of the morphism by the $\srzero$ and $\srone$ elements of the semiring.
-
-
-    \subsection{Quantum measurement as functors}
-
-    Computational basis measurement of circuits is a functor from quantum circuits to classical probability distributions.
-    We can understand the functor based on contractions representing the Born rule.
-    The measurement can be understood as a composition of the $\mathrm{CPM}$ functor with the dephasing function mapping further to $\mathrm{FinStoch}$.
 
     \bibliographystyle{plainnat}
-    \bibliography{../../references.bib}
+    \bibliography{../../references,ct-references}
 
 
 \end{document}
