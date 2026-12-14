@@ -1,0 +1,30 @@
+\begin{example}[Sampling from the toy accounting system]
+    \label{exa:toyAccountingSampling}
+    We continue \exaref{exa:toyAccounting} with the activation tensors $\acttensorof{0}=\tbasis$, enforcing the first statistic as a hard constraint, and $\acttensorof{1}=\coloredmatrixof{1 \\ \expof{\canparam}}{}$ for a parameter $\canparam\in\rr$.
+    Among the $8$ states of $(\catvariableof{F},\catvariableof{A1},\catvariableof{A2})$ four satisfy the constraint, three of which satisfy $\catvariableof{F}\Rightarrow\catvariableof{A1}$, and the partition function is $\partitionfunction=3\expof{\canparam}+1$.
+    With $\maxboundof{0}=1$ and $\maxboundof{1}=\max(1,\expof{\canparam})$ the acceptance probability \eqref{eq:canAcceptanceProb} is
+    \begin{align*}
+        \acceptanceprob
+        = \frac{3\expof{\canparam}+1}{8\cdot\max(1,\expof{\canparam})}
+        = \begin{cases}
+              \frac{3+\expof{-\canparam}}{8} & \ifspace \canparam \geq 0 \\
+              \frac{3\cdot\expof{\canparam}+1}{8} & \ifspace \canparam < 0
+        \end{cases} \, ,
+    \end{align*}
+    which is maximal with $\acceptanceprob=\frac{1}{2}$ for $\canparam=0$ and approaches $\frac{1}{8}$ in the limit $\canparam\rightarrow -\infty$, where effectively a single state remains.
+    Since the activation is not frustrated, this is the optimal acceptance probability of \remref{rem:renyi}.
+
+    For such small systems it is worth comparing the expected costs per sample, measured in applications of $\canunitary$ or $\canunitary^{\dagger}$.
+    With $\repnum$ Grover operators, each repetition has the cost $2\repnum+1$ and is accepted with probability $\sin^2\left((2\repnum+1)\frac{\rotanglesymbol}{2}\right)$.
+    Using $\sinof{3\frac{\rotanglesymbol}{2}}=\sqrt{\acceptanceprob}\left(3-4\acceptanceprob\right)$ the expected costs are
+    \begin{align*}
+        c(0) = \frac{1}{\acceptanceprob}
+        \quad,\quad
+        c(1) = \frac{3}{\acceptanceprob\left(3-4\acceptanceprob\right)^2} \, ,
+    \end{align*}
+    and a single Grover operator reduces the expected cost if and only if $\left(3-4\acceptanceprob\right)^2>3$, i.e. $\acceptanceprob<\frac{3-\sqrt{3}}{4}\approx0.317$.
+    For the toy accounting system this is the case if and only if
+    \begin{align*}
+        \canparam < \canparamof{\mathrm{critical}} = \lnof{\frac{5-2\sqrt{3}}{3}} \approx -0.67 \, .
+    \end{align*}
+\end{example}

@@ -1,0 +1,110 @@
+\section{Preliminaries}\label{sec:preliminaries}
+
+\subsection{Tensor network notation}
+
+We use the tensor network notation of \cite{goessmann_tensor_2026}.
+Tensors are multi-linear arrays, whose modes are labeled by variables, which we denote in brackets as $\hypercorewith$.
+In this work all variables are Boolean, i.e. take values in $[2]=\{0,1\}$, and we abbreviate tuples of $\catorder$ variables by $\shortcatvariables$ with states $\shortcatindicesin$.
+The one-hot encodings of states are denoted by $\onehotmapofat{\shortcatindices}{\shortcatvariables}$, and for single variables we write
+\begin{align*}
+    \fbasisat{\catvariable}=\coloredmatrixof{1 \\ 0}{\catvariable}
+    \quad,\quad
+    \tbasisat{\catvariable}=\coloredmatrixof{0 \\ 1}{\catvariable}
+    \quad,\quad
+    \onesat{\catvariable}=\coloredmatrixof{1 \\ 1}{\catvariable} \, .
+\end{align*}
+Contractions of tensor networks are denoted by angle brackets, where the variables left open are specified in further brackets, for example $\contractionof{\hypercoreat{\catvariableof{0},\catvariableof{1}},\sechypercoreat{\catvariableof{1},\catvariableof{2}}}{\catvariableof{0},\catvariableof{2}}$ is the matrix product.
+When no variables are left open, the contraction is a scalar, which we denote by $\contraction{\cdot}$.
+For a tensor network with non-negative coordinates and non-vanishing contraction, the normalization
+\begin{align*}
+    \normalizationof{\hypercoreat{\shortcatvariables,\headvariables}}{\shortcatvariables}
+    = \frac{1}{\contraction{\hypercoreat{\shortcatvariables,\headvariables}}} \contractionof{\hypercoreat{\shortcatvariables,\headvariables}}{\shortcatvariables}
+\end{align*}
+is a probability distribution.
+
+To any function $\sstat:[2]^{\catorder}\rightarrow[2]^{\seldim}$ we define its \emph{basis encoding}
+\begin{align*}
+    \bencodingofat{\sstat}{\headvariables,\shortcatvariables}
+    = \sum_{\shortcatindices\in[2]^{\catorder}} \onehotmapofat{\sstat(\shortcatindices)}{\headvariables} \otimes \onehotmapofat{\shortcatindices}{\shortcatvariables}\, .
+\end{align*}
+Basis encodings are directed tensors, that is contracting them with $\onesat{\headvariables}$ results in the trivial tensor $\onesat{\shortcatvariables}$.
+They are the deterministic conditional probability tensors in the language of graphical models, and their contraction with other tensors performs function evaluation \cite{goessmann_tensor_2026}.
+
+\subsection{\ComputationActivationNetworks{}}
+
+\ComputationActivationNetworks{} (\CompActNets{}) are tensor networks representing logical, probabilistic and neural models \cite{goessmann_tensor_2026}.
+They consist of a computation network, which encodes a Boolean statistic, and an activation network, which is a tensor network on the computed variables.
+
+\begin{definition}[\ComputationActivationNetwork{} (\CompActNet{})]
+    \label{def:compActNets}
+    Let there be a function $\sstat : [2]^{\catorder} \allowbreak \rightarrow [2]^{\seldim}$ and a hypergraph $\graph=(\nodes,\edges)$ with nodes $\nodes=[\seldim]\cup\nodes^{\mathrm{hid}}$.
+    We define the by $\sstat$ computable and by $\graph$ activated family of distributions by
+    \begin{align*}
+        \realizabledistsof{\sstat,\graph}
+        = \left\{ \normalizationof{\bencodingofat{\sstat}{\headvariables,\shortcatvariables},\acttensorat{\headvariables,\decvariableof{\nodes^{\mathrm{hid}}}}
+        }{\shortcatvariables}
+              \wcols \acttensorat{\headvariables,\decvariableof{\nodes^{\mathrm{hid}}}} \in \tnsetof{\graph} \right\} \, ,
+    \end{align*}
+    where $\tnsetof{\graph}$ denotes the set of tensor networks $\acttensor=\{\acttensorofat{\edge}{\catvariableof{\edge}}\wcols\edgein\}$ of non-negative tensors on the hyperedges of $\graph$, with variables $\headvariableof{\node}$ for $\node\in[\seldim]$ and hidden variables $\decvariableof{\node}$ for $\node\in\nodes^{\mathrm{hid}}$.
+    We refer to any member $\probat{\shortcatvariables}\in\realizabledistsof{\sstat,\graph}$ as a \emph{\CompActNet{}}, to $\bencsstatwith$ as its \emph{computation network} and to $\acttensor$ as its \emph{activation network}.
+    We denote the partition function of the \CompActNet{} by
+    \begin{align*}
+        \partitionfunction
+        = \contraction{\bencodingofat{\sstat}{\headvariables,\shortcatvariables},\acttensorat{\headvariables,\decvariableof{\nodes^{\mathrm{hid}}}}} \, .
+    \end{align*}
+\end{definition}
+
+Two cases of activation networks will be of particular interest (see \figref{fig:canElementaryAugmentation} and \figref{fig:canTTAugmentation} in \secref{sec:activationCircuits}).
+\begin{itemize}
+    \item \textbf{Elementary activation:} The hypergraph consists of the singletons $\edges=\{\{\selindex\}\wcols\selindexin\}$ and $\nodes^{\mathrm{hid}}=\varnothing$.
+    Choosing $\acttensorofat{\selindex}{\headvariableof{\selindex}}=\coloredmatrixof{1 \\ \expof{\canparamat{\indexedselvariable}}}{\headvariableof{\selindex}}$ results in exponential families with sufficient statistic $\sstat$ and canonical parameter $\canparam$, such as Markov Logic Networks.
+    Choosing $\acttensorofat{\selindex}{\headvariableof{\selindex}}=\tbasisat{\headvariableof{\selindex}}$ instead enforces the formula $\sstatcoordinateof{\selindex}$ as a hard logical constraint.
+    \item \textbf{Tensor train activation:} The activation network is a tensor train on the variables $\headvariables$, where the virtual legs are hidden variables $\decvariableof{\nodes^{\mathrm{hid}}}$.
+\end{itemize}
+
+Sampling from \CompActNets{} is a central inference task, since samples can be used for forward inference, i.e. the estimation of marginal probabilities, and as subroutines of parameter estimation and variational inference \cite{goessmann_tensor_2026}.
+Since \CompActNets{} generalize Markov Logic Networks and in particular include the uniform distribution on the models of propositional formulas, exact sampling is in general hard, already deciding whether $\partitionfunction>0$ is $\mathrm{NP}$-complete.
+
+\subsection{Quantum circuits as tensor networks}
+
+By the axioms of quantum mechanics, quantum circuits are tensor networks.
+Each qubit is represented by Boolean variables, where we distinguish the incoming variable $\catvariable^{\insymbol}$ and the outgoing variable $\catvariable^{\outsymbol}$ of a gate acting on the qubit.
+Quantum gates are unitary tensors with incoming and outgoing variables.
+We use the Pauli-X, the Pauli-Z and the Hadamard gates
+\begin{gather*}
+    \paulixat{\catvariable^{\insymbol},\catvariable^{\outsymbol}} = \coloredmatrixof{0 & 1 \\ 1 & 0}{\catvariable^{\insymbol},\catvariable^{\outsymbol}}
+    \quad,\quad
+    \paulizat{\catvariable^{\insymbol},\catvariable^{\outsymbol}} = \coloredmatrixof{1 & 0 \\ 0 & -1}{\catvariable^{\insymbol},\catvariable^{\outsymbol}}
+    \quad,\\
+    \hgateat{\catvariable^{\insymbol},\catvariable^{\outsymbol}} = \frac{1}{\sqrt{2}}\coloredmatrixof{1 & 1 \\ 1 & -1}{\catvariable^{\insymbol},\catvariable^{\outsymbol}}
+\end{gather*}
+and the rotations around the $Y$-axis of the Bloch sphere by an angle $\rotanglesymbol\in\rr$
+\begin{align*}
+    \yrotationofat{\rotanglesymbol}{\catvariable^{\insymbol},\catvariable^{\outsymbol}}
+    = \coloredmatrixof{\cosof{\rotanglesymbol/2} & -\sinof{\rotanglesymbol/2} \\ \sinof{\rotanglesymbol/2} & \cosof{\rotanglesymbol/2}}{\catvariable^{\insymbol},\catvariable^{\outsymbol}} \, .
+\end{align*}
+A circuit is the contraction of its gates with the initial state, where only the last outgoing variable of each qubit is left open.
+The resulting tensor $\qstatewith$ is the prepared quantum state.
+
+The measurement of all qubits in the computational basis produces outcomes $\shortcatindices$ with probability $\absof{\qstateat{\indexedshortcatvariables}}^2$.
+Measuring only a subset of qubits, or ignoring the outcomes of the others, results in the marginal distribution, which in tensor network notation is the contraction of the coordinatewise squared state leaving the measured variables open.
+We are thus interested in quantum states with real and non-negative amplitudes, whose coordinatewise square is a given distribution.
+
+\begin{definition}[Q-sample \cite{aharonov_adiabatic_2003,low_quantum_2014}]
+    Given a probability distribution $\probwith$ its q-sample is the quantum state
+    \begin{align*}
+        \qstateofat{\probtensor}{\shortcatvariables}
+        = \sum_{\shortcatindicesin} \sqrt{\probat{\indexedshortcatvariables}} \cdot \onehotmapofat{\shortcatindices}{\shortcatvariables} \, .
+    \end{align*}
+\end{definition}
+
+The simplest example is the q-sample of the uniform distribution
+\begin{align*}
+    \qstateofat{\frac{1}{2^{\catorder}}\onesat{\shortcatvariables}}{\shortcatvariables}
+    = \frac{1}{\sqrt{2^{\catorder}}} \onesat{\shortcatvariables}
+    = \contractionof{\{\fbasisat{\ccatvariableof{\catenumerator}{\insymbol}},\hgateat{\ccatvariableof{\catenumerator}{\insymbol},\catvariableof{\catenumerator}} \wcols \catenumeratorin\}}{\shortcatvariables} \, ,
+\end{align*}
+which is prepared by Hadamard gates acting on the ground state.
+
+To count resources, we use the gate set of single qubit gates and $\mathrm{CNOT}$ gates and refer to the number of gates of a circuit as its \emph{gate count}.
+We further use multiple controlled $\mathrm{NOT}$ gates (see \exaref{exa:mcnotBenc}), where a gate with $k$ control qubits can be realized by $\mathcal{O}(k)$ elementary gates using one additional working qubit \cite{barenco_elementary_1995}, and uniformly controlled rotations with $k$ control qubits, which can be realized by $2^{k}$ $\mathrm{CNOT}$ gates and $2^k$ single qubit rotations \cite{mottonen_transformation_2005}.

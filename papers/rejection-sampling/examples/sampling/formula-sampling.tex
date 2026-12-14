@@ -1,0 +1,125 @@
+\begin{example}[Sample a model of a propositional formula]
+
+    Consider the task of sampling from the models of a propositional formula $\formulawith$, which can be expressed as a \ComputationActivationNetwork{} as
+    \begin{align*}
+        \frac{1}{\contraction{\formula}} \cdot \formulawith
+        = \frac{1}{\contraction{\formula}} \cdot \contractionof{\bencodingofat{\formula}{\headvariable,\shortcatvariables},\tbasisat{\headvariable}}{\shortcatvariables} \, .
+    \end{align*}
+
+    Here the activation enforces the hard constraint $\headvariable=1$, and instead of an activation circuit we can directly use $\headvariable$ as the ancilla variable:
+    The distribution $\frac{1}{2^{\catorder}} \cdot \bencodingofat{\formula}{\headvariable,\shortcatvariables}$ is an ancilla augmentation of $\frac{1}{\contraction{\formula}} \cdot \formulawith$, whose q-sample is prepared by Hadamard gates on the input qubits followed by the \computationCircuit{} $\qcbencodingof{\formula}$ acting on the ground state.
+    The acceptance probability is the fraction of models among all states
+    \begin{align*}
+        \acceptanceprob
+        = \frac{1}{2^{\catorder}} \cdot \contraction{\bencodingofat{\formula}{\headvariable=1,\shortcatvariables}}
+        = \frac{\contraction{\formula}}{2^{\catorder}}
+    \end{align*}
+    and, when the number of models $\contraction{\formula}$ is known, the number of Grover operators is
+    \begin{align*}
+        \repnumof{\optsymbol}
+        = \left\lfloor \frac{\pi}{4 \arcsin\left(\sqrt{\contraction{\formula}/2^{\catorder}}\right)} \right\rfloor \, .
+    \end{align*}
+    Since $\formula$ is a single statistic, the reflection $\reflectionof{\goodstatesymbol}$ is a Pauli-Z gate on the qubit $\headvariable$.
+    By \lemref{lem:exactness} the accepted samples are uniformly distributed among the models of $\formula$.
+    In practice, the number of models is unknown, and the exponential search of \theref{the:endToEnd} is the quantum search algorithm for models of $\formula$ \cite{boyer_tight_1998}, with an expected number of $\mathcal{O}\left(\sqrt{2^{\catorder}/\contraction{\formula}}\right)$ \computationCircuits{}.
+    By \theref{the:quantumPolynomialSparsity}, the gate count of each \computationCircuit{} is linear in the size of an MPRM expansion of $\formula$, or more generally of a syntactic decomposition of $\formula$ into connectives (\corref{cor:sparseComputationCircuit}).
+    The example of a single rotation is sketched in \figref{fig:formulaAmplificationCircuit}.
+
+    \begin{figure}
+
+        \stantikzpic{
+
+            \drawsmalltensor{0}{9}{$\fbasis$}
+            \draw (1,9) -- (4,9);
+            \drawhblock{5.5}{9}{1.5}{$\qcbencodingof{\exformula}$}
+            \draw (5,6) -- (5,8);
+            \drawvariabledot{5}{6}
+            \draw (6,2) -- (6,8);
+            \drawvariabledot{6}{2}
+
+
+            \draw[dashed] (7.5,12) -- (7.5,-1) node[below] {\corelabelsize $\qstateofat{0}{\headvariable,\shortcatvariables}$};
+            \drawtextnode{9}{11}{\corelabelsize $\reflectionof{\goodstatesymbol}$}
+            \draw[dashed] (10.5,11) -- (10.5,0.5);
+            \drawtextnode{19.5}{11}{\corelabelsize $\reflectionof{0}$}
+
+            \draw[dashed] (28.5,12) -- (28.5,-1) node[below] {\corelabelsize $\qstateofat{1}{\headvariable,\shortcatvariables}$};
+
+            \draw (7,9) -- (8,9);
+            \draw (8,8) rectangle (10,10);
+            \drawsmalltensor{9}{9}{\corelabelsize $\paulizsymbol$}
+
+            \begin{scope}[shift={(7,0)}]
+                \draw (3,9) -- (4,9);
+                \drawhblock{5.5}{9}{1.5}{$\qcbencodingof{\exformula}$}
+                \draw (5,6) -- (5,8);
+                \drawvariabledot{5}{6}
+                \draw (6,2) -- (6,8);
+                \drawvariabledot{6}{2}
+
+                \draw (7,9) -- (8.5,9);
+                \drawsmalltensor{9.5}{9}{$\paulixsymbol$}
+                \draw (10.5,9) -- (11.5,9);
+                \drawsmalltensor{12.5}{9}{$\paulizsymbol$}
+                \draw (13.5,9) -- (14.5,9);
+                \drawsmalltensor{15.5}{9}{$\paulixsymbol$}
+
+                \draw (12,6) -- (12,8);
+                \drawvariabledot{12}{6}
+                \draw (13,2) -- (13,8);
+                \drawvariabledot{13}{2}
+
+                \drawsmalltensor{7.5}{6}{$\hgate$}
+                \draw (8.5,6) -- (9.5,6);
+                \drawsmalltensor{10.5}{6}{$\paulixsymbol$}
+                \draw (11.5,6) -- (13.5,6);
+                \drawsmalltensor{14.5}{6}{$\paulixsymbol$}
+                \draw (15.5,6) -- (16.5,6);
+                \drawsmalltensor{17.5}{6}{$\hgate$}
+                \draw (18.5,6) -- (23,6);
+
+                \drawsmalltensor{7.5}{2}{$\hgate$}
+                \draw (8.5,2) -- (9.5,2);
+                \drawsmalltensor{10.5}{2}{$\paulixsymbol$}
+                \draw (11.5,2) -- (13.5,2);
+                \drawsmalltensor{14.5}{2}{$\paulixsymbol$}
+                \draw (15.5,2) -- (16.5,2);
+                \drawsmalltensor{17.5}{2}{$\hgate$}
+                \draw (18.5,2) -- (23,2);
+
+            \end{scope}
+
+            \begin{scope}[shift={(21,0)}]
+                \draw (2.5,9) -- (4,9);
+                \drawhblock{5.5}{9}{1.5}{$\qcbencodingof{\exformula}$}
+                \draw (7,9) -- (9,9);
+
+                \draw (5,6) -- (5,8);
+                \drawvariabledot{5}{6}
+                \draw (6,2) -- (6,8);
+                \drawvariabledot{6}{2}
+
+            \end{scope}
+
+            \drawsmalltensor{0}{6}{$\fbasis$}
+            \draw (1,6) -- (2,6);
+            \drawsmalltensor{3}{6}{$\hgate$}
+            \draw (4,6) -- (13.5,6);
+
+            \drawsmalltensor{0}{2}{$\fbasis$}
+            \draw (1,2) -- (2,2);
+            \drawsmalltensor{3}{2}{$\hgate$}
+            \draw (4,2) -- (13.5,2);
+
+            \drawtextnode{-3}{9}{\corelabelsize $\headvariable$}
+            \draw[dashed] (-2,7.5) -- (30.5,7.5);
+            \drawtextnode{-3}{4}{\corelabelsize $\shortcatvariables$}
+            \drawtextnode{0}{4.5}{\corelabelsize $\vdots$}
+
+        }
+        \caption{Amplitude amplifying circuit for the ancilla augmentation of a function $\exformula$, for $\repnum=1$ repetitions.
+        The initial state $\qstateofat{0}{\headvariable,\shortcatvariables}$ is the q-sample of the by $\headvariable$ augmented uniform distribution among the models of $\exformula$, and prepared by Hadamard gates and the \computationCircuit{} $\qcbencodingof{\exformula}$ acting on the ground state.
+        The amplification is then done by the Grover operator, which consists in the reflection $\reflectionof{\goodstatesymbol}$ across the state $\qstateofat{\goodstatesymbol}{\headvariable,\shortcatvariables}$ followed by a reflection $\reflectionof{0}$ across the state $\qstateofat{0}{\headvariable,\shortcatvariables}$.}
+        \label{fig:formulaAmplificationCircuit}
+    \end{figure}
+\end{example}

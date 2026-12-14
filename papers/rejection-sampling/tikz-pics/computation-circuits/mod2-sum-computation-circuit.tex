@@ -1,0 +1,129 @@
+\stantikzpic{
+    \begin{scope}[xscale=0.9]
+
+    \draw (5,4) -- (5,8);
+    \drawvariabledot{5}{4}
+    \draw (6,1) -- (6,8);
+    \drawvariabledot{6}{1}
+
+    \draw (9,4) -- (9,8);
+    \drawvariabledot{9}{4}
+    \draw (10,1) -- (10,8);
+    \drawvariabledot{10}{1}
+
+    \drawhwire{2}{9}{$\headvariable^{\insymbol}$}
+    \drawhblock{5.5}{9}{1.5}{$\qcbencodingof{\exformula}$}
+    \draw (7,9) -- (8,9);
+    \drawhblock{9.5}{9}{1.5}{$\qcbencodingof{\secexformula}$}
+    \drawhwire{11}{9}{$\headvariable^{\outsymbol}$}
+
+    \draw (2,4) -- (13,4);
+
+    \drawtextnode{3}{2.5}{\colorlabelsize $\shortcatvariables$}
+
+    \drawtextnode{8}{2.75}{$\vdots$}
+    \drawtextnode{12}{2.5}{\colorlabelsize $\shortcatvariables$}
+
+    \draw (2,1) -- (13,1);
+
+    \drawtextnode{14.5}{5}{${=}$}
+
+    \begin{scope}[shift={(14,0)}]
+
+        \drawrdwire{4}{9}{$\headvariable^{\insymbol}$}
+
+        \drawhblock{5.5}{9}{1.5}{$\bencodingof{\oplus}$}
+        \draw[->-] (7,9) -- (8,9);
+        \drawhblock{9.5}{9}{1.5}{$\bencodingof{\oplus}$}
+
+        \draw[->-] (5.5,7) -- (5.5,8) node[midway,right] {\colorlabelsize $\headvariable$};
+        \drawhblock{5.5}{6}{1.5}{$\bencodingof{\exformula}$}
+        \draw[->-] (9.5,7) -- (9.5,8) node[midway,right] {\colorlabelsize $\headvariable$};
+        \drawhblock{9.5}{6}{1.5}{$\bencodingof{\secexformula}$}
+
+        \drawrdwire{13}{9}{$\headvariable^{\outsymbol}$}
+
+        \draw[->-] (5,4) -- (5,5);
+        \drawvariabledot{5}{4}
+        \draw[->-] (6,1) -- (6,5);
+        \drawvariabledot{6}{1}
+
+        \draw[->-] (9,4) -- (9,5);
+        \drawvariabledot{9}{4}
+        \draw[->-] (10,1) -- (10,5);
+        \drawvariabledot{10}{1}
+
+        \draw (2,4) -- (13,4);
+
+        \drawtextnode{3}{2.5}{\colorlabelsize $\shortcatvariables$}
+
+        \drawtextnode{7}{2.75}{$\vdots$}
+        \drawtextnode{12}{2.5}{\colorlabelsize $\shortcatvariables$}
+
+        \draw (2,1) -- (13,1);
+
+    \end{scope}
+
+    \drawtextnode{28}{5}{${=}$}
+
+    \begin{scope}[shift={(27,-1.5)}]
+
+        \draw[->-] (2,12) -- (6,12) node[midway,above] {\colorlabelsize $\headvariable^{\insymbol}$};
+        \draw[->-] (9,12) -- (13,12) node[midway,above] {\colorlabelsize $\headvariable^{\outsymbol}$};
+
+        \drawhblock{7.5}{12}{1.5}{$\bencodingof{\oplus}$}
+        \draw[->-] (7.5,10) -- (7.5,11);
+        \drawhblock{7.5}{9}{3.5}{$\bencodingof{\oplus}$}
+
+        \draw[->-] (5.5,7) -- (5.5,8);
+        \drawhblock{5.5}{6}{1.5}{$\bencodingof{\exformula}$}
+        \draw[->-] (9.5,7) -- (9.5,8);
+        \drawhblock{9.5}{6}{1.5}{$\bencodingof{\secexformula}$}
+
+        \draw[->-] (5,4) -- (5,5);
+        \drawvariabledot{5}{4}
+        \draw[->-] (6,1) -- (6,5);
+        \drawvariabledot{6}{1}
+
+        \draw[->-] (9,4) -- (9,5);
+        \drawvariabledot{9}{4}
+        \draw[->-] (10,1) -- (10,5);
+        \drawvariabledot{10}{1}
+
+        \draw (2,4) -- (13,4);
+
+        \drawtextnode{3}{2.5}{\colorlabelsize $\shortcatvariables$}
+
+        \drawtextnode{7}{2.75}{$\vdots$}
+        \drawtextnode{12}{2.5}{\colorlabelsize $\shortcatvariables$}
+
+        \draw (2,1) -- (13,1);
+
+    \end{scope}
+
+    \drawtextnode{41}{5}{${=}$}
+
+    \begin{scope}[shift={(40,0)}]
+
+        \draw (5,4) -- (5,8);
+        \drawvariabledot{5}{4}
+        \draw (6,1) -- (6,8);
+        \drawvariabledot{6}{1}
+
+        \drawhwire{2}{9}{$\headvariable^{\insymbol}$}
+        \drawhblock{5.5}{9}{1.5}{$\qcbencodingof{\exformula\oplus\secexformula}$}
+        \drawhwire{7}{9}{$\headvariable^{\outsymbol}$}
+
+        \draw (2,4) -- (9,4);
+
+        \drawtextnode{3}{2.5}{\colorlabelsize $\shortcatvariables$}
+
+        \drawtextnode{4}{2.75}{$\vdots$}
+        \drawtextnode{8}{2.5}{\colorlabelsize $\shortcatvariables$}
+
+        \draw (2,1) -- (9,1);
+
+    \end{scope}
+
+    \end{scope}
+}

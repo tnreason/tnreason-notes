@@ -1,0 +1,120 @@
+\section{Quantum rejection sampling and end-to-end resources}\label{sec:sampling}
+
+Measuring the state prepared by $\canunitary$ and post-selecting on the ancilla qubits is a quantum implementation of rejection sampling, which needs $\frac{1}{\acceptanceprob}$ repetitions in expectation.
+We now amplify the acceptance probability by amplitude amplification \cite{grover_fast_1996,brassard_quantum_2002}, as has been proposed for rejection sampling in \cite{ozols_quantum_2013,low_quantum_2014}, and derive the resulting end-to-end resources.
+
+\subsection{Amplitude amplification of the acceptance}
+
+Let $\unitarysymbol$ be any circuit on qubits $\shortcatvariables$, $\avariables$ and further qubits, which acting on the ground state prepares a state $\qstateof{0}$, whose measurement distribution is an ancilla augmentation of $\probwith$ with acceptance probability $\acceptanceprob\in(0,1)$.
+We decompose
+\begin{align*}
+    \qstateof{0}
+    = \sinof{\frac{\rotanglesymbol}{2}} \qstateof{\goodstatesymbol}
+    + \cosof{\frac{\rotanglesymbol}{2}} \qstateof{\badstatesymbol}
+    \quad\text{where}\quad
+    \sinof{\frac{\rotanglesymbol}{2}} = \sqrt{\acceptanceprob} \, ,
+\end{align*}
+$\qstateof{\goodstatesymbol}$ is the normalized projection of $\qstateof{0}$ onto the states with $\avariables=\onetuple{[\seldim]}$ and $\qstateof{\badstatesymbol}$ the normalized projection onto its orthogonal complement.
+We further define the reflections
+\begin{align*}
+    \reflectionof{\goodstatesymbol}
+    = \identity - 2 \cdot \onehotmapofat{\onetuple{[\seldim]}}{\cavariableof{[\seldim]}{\insymbol}} \otimes \onehotmapofat{\onetuple{[\seldim]}}{\cavariableof{[\seldim]}{\outsymbol}} \otimes \identity
+    \quad,\quad
+    \reflectionof{0}
+    = \identity - 2 \cdot \onehotmapof{0}\otimes\onehotmapof{0} \, ,
+\end{align*}
+where $\reflectionof{\goodstatesymbol}$ flips the sign of the states with all ancilla qubits in state $1$ and $\reflectionof{0}$ the sign of the ground state of all qubits.
+The \emph{Grover operator} is
+\begin{align*}
+    \groversymbol = - \unitarysymbol \, \reflectionof{0} \, \unitarysymbol^{\dagger} \, \reflectionof{\goodstatesymbol} \, .
+\end{align*}
+
+\begin{lemma}[\cite{brassard_quantum_2002}]
+    \label{lem:groverRotation}
+    For any $\repnum\in\nn$ we have
+    \begin{align*}
+        \groverof{\repnum} \qstateof{0}
+        = \sinof{\left(\frac{1}{2}+\repnum\right)\rotanglesymbol} \qstateof{\goodstatesymbol}
+        + \cosof{\left(\frac{1}{2}+\repnum\right)\rotanglesymbol} \qstateof{\badstatesymbol} \, .
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    The plane spanned by $\qstateof{\goodstatesymbol}$ and $\qstateof{\badstatesymbol}$ is invariant under $\groversymbol$, which acts on it as the composition of the reflections at the axis of $\qstateof{\badstatesymbol}$ and at the axis of $\qstateof{0}$, i.e. as a rotation by the angle $\rotanglesymbol$ (see \figref{fig:rotationSketch}).
+\end{proof}
+
+\begin{figure}[t]
+    \input{tikz-pics/sampling/rotation-sketch}
+    \caption{The Grover operator as a rotation by the angle $\rotanglesymbol$ in the plane spanned by $\qstateof{\goodstatesymbol}$ and $\qstateof{\badstatesymbol}$.}
+    \label{fig:rotationSketch}
+\end{figure}
+
+The crucial property for sampling is, that amplitude amplification does not distort the distribution of the accepted samples.
+
+\begin{lemma}[Exactness]
+    \label{lem:exactness}
+    For any $\repnum\in\nn$, the measurement distribution of $\groverof{\repnum}\qstateof{0}$ conditioned on $\avariables=\onetuple{[\seldim]}$ has the marginal $\probwith$.
+\end{lemma}
+\begin{proof}
+    By \lemref{lem:groverRotation}, the projection of $\groverof{\repnum}\qstateof{0}$ onto the states with $\avariables=\onetuple{[\seldim]}$ is proportional to $\qstateof{\goodstatesymbol}$, which is proportional to the projection of $\qstateof{0}$.
+    Thus the conditioned measurement distribution coincides with that of $\qstateof{0}$, which is by assumption $\probwith$ after marginalization.
+\end{proof}
+
+The reflections are realized by simple circuits:
+$\reflectionof{\goodstatesymbol}$ is a multiple controlled Pauli-Z gate on the $\seldim$ ancilla qubits and $\reflectionof{0}$ is a multiple controlled Pauli-Z gate on all qubits conjugated by Pauli-X gates.
+For $\qubitnum$ qubits a Grover operator therefore consists of an application of $\unitarysymbol$, an application of $\unitarysymbol^{\dagger}$ and $\mathcal{O}(\qubitnum)$ further gates.
+
+\subsection{End-to-end resources}
+
+We now state our main result, which combines the sparse \computationCircuits{}, the ancilla augmentation of the activation network and amplitude amplification.
+For the circuit $\canunitary$ of \theref{the:canQSample} we consider the following sampling algorithms.
+\begin{itemize}
+    \item \textbf{Known acceptance probability:} Set $\repnumof{\optsymbol}=\left\lfloor\frac{\pi}{2\rotanglesymbol}\right\rfloor=\left\lfloor\frac{\pi}{4\arcsin\left(\sqrt{\acceptanceprob}\right)}\right\rfloor$.
+    Repeat preparing $\groverof{\repnumof{\optsymbol}}\canunitary\onehotmapof{0}$ and measuring, until all ancilla qubits are measured in state $1$, and output the measured state of $\shortcatvariables$.
+    \item \textbf{Unknown acceptance probability:} Run the exponential search algorithm of \cite{boyer_tight_1998,brassard_quantum_2002}, which iterates the above with randomly chosen numbers of Grover operators below an exponentially increasing bound, until all ancilla qubits are measured in state $1$, and output the measured state of $\shortcatvariables$.
+\end{itemize}
+
+\begin{theorem}[End-to-end resources]
+    \label{the:endToEnd}
+    Let $\probwith\in\realizabledistsof{\sstat,\graph}$ be a \CompActNet{}, where the statistic $\sstat$ is the composition function of a circuit $\graph_{\sstat}$ with MPRM expansions of its hyperedge functions, and let $\acceptanceprob$ be given by \eqref{eq:canAcceptanceProb}.
+    Both algorithms above output exact samples from $\probwith$, act on $\qubitnum+1$ qubits with
+    \begin{align*}
+        \qubitnum = \catorder + \seldim + \cardof{\nodes^{\mathrm{int}}} + \hiddenqubits + \cardof{\edges}
+    \end{align*}
+    and need in expectation $\mathcal{O}\left(\frac{1}{\sqrt{\acceptanceprob}}\right)$ applications of $\canunitary$ and $\canunitary^{\dagger}$.
+    For known $\acceptanceprob$ the expected number of these applications is at most $\frac{\pi}{\sqrt{\acceptanceprob}}+2$.
+    The expected gate count per sample is in
+    \begin{align*}
+        \mathcal{O}\left(\frac{1}{\sqrt{\acceptanceprob}} \cdot \left(\catorder + \hiddenqubits + \rmsize(\graph_{\sstat}) + \sum_{\edgein} 2^{\edgequbitsof{\edge}} + \qubitnum\right)\right) \, .
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    By \theref{the:canQSample} the measurement distribution of $\canunitary\onehotmapof{0}$ is an ancilla augmentation of $\probwith$ with acceptance probability $\acceptanceprob$.
+    By \lemref{lem:exactness} every accepted sample is drawn from $\probwith$, independent of the number of applied Grover operators, which shows exactness of both algorithms.
+
+    If $\acceptanceprob$ is known, each repetition is accepted with probability at least $\max(1-\acceptanceprob,\acceptanceprob)\geq\frac{1}{2}$ \cite{brassard_quantum_2002}, and the expected number of repetitions is at most $2$.
+    Each repetition applies $\canunitary$ or $\canunitary^{\dagger}$ in total $2\repnumof{\optsymbol}+1$ times, and with $\arcsin(x)\geq x$ we have
+    \begin{align*}
+        2\repnumof{\optsymbol}+1 \leq \frac{\pi}{2\arcsin\left(\sqrt{\acceptanceprob}\right)} + 1 \leq \frac{\pi}{2\sqrt{\acceptanceprob}} + 1 \, .
+    \end{align*}
+    If $\acceptanceprob$ is unknown, the expected number of applications of $\canunitary$ and $\canunitary^{\dagger}$ in the exponential search is in $\mathcal{O}\left(\frac{1}{\sqrt{\acceptanceprob}}\right)$ \cite{boyer_tight_1998,brassard_quantum_2002}.
+
+    The number of qubits and the gate count follow from \eqref{eq:canUnitaryCost}, where each Grover operator contributes further $\mathcal{O}(\qubitnum)$ gates for the reflections.
+\end{proof}
+
+\subsection{Comparison with classical sampling}
+
+The ancilla augmented \CompActNet{} is a Bayesian network, from which a classical computer can sample by forward sampling:
+Draw $\shortcatindices$ and the hidden activation states uniformly at random, evaluate $\sstat(\shortcatindices)$ along the circuit $\graph_{\sstat}$, and accept with probability $\prod_{\edgein}\frac{\acttensorofat{\edge}{\sstat(\shortcatindices)_\edge,\decindexof{\edge}}}{\maxboundof{\edge}}$.
+This classical rejection sampling outputs exact samples from $\probwith$ and needs in expectation $\frac{1}{\acceptanceprob}$ repetitions, each with a number of operations in
+$\mathcal{O}(\catorder + \hiddenqubits + \rmsize(\graph_{\sstat}) + \sum_{\edgein} 2^{\edgequbitsof{\edge}})$.
+By \tabref{tab:analogons}, the circuit $\canunitary$ is a coherent version of one repetition, with the same scaling of resources.
+\theref{the:endToEnd} thus provides a quadratic speedup in the acceptance probability, while preserving the sparsity of the classical sampler.
+The circuit depth, i.e. the cost of a single repetition, increases by the factor $\mathcal{O}(\acceptanceprob^{-1/2})$, which requires fault-tolerant quantum computers for small $\acceptanceprob$.
+
+The acceptance probability is in general exponentially small in the number of variables.
+For example, when the activation network enforces a formula $\exformula$ as a hard constraint, $\acceptanceprob$ is the fraction $\frac{\contraction{\exformula}}{2^{\catorder}}$ of models among all states, and a polynomial time sampler would decide satisfiability.
+Since amplitude amplification is optimal for unstructured search \cite{bennett_strengths_1997}, we cannot expect an improvement beyond the quadratic speedup without exploiting further structure.
+
+Rejection sampling is the method of choice, when exact samples are required and when the distribution is multimodal, such that Markov chain Monte Carlo methods suffer from long mixing times.
+Quantum speedups of Markov chain Monte Carlo methods have been studied based on quantum walks \cite{szegedy_quantum_2004,somma_quantum_2008}, where the speedup is quadratic in the spectral gap of the Markov chain, and of Monte Carlo estimation based on amplitude estimation \cite{montanaro_quantum_2015}.
+These approaches are complementary to ours, since their efficiency depends on the mixing of a Markov chain, whereas ours depends on the acceptance probability.
