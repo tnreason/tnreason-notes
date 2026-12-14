@@ -42,13 +42,8 @@ Note that different indices can select the same coset, since generating sets are
 
 \subsection{Chain decomposition of a single condition}
 
-Each condition in \lemref{lem:cosetByConditions} is a statement on the value of the pairing function
-\begin{align*}
-    \pairingfunction \defcols \gengroup\times\gengroup \rightarrow \cyclicgroupof{\lcmdim}
-    \quad,\quad
-    \pairingfunction(\catindexof{[\catorder]},\selindexof{[\catorder]}) = \pairingof{\selindexof{[\catorder]}}{\catindexof{[\catorder]}} \, ,
-\end{align*}
-and its basis encoding $\bencodingofat{\pairingfunction}{\offsetvariableof{},\shortcatvariables,\selvariableof{[\catorder]}}$ has the coordinate $1$ if and only if the condition with offset $\offsetindexof{}$ is satisfied.
+Each condition in \lemref{lem:cosetByConditions} is a statement on the value of the pairing function $\pairingfunction$, where we understand the first argument as data and the second as selection.
+Its basis encoding $\bencodingofat{\pairingfunction}{\offsetvariableof{},\shortcatvariables,\selvariableof{[\catorder]}}$ has the coordinate $1$ if and only if the condition with offset $\offsetindexof{}$ is satisfied.
 The pairing is a sum of local terms, which we accumulate along a chain.
 We define for $\catenumeratorin$ the functions
 \begin{align*}

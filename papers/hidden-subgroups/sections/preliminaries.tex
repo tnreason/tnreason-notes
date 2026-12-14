@@ -43,13 +43,16 @@ Since any finite Abelian group is isomorphic to such a product, this is no restr
 Tensors $\hypercorewith$ are then group fields, i.e. functions $\gengroup\rightarrow\compnums$ \cite{goessmann_tensor_2026}.
 Subgroups $\gensubgroup\subset\gengroup$ and their cosets $\exgroupelement+\gensubgroup$ are encoded by the subset encodings $\onehotmapofat{\gensubgroup}{\shortcatvariables}$ and $\onehotmapofat{\exgroupelement+\gensubgroup}{\shortcatvariables}$, which we call subgroup and coset encodings.
 
-We denote by $\lcmdim$ the least common multiple of $\catdimof{0},\ldots,\catdimof{\catorder-1}$ and define the pairing
+We denote by $\lcmdim$ the least common multiple of $\catdimof{0},\ldots,\catdimof{\catorder-1}$ and define the pairing function
 \begin{align*}
+    \pairingfunction \defcols \gengroup\times\gengroup \rightarrow \cyclicgroupof{\lcmdim}
+    \quad,\quad
     \pairingof{\selindexof{[\catorder]}}{\catindexof{[\catorder]}}
     = \sum_{\catenumeratorin} \frac{\lcmdim}{\catdimof{\catenumerator}} \cdot \selindexof{\catenumerator} \cdot \catindexof{\catenumerator} \modspace \lcmdim
-    \quad \in \cyclicgroupof{\lcmdim} \, ,
+    \, ,
 \end{align*}
-which is well-defined since $\frac{\lcmdim}{\catdimof{\catenumerator}}$ is an integer and bilinear with respect to the group operations.
+which is well-defined since $\frac{\lcmdim}{\catdimof{\catenumerator}}$ is an integer and bilinear, i.e. a homomorphism in each argument when the other is fixed.
+We reserve the notation $\langle\cdot\rangle$ for contractions.
 The characters of $\gengroup$, i.e. the homomorphisms into the unit circle, are enumerated by $\selindexof{[\catorder]}\in\gengroup$ as
 \begin{align*}
     \characterofat{\selindexof{[\catorder]}}{\catindexof{[\catorder]}}
