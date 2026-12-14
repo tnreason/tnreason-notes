@@ -1,0 +1,302 @@
+% Signature glyphs from the NeSyCat.Logics second-version figures/symbolic-grammar.tex.
+% Only drawings bound by the syntax catalogue and their helpers are included.
+\newlength{\symbolicsignatureportdiameter}
+\setlength{\symbolicsignatureportdiameter}{1.8mm}
+\tikzset{
+  symbolic signature/.style={nesy diagram window,
+    x=1cm, y=1cm, line width=0.4pt, font=\small,
+    execute at begin picture={
+      \pgfmathsetmacro{\signaturehalfwidth}{(\nesywindowminwidth-2\nesywindowpadding)/(2cm)}
+      \pgfmathsetmacro{\signaturehalfheight}{(\nesywindowminheight-2\nesywindowpadding)/(2cm)}
+      % Keep horizontal strings and paired markers inside narrower cards.
+      \pgfmathsetmacro{\signatureinlineextent}{min(1.35,0.85*\signaturehalfwidth)}
+      \pgfmathsetmacro{\signaturepairoffset}{min(0.8,0.5*\signaturehalfwidth)}
+      \useasboundingbox (-\signaturehalfwidth,-\signaturehalfheight)
+        rectangle (\signaturehalfwidth,\signaturehalfheight);
+    }},
+  symbolic signature label/.style={font=\small, inner sep=0pt, outer sep=0pt},
+  symbolic signature wire label/.style={symbolic signature label, inner sep=2pt},
+  symbolic signature port/.style={circle, draw=black, fill=none,
+    line width=0.4pt, inner sep=0pt, outer sep=0pt,
+    minimum size=\symbolicsignatureportdiameter}
+}
+
+\newcommand{\symbolicsignatureglyph}[1]{%
+  \begin{tikzpicture}[symbolic signature]
+    \node[symbolic signature label] at (0,0) {${#1}$};
+  \end{tikzpicture}%
+}
+\newcommand{\symbolicsignaturewireglyph}[1]{%
+  \begin{tikzpicture}[symbolic signature]
+    \node[symbolic signature wire label] (signaturewireglyph) at (0,0) {$#1$};
+    \draw (0,-1.05) -- (signaturewireglyph.south);
+    \draw (signaturewireglyph.north) -- (0,1.26);
+  \end{tikzpicture}%
+}
+\newcommand{\symbolicimplicitsymbol}{\symbolicsignaturewireglyph{\mathtt{x}}}
+
+\newcommand{\symbolicvariablesymbol}{\symbolicsignatureglyph{\mathtt{x}}}
+\newcommand{\symbolicdomainsymbol}{\symbolicsignatureglyph{\mathtt{O}}}
+\newcommand{\symbolicspacesymbol}{\symbolicsignatureglyph{\mathtt{A}}}
+% Sort of the sequent formed by comparing two formulas (not a proof term).
+\newcommand{\nesysequentsymbol}{\mathtt{E}}
+\newcommand{\symbolicdomainidentitysymbol}{\symbolicsignaturewireglyph{\mathtt{O}}}
+\newcommand{\symbolicspaceidentitysymbol}{\symbolicsignaturewireglyph{\mathtt{A}}}
+\newcommand{\symboliccategoryidentitysymbol}{\symbolicsignaturewireglyph{\mathtt{C}}}
+
+% The identity effect carries its domain label on a plain line.
+\newcommand{\symbolicidentitymonadsymbol}{\symbolicsignatureinlineport[0]{}}
+
+% Stop the wire at the marker edges so it never shows through the fill.
+\newcommand{\symbolicdrawinlineport}[3]{%
+  \draw (-\signatureinlineextent,0) -- ({-(#1)},0);
+  \draw ({#1},0) -- (\signatureinlineextent,0);
+  \if\relax\detokenize{#2}\relax\else
+    \filldraw[draw=black,fill=black,fill opacity=#3] #2;
+  \fi
+  \node[symbolic signature label, anchor=north]
+    at ([yshift=-3pt]0,-0.13) {$\mathtt{O}$};
+}
+\newcommand{\symbolicsignatureinlineport}[2][0.13]{%
+  \begin{tikzpicture}[symbolic signature]
+    \symbolicdrawinlineport{#1}{#2}{0}%
+  \end{tikzpicture}%
+}
+\newcommand{\symbolicpaircaptions}[2]{%
+  \node[nesy window caption, anchor=south west]
+    at (-\signaturehalfwidth,-\signaturehalfheight) {$\mathtt{#1}$};
+  \node[nesy window caption, anchor=north east]
+    at (\signaturehalfwidth,\signaturehalfheight) {$\mathtt{#2}$};
+}
+\newcommand{\symbolicmonadpair}[4]{%
+  \begin{tikzpicture}[symbolic signature]
+    \foreach \y/\markeralpha in {-0.48/0,0.48/0.5} {
+      \begin{scope}[shift={(0,\y)}]
+        \symbolicdrawinlineport{#1}{#2}{\markeralpha}%
+      \end{scope}
+    }
+    \symbolicpaircaptions{#3}{#4}%
+  \end{tikzpicture}%
+}
+\newcommand{\symbolicsquaremonadsymbol}[2]{%
+  \symbolicmonadpair{0.13}{(-0.13,-0.13) rectangle (0.13,0.13)}{#1}{#2}%
+}
+\newcommand{\symbolictrianglemonadsymbol}[2]{%
+  % The horizontal wire meets the inscribed equilateral triangle at y=0.
+  \symbolicmonadpair{0.13/sqrt(3)}{%
+    (90:0.13) -- (210:0.13) -- (330:0.13) -- cycle}{#1}{#2}%
+}
+\newcommand{\symbolicdiamondmonadsymbol}[2]{%
+  \symbolicmonadpair{0.13}{(0,0.13) -- (0.13,0) -- (0,-0.13) -- (-0.13,0) -- cycle}{#1}{#2}%
+}
+\newcommand{\symbolicanymonadsymbol}{%
+  \symbolicsignatureinlineport{(0,0) circle (0.13)}%
+}
+
+% All port labels stay directly on their port axes, with the same vertical gap.
+% Indexed labels centre the letter; subscripts extend right without shifting it.
+\newcommand{\symbolicsignatureport}[4]{%
+  \node[symbolic signature port] (#1) at #2 {};
+  \node[symbolic signature label, #3=3pt of #1]
+    {$\mathtt{#4}$};
+}
+% Centre the letter on its wire/port axis. The subscript affects neither its
+% horizontal alignment nor the letter-to-port gap above or below a circle.
+\newcommand{\symbolicsignatureindexedvariable}[2]{%
+  \mathtt{#1}\smash{\rlap{${}_{\mathtt{#2}}$}}%
+}
+
+% Each resource input carries an inline x below its marker, without a mask.
+\newcommand{\symbolicsignatureresourceinput}{%
+  \node[symbolic signature wire label] (resourceinput)
+    at (0,-0.65) {$\mathtt{x}$};
+  \draw[black] (0,-1.05) -- (resourceinput.south);
+  \draw[black] (resourceinput.north) -- (0,-0.13);
+}
+% The left marker is unfilled; the right uses 50%-opaque black over the matte.
+\newcommand{\symbolicvariablepair}[3]{%
+  \begin{tikzpicture}[symbolic signature]
+    \foreach \x/\markeralpha in {-\signaturepairoffset/0,\signaturepairoffset/0.5} {
+      \begin{scope}[shift={(\x,0)}]
+        \symbolicsignatureresourceinput
+        \draw[black] (0,0.13) -- (0,1.05);
+        \filldraw[draw=black, fill=black, fill opacity=\markeralpha] #1;
+      \end{scope}
+    }
+    \symbolicpaircaptions{#2}{#3}%
+  \end{tikzpicture}%
+}
+\newcommand{\symbolicrelevantunrestricted}[2]{%
+  \symbolicvariablepair{(-0.13,-0.13) rectangle (0.13,0.13)}{#1}{#2}%
+}
+\newcommand{\symboliclinearaffine}[2]{%
+  \symbolicvariablepair{(0,0.13) -- (0.13,0) -- (0,-0.13) -- (-0.13,0) -- cycle}{#1}{#2}%
+}
+% Zero-use bindings retain their domain dependencies but no ordinary resource.
+% Match the other resource markers, with an unfilled circle on the string.
+\newcommand{\symbolicerasedsymbol}{%
+  \begin{tikzpicture}[symbolic signature]
+    \symbolicsignatureresourceinput
+    \draw[black] (0,0.13) -- (0,1.05);
+    \draw[black, fill=none] (0,0) circle (0.13);
+  \end{tikzpicture}%
+}
+
+\newcommand{\symboliccopydelete}[2]{%
+  \begin{tikzpicture}[symbolic signature]
+    \begin{scope}[shift={(-\signaturepairoffset,0)}]
+      % Leave both corner-label bands clear of the strings.
+      % Copy: one input below an unfilled downward triangle, two outputs above.
+      \symbolicsignatureresourceinput
+      \draw[black] (0,0.13) .. controls (-0.22,0.35) and (-0.22,0.7) .. (-0.22,1.05);
+      \draw[black] (0,0.13) .. controls (0.22,0.35) and (0.22,0.7) .. (0.22,1.05);
+      \filldraw[draw=black, fill=black, fill opacity=0]
+        (-0.13,0.13) -- (0.13,0.13) -- (0,-0.13) -- cycle;
+    \end{scope}
+    \begin{scope}[shift={(\signaturepairoffset,0)}]
+      % Delete: one input below a half-opaque black upward triangle, no output.
+      \symbolicsignatureresourceinput
+      \filldraw[draw=black, fill=black, fill opacity=0.5]
+        (0,0.13) -- (0.13,-0.13) -- (-0.13,-0.13) -- cycle;
+    \end{scope}
+    \symbolicpaircaptions{#1}{#2}%
+  \end{tikzpicture}%
+}
+
+% Nullary constructors share the no-input triangle. An empty third argument
+% centres one output; the domain constant retains its two output ports.
+\newcommand{\symbolicsignaturenullaryglyph}[3]{%
+  \if\relax\detokenize{#3}\relax
+    \symbolicsignatureport{constantOutput}{(0,0.55)}{above}{#2}
+    \draw (constantOutput.west) -- (-0.55,0.55) -- (0,-0.55)
+      -- (0.55,0.55) -- (constantOutput.east);
+  \else
+    \symbolicsignatureport{constantOutput1}{(-0.275,0.55)}{above}{#2}
+    \symbolicsignatureport{constantOutput2}{(0.275,0.55)}{above}{#3}
+    \draw (constantOutput1.west) -- (-0.55,0.55) -- (0,-0.55)
+      -- (0.55,0.55) -- (constantOutput2.east);
+    \draw (constantOutput1.east) -- (constantOutput2.west);
+  \fi
+  \node[symbolic signature label] at (0,{0.55/3}) {$#1$};
+}
+\newcommand{\symbolicsignatureconstantglyph}{%
+  \symbolicsignaturenullaryglyph{\mathtt{c}}
+    {\symbolicsignatureindexedvariable{O}{1}}
+    {\symbolicsignatureindexedvariable{O}{2}}%
+}
+\newcommand{\symbolicsignaturenullaryoperator}[2]{%
+  \begin{tikzpicture}[symbolic signature]
+    \begin{scope}[yshift=0.2cm]
+      \symbolicsignaturenullaryglyph{#1}{#2}{}%
+    \end{scope}
+  \end{tikzpicture}%
+}
+\newcommand{\symbolicaxiomsymbol}{%
+  \symbolicsignatureglyph{\upalpha}%
+}
+\newcommand{\symbolicunitsymbol}{%
+  \symbolicsignaturenullaryoperator{\mathtt{u}}{A}%
+}
+\newcommand{\symboliccategoryunitsymbol}{%
+  \symbolicsignaturenullaryoperator{\mathtt{u}}{C}%
+}
+\newcommand{\symbolicconstantsymbol}{%
+  \begin{tikzpicture}[symbolic signature]
+    \begin{scope}[yshift=0.2cm]
+      \symbolicsignatureconstantglyph
+    \end{scope}
+  \end{tikzpicture}%
+}
+
+% Shared square geometry: central glyph, two inputs, and one or two outputs.
+% An empty fifth argument centres the single output on the upper edge.
+\newcommand{\symbolicsignaturesquareoperator}[5]{%
+  \begin{tikzpicture}[symbolic signature]
+    \begin{scope}[yshift=0.2cm]
+      \symbolicsignatureport{squareInput1}{(-0.275,-0.55)}{below}{#2}
+      \symbolicsignatureport{squareInput2}{(0.275,-0.55)}{below}{#3}
+      % Stop the boundary at the port circles instead of drawing through them.
+      \if\relax\detokenize{#5}\relax
+        \symbolicsignatureport{squareOutput}{(0,0.55)}{above}{#4}
+        \draw (squareOutput.west) -- (-0.55,0.55) -- (-0.55,-0.55) -- (squareInput1.west);
+        \draw (squareOutput.east) -- (0.55,0.55) -- (0.55,-0.55) -- (squareInput2.east);
+      \else
+        \symbolicsignatureport{squareOutput1}{(-0.275,0.55)}{above}{#4}
+        \symbolicsignatureport{squareOutput2}{(0.275,0.55)}{above}{#5}
+        \draw (squareOutput1.west) -- (-0.55,0.55) -- (-0.55,-0.55) -- (squareInput1.west);
+        \draw (squareOutput1.east) -- (squareOutput2.west);
+        \draw (squareOutput2.east) -- (0.55,0.55) -- (0.55,-0.55) -- (squareInput2.east);
+      \fi
+      \draw (squareInput1.east) -- (squareInput2.west);
+      \node[symbolic signature label] at (0,0) {$#1$};
+    \end{scope}
+  \end{tikzpicture}%
+}
+\newcommand{\symbolicfunctionsymbol}{%
+  \symbolicsignaturesquareoperator{\mathtt{f}}
+    {\symbolicsignatureindexedvariable{O}{1}}
+    {\symbolicsignatureindexedvariable{O}{2}}
+    {\symbolicsignatureindexedvariable{O}{3}}
+    {\symbolicsignatureindexedvariable{O}{4}}%
+}
+\newcommand{\symbolicrulesymbol}{%
+  \symbolicsignatureglyph{\vcenter{\hbox{\rule{0.75cm}{0.9pt}}}\;\mathsf r}%
+}
+% Shared rhombus geometry: central glyph, left/right inputs, output label.
+\newcommand{\symbolicsignaturediamondoperator}[4]{%
+  \begin{tikzpicture}[symbolic signature]
+    \begin{scope}[yshift=0.2cm]
+      \symbolicsignatureport{diamondOutput}{(0,0.68)}{above}{#4}
+      \symbolicsignatureport{diamondInput1}{(-0.34,-0.34)}{below}{#2}
+      \symbolicsignatureport{diamondInput2}{(0.34,-0.34)}{below}{#3}
+      \draw (diamondOutput.225) -- (-0.68,0) -- (diamondInput1.135);
+      \draw (diamondInput1.315) -- (0,-0.68) -- (diamondInput2.225);
+      \draw (diamondInput2.45) -- (0.68,0) -- (diamondOutput.315);
+      \node[symbolic signature label] at (0,0) {$#1$};
+    \end{scope}
+  \end{tikzpicture}%
+}
+\newcommand{\symbolicrelationsymbol}{%
+  \symbolicsignaturediamondoperator{\mathtt{R}}
+    {\symbolicsignatureindexedvariable{O}{1}}
+    {\symbolicsignatureindexedvariable{O}{2}}{A}%
+}
+\newcommand{\symboliccomparisonsymbol}{%
+  \symbolicsignaturediamondoperator{\vdash}{A}{A}{A}%
+}
+
+
+\newcommand{\symbolicconnectivesymbol}{%
+  \symbolicsignaturesquareoperator{\otimes}{A}{A}{A}{}%
+}
+\newcommand{\symbolicfunctorsymbol}{%
+  \symbolicsignaturesquareoperator{\boxtimes}{C}{C}{C}{}%
+}
+\newcommand{\symbolicexponentialsymbol}{%
+  \symbolicsignaturediamondoperator{\rightarrow}{C}{C}{C}%
+}
+
+% Shared circular operator with a circular port and an optional empty label.
+\newcommand{\symbolicsignaturecircleoperator}[2]{%
+  \begin{tikzpicture}[symbolic signature]
+    \begin{scope}[yshift=0.2cm]
+      \symbolicsignatureport{circlePort}{(0,0.6)}{above}{#2}
+      % The main circle stops at its exact intersections with the port circle.
+      \pgfmathsetmacro{\signaturecircleportangle}{2*asin(\symbolicsignatureportdiameter/(4*0.6cm))}
+      \draw ({90+\signaturecircleportangle}:0.6)
+        arc[start angle={90+\signaturecircleportangle},
+          end angle={450-\signaturecircleportangle}, radius=0.6cm];
+      \node[symbolic signature label] at (0,0) {$#1$};
+    \end{scope}
+  \end{tikzpicture}%
+}
+\newcommand{\symbolicquantifiersymbol}{%
+  \symbolicsignaturecircleoperator{\mathtt{Q}}{O}%
+}
+
+\newcommand{\symbolicaggregatorsymbol}{%
+  \symbolicsignaturecircleoperator{\mathtt{G}}{O}%
+}
+\newcommand{\symboliclimitsymbol}{%
+  \symbolicsignaturecircleoperator{\mathtt{L}}{O}%
+}

@@ -1,0 +1,73 @@
+% Flat syntax renderers from the NeSyCat.Logics second-version figures/nesy-card-catalog.tex.
+% Load after nesy-semantic-rows (shared captions/styles) and nesy-syntax-glyphs.
+% Render a card or a whole row by level key. The caller chooses the row order.
+\newcommand{\nesysyntaxcard}[2]{%
+  \begingroup
+  \rmfamily
+  \setlength{\nesywindowminwidth}{\nesysignaturecardwidth}%
+  \setlength{\nesywindowminheight}{\nesysignaturegridheight}%
+  \edef\nesycardcolour{\nesylevelcolour{#1}}%
+  \expandafter\let\expandafter\nesycardcaption\csname nesysyntax@#1@#2@caption\endcsname
+  \expandafter\let\expandafter\nesycardsecondary\csname nesysyntax@#1@#2@secondary\endcsname
+  \ifx\nesycardsecondary\empty
+    \ifx\nesycardcaption\empty
+      \symboliccolouredentry{\nesycardcolour}{}{\csname nesysyntax@#1@#2@glyph\endcsname}%
+    \else
+      \symboliccolouredentry{\nesycardcolour}{\nesygridcaption{\nesycardcaption}}{\csname nesysyntax@#1@#2@glyph\endcsname}%
+    \fi
+  \else
+    \symboliccolouredentry{\nesycardcolour}{}{\csname nesysyntax@#1@#2@glyph\endcsname}%
+  \fi
+  \endgroup
+}
+
+% Size the compact grid in drawing coordinates; the final uniform fit enlarges
+% the glyphs as well as the cards. Leave room for the rotated row labels and
+% the column-shape legend inside the normal text block.
+\newcommand{\nesyfullpagesyntaxlayout}{%
+  \def\nesysyntaxzoom{1.2}%
+  \pgfmathsetlength{\nesywindowpadding}{\nesywindowpadding/\nesysyntaxzoom}%
+  \pgfmathsetlength{\nesydiagramgridwidth}{\linewidth/\nesysyntaxzoom-2*\nesywindowpadding-8pt}%
+  \pgfmathsetlength{\nesysignaturegridheight}{(\textheight/\nesysyntaxzoom-19pt-
+    \nesysyntaxlastrow*\nesysignaturegridrowgap)/(1+\nesysyntaxlastrow)}%
+  \tikzset{nesy window caption/.append style={font=\footnotesize},
+    symbolic signature label/.append style={font=\normalsize}}%
+}
+
+% Emit the selected rows top first, with gaps only between them.
+\newsavebox{\nesysyntaxoverviewbox}
+\ExplSyntaxOn
+\cs_new:Npn \nesysyntaxcolumncount { \clist_count:N \nesysyntaxcolumns }
+\cs_new:Npn \nesysyntaxshape #1 { \clist_item:Nn \nesyprismashapechoices {#1} }
+\cs_new:Npn \nesysyntaxrow #1 { \__nesy_syntax_cells:nn {#1}{1} }
+\cs_new:Npn \__nesy_syntax_cells:nn #1#2 {
+  \nesysyntaxcard{#1}{\clist_item:Nn \nesysyntaxcolumns {#2}}
+  \int_compare:nNnT {#2} < {\nesysyntaxcolumncount}
+    { & \__nesy_syntax_cells:nn {#1}{#2+1} }
+}
+\cs_new:Npn \nesysyntaxlastrow { \int_eval:n { \clist_count:N \nesyoverviewlevels - 1 } }
+\cs_new:Npn \nesysyntaxgridrows #1 {
+  \nesysyntaxrow{\nesyoverviewlevelat{#1}}
+  \int_compare:nNnT {#1} > {0}
+    { \\ \noalign{\vskip\nesydiagramgridrowgap} \nesysyntaxgridrows{#1-1} }
+}
+\ExplSyntaxOff
+
+% Column markers for the six forms in the framework catalogue.
+\tikzset{
+  pics/nesy form point/.style={code={\fill (0,0) circle[radius=1.6pt];}},
+  pics/nesy form line/.style={code={\draw (-6pt,0) -- (6pt,0);}},
+  pics/nesy form triangle/.style={code={\draw (0,5.8pt) -- (-5pt,-2.9pt) -- (5pt,-2.9pt) -- cycle;}},
+  pics/nesy form square/.style={code={\draw (-4.4pt,-4.4pt) rectangle (4.4pt,4.4pt);}},
+  pics/nesy form rhombus/.style={code={\draw (0,5.8pt) -- (5.8pt,0) -- (0,-5.8pt) -- (-5.8pt,0) -- cycle;}},
+  pics/nesy form circle/.style={code={\draw (0,0) circle[radius=4.8pt];}}
+}
+\newcommand{\nesygridshapesbelow}[1]{%
+  \begin{scope}[shift={(#1)},black,line width=.8pt]
+    \foreach \sourcecolumn [count=\column] in \nesysyntaxcolumns {
+      \edef\form{\nesysyntaxshape{\sourcecolumn}}
+      \pgfmathsetlengthmacro{\formx}{(\column-(\nesysignaturecolumns+1)/2)*(\nesysignaturecardwidth+\nesysignaturegridcolgap)}
+      \pic at (\formx,-12pt) {nesy form \form};
+    }
+  \end{scope}%
+}

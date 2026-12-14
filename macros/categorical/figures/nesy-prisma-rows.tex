@@ -1,0 +1,170 @@
+% Prisma row styling; all card choices come from the framework definitions.
+\newcommand{\nesyprismanohyph}{\hyphenpenalty=10000\relax\exhyphenpenalty=10000\relax}
+\newcommand{\nesyprismasetup}{%
+  \sffamily
+  \colorlet{prismaink}{black!95}%
+  \pgfmathsetmacro{\prismalabelscale}{0.88*22.3/16}%
+  \pgfmathsetlengthmacro{\prismaseparatorwidth}{\nesyseparatorwidth*\prismalabelscale}%
+}
+\tikzset{
+  nesy prisma role label/.style={font=\footnotesize},
+  nesy prisma/.style={x=1cm, y=1cm, text=prismaink,
+    every node/.style={text height=1.7ex, text depth=0.4ex},
+    prisma choice/.style={anchor=north, align=center,
+      font=\small\nesyprismanohyph}}
+}
+
+% Six uniformly spaced choices, centred within the unchanged 15.4 cm band.
+% The overview, copied rows and connecting curves share this coordinate rule.
+\newcommand{\nesyprismachoicex}[1]{1.4+2.52*(#1)}
+% Choice lists are supplied by framework/nesy-framework.tex.
+% Arguments: optional node styling, row height, and a choice-list command.
+\newcommand{\nesyprismarailrow}[3][]{%
+  \draw[white, line width=\prismaseparatorwidth]
+    ({\nesyprismachoicex{0}},#2) -- ({\nesyprismachoicex{5}},#2);
+  \foreach \choicetext [count=\i from 0] in #3 {
+    \filldraw[fill=prismalane!90!black, draw=white, line width=0.7pt]
+      ({\nesyprismachoicex{\i}},#2) circle (2.8pt);
+    % Interior labels use Math TT; coloured layer headings remain sans-serif.
+    \node[prisma choice, #1] at ({\nesyprismachoicex{\i}},#2-0.12)
+      {$\mathtt{\choicetext}$};
+  }
+}
+\newcommand{\nesyprismapointradius}{3.1pt}
+\newcommand{\nesyprismaoriginpoint}[1]{%
+  \filldraw[fill=prismalane!90!black, draw=white, line width=0.8pt]
+    (0,#1) circle[radius=\nesyprismapointradius];%
+}
+\newcommand{\nesyprismaband}[5]{%
+  \begin{scope}
+    \colorlet{prismalane}{#2}
+    #5
+    \nesyprismaoriginpoint{#1}%
+    \node[anchor=east, nesy prisma role label, inner xsep=0pt, outer xsep=0pt]
+      at ([xshift=-\nesyprismapointradius]-0.11,#1) {$\mathtt{#3}$};
+    \node[anchor=west, font=\large, text=prismalane!85!black,
+      inner xsep=0pt, outer xsep=0pt,
+      scale=\prismalabelscale] at (15.60,#1) {#4};
+  \end{scope}
+}
+
+% Plain six-field Prismas share geometry and typography, without rails or choices.
+% Arguments: y/role/field rows; white-column top/bottom; coloured-field top/bottom;
+% then the three vertical side labels, bottom to top.
+% The separate discipline diagram may supply its own band order locally.
+\newcommand{\nesyprismafieldlevels}{\nesylevels}
+\newcommand{\nesyprismafields}[8]{%
+\begingroup
+\sffamily
+\colorlet{prismaink}{black}
+\pgfmathsetmacro{\prismalabelscale}{0.88*22.3/16}
+\pgfmathsetlengthmacro{\prismawidth}{\linewidth*15.35/22.3}
+\resizebox{\prismawidth}{!}{%
+\begin{tikzpicture}[x=1cm, y=1cm, text=prismaink]
+  \useasboundingbox (-3.50,-1.95) rectangle (11.85,12.45);
+  \filldraw[fill=white, draw=hexcenter!32!white, line width=0.5pt,
+    rounded corners=14pt] (-2.65,-1.05) rectangle (1.35,11.55);
+  \edef\nesyprismafieldorder{\nesyprismafieldlevels}%
+  \foreach \family [count=\row from 0] in \nesyprismafieldorder {
+    \pgfmathsetmacro{\y}{2.1*\row}
+    \nesyflatcard{\nesylevelcolour{\family}}{6.60}{\y}{5.25}{1.05}{22.3/18.96}
+  }
+  \foreach \y/\prismarole/\prismafield in {#1} {
+    \node[font=\footnotesize, align=center, text width=3.6cm]
+      at (-0.65,\y) {$\mathtt{\prismarole}$};
+    \node[font=\large, text=black, scale=\prismalabelscale]
+      at (6.60,\y) {\prismafield};
+  }
+  \node[font=\large, scale=\prismalabelscale] (prismaBottomRole)
+    at (-0.65,-1.50) {#3};
+  \node[font=\large, scale=\prismalabelscale, anchor=base]
+    at (6.60,0 |- prismaBottomRole.base) {#5};
+  \node[font=\large, scale=\prismalabelscale] at (-0.65,12.0) {#2};
+  \node[font=\large, scale=\prismalabelscale] at (6.60,12.0) {#4};
+  \node[rotate=90, font=\large] at (-3.10,1.05) {#6};
+  \node[rotate=90, font=\large] at (-3.10,5.25) {#7};
+  \node[rotate=90, font=\large] at (-3.10,9.45) {#8};
+\end{tikzpicture}}%
+\endgroup
+}
+
+\newcommand{\nesyprismashape}[1]{%
+  \nesyprismaband{#1}{hexshape}{empty}{Shape}{%
+    \nesyprismarailrow{#1}{\nesyprismashapechoices}}%
+}
+
+% Six overview layers in bottom-to-top order; band colours stay fixed.
+\newcommand{\nesyprismasymbolic}[1]{%
+  \nesyprismaband{#1}{\nesylevelcolour{grammar}}{\nesylevelrole{grammar}}{\nesylevelname{grammar}}{%
+    \nesyprismarailrow{#1}{\nesyprismatypechoices}}%
+}
+\newcommand{\nesyprismacategories}[1]{%
+  \nesyprismaband{#1}{hexcategories}{model}{Category}{%
+    \nesyprismarailrow{#1}{\nesyprismacategorychoices}}%
+}
+\newcommand{\nesyprismagrammar}[1]{%
+  \nesyprismaband{#1}{hexspaces}{parsing}{Grammar}{%
+    \nesyprismarailrow{#1}{\nesyprismagrammarchoices}}%
+}
+\newcommand{\nesyprismaspaces}[1]{%
+  \nesyprismaband{#1}{hexmonads}{representation}{Truth}{%
+    \nesyprismarailrow{#1}{\nesyprismaspacechoices}}%
+}
+\newcommand{\nesyprismamonads}[1]{%
+  % The last choice is the free left quaternionic-module monad of finite formal
+  % sums, which is not commutative unlike the real/complex cases.
+  \nesyprismaband{#1}{hexdomains}{computation}{Effect}{%
+    \nesyprismarailrow{#1}{\nesyprismamonadchoices}}%
+}
+\newcommand{\nesyprismadomains}[1]{%
+  \nesyprismaband{#1}{hexneuro}{interpretation}{Quantity}{%
+    \nesyprismarailrow{#1}{\nesyprismadomainchoices}}%
+}
+\newcommand{\nesyprismaneuro}[1]{%
+  \nesyprismaband{#1}{hexneuralnet}{training}{Neuro}{%
+    \nesyprismarailrow{#1}{\nesyprismaneurochoices}}%
+}
+
+\newsavebox{\nesyprismasymbolbox}
+% Select a catalogue level and optional row kind (0: Semantics, 1: Syntax).
+% Both introductions reuse the same geometry and authoritative card catalogue.
+\newcommand{\nesyprismasection}[2][0]{%
+  \begingroup
+  \edef\nesyprismacolour{\nesylevelcolour{#2}}%
+  % Render before opening the outer picture, keeping its node styles isolated.
+  \sbox{\nesyprismasymbolbox}{\nesysyntaxcard{#2}{1}}%
+  \nesysignaturegridlayout
+  \pgfmathsetlengthmacro{\nesyprismalinkwidth}{0.7pt*\linewidth/(22.3cm)}%
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    % Native card sizes match the overview grid, without an outer resize.
+    \path (-\nesygridhalfwidth,-\nesygridcardhalfheight)
+      rectangle (\nesygridhalfwidth,\nesygridcardhalfheight);
+    \node[anchor=south, inner sep=0pt, outer sep=0pt]
+      (symbolcard) at (0,{\nesygridcardhalfheight+2.5})
+      {\usebox{\nesyprismasymbolbox}};
+    \foreach \column in {1,...,\nesysignaturecolumns} {
+      \pgfmathsetmacro{\fraction}{\column/(\nesysignaturecolumns+1)}
+      \pgfmathsetmacro{\nesygridx}{(\column-(\nesysignaturecolumns+1)/2)*\nesygridpitchx}
+      \draw[draw=\nesyprismacolour!90!black, line width=\nesyprismalinkwidth]
+        ($(symbolcard.south west)!\fraction!(symbolcard.south east)$)
+        .. controls +(0,-1.1) and +(0,1.1)
+        .. (\nesygridx,\nesygridcardhalfheight);
+    }
+    \ifnum#1=1\relax
+      \foreach \column in {1,...,\nesysignaturecolumns} {
+        \pgfmathsetmacro{\nesygridx}{(\column-(\nesysignaturecolumns+1)/2)*\nesygridpitchx}
+        \node[inner sep=0pt,outer sep=0pt] at (\nesygridx,0)
+          {\nesysyntaxcard{#2}{\column}};
+      }
+    \else
+      \begin{pgfinterruptboundingbox}
+        \nesysemanticbackgroundrow{#2}{0}
+      \end{pgfinterruptboundingbox}
+      \nesysemanticcontentrow{#2}{0}
+    \fi
+    \begin{pgfinterruptboundingbox}
+      \nesysignatureverticalseparators{-\nesygridcardhalfheight}{\nesygridcardhalfheight}
+    \end{pgfinterruptboundingbox}
+  \end{tikzpicture}%
+  \endgroup
+}

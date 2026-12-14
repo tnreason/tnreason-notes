@@ -1,0 +1,30 @@
+\documentclass[Crown,sageh]{sagej}
+\usepackage[T1]{fontenc}
+\usepackage{import}
+\import{../../macros/categorical/}{prisma-macros.tex}
+\usepackage{mathrsfs}
+\usepackage{float,tikz-cd}
+\usepackage[colorlinks,bookmarksopen,bookmarksnumbered,citecolor=red,urlcolor=red]{hyperref}
+
+\setcounter{secnumdepth}{3}
+\raggedbottom
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+\title{Categorical Tensor Networks}
+\author{}
+\date{}
+
+\begin{document}
+\runninghead{Categorical Tensor Networks}
+\maketitle
+\renewcommand{\thefootnote}{\arabic{footnote}}
+
+\section{Categories and monads}
+\input{parameterized-monads}
+
+\bibliographystyle{SageH}
+\bibliography{references}
+\end{document}

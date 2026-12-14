@@ -1,0 +1,337 @@
+% Six-axis successor to the system-profile diagrams adapted from:
+% NeSyCat.Logics/5. NeSyCat Torch/Presentation/Third/presi.tex
+% The level hues follow the shared catalogue order clockwise from lower left.
+% The shared matte palette is loaded from figures/nesy-palette.tex.
+\newcommand{\nesyhexoverviewopacity}{\nesymatteopacity}
+\newcommand{\nesyhexbackgroundopacity}{0.20}
+\newcommand{\nesyhexprofileopacity}{0.94}
+
+
+\newcommand{\nesyhexpath}[1]{%
+  (270:#1) -- (210:#1) -- (150:#1) -- (90:#1) -- (30:#1) -- (-30:#1) -- cycle
+}
+
+% Six native PDF mesh triangles interpolate the same centre and vertex colours.
+% Unlike functional shadings, these do not require a PDF viewer to execute a
+% PostScript calculator function. This mesh is for the radial profile, not cards.
+\newcommand{\nesyhexgradient}[1]{%
+  \node[inner sep=0pt, outer sep=0pt, anchor=center, transform shape,
+    opacity=#1] at (0,0) {%
+    \begin{tikzpicture}
+      % Vertex hues follow the same level order as labels and profile values.
+      \colorlet{nesyhexvertex0}{\nesylevelcolour{\nesylevelat{0}}}
+      \colorlet{nesyhexvertex1}{\nesylevelcolour{\nesylevelat{1}}}
+      \colorlet{nesyhexvertex2}{\nesylevelcolour{\nesylevelat{2}}}
+      \colorlet{nesyhexvertex3}{\nesylevelcolour{\nesylevelat{3}}}
+      \colorlet{nesyhexvertex4}{\nesylevelcolour{\nesylevelat{4}}}
+      \colorlet{nesyhexvertex5}{\nesylevelcolour{\nesylevelat{5}}}
+      \begin{axis}[
+        hide axis, scale only axis, width=12cm, height=12cm,
+        xmin=-6, xmax=6, ymin=-6, ymax=6,
+        enlargelimits=false, axis equal image, clip=false,
+        anchor=center, at={(0,0)}]
+        \addplot[patch, shader=interp, mesh/color input=explicit,
+          mesh/colorspace explicit color output=rgb, draw=none]
+          coordinates {
+            (0,0) [color=hexcenter]
+            (0,-6) [color=nesyhexvertex5]
+            (-5.196152423,-3) [color=nesyhexvertex0]
+
+            (0,0) [color=hexcenter]
+            (-5.196152423,-3) [color=nesyhexvertex0]
+            (-5.196152423,3) [color=nesyhexvertex1]
+
+            (0,0) [color=hexcenter]
+            (-5.196152423,3) [color=nesyhexvertex1]
+            (0,6) [color=nesyhexvertex2]
+
+            (0,0) [color=hexcenter]
+            (0,6) [color=nesyhexvertex2]
+            (5.196152423,3) [color=nesyhexvertex3]
+
+            (0,0) [color=hexcenter]
+            (5.196152423,3) [color=nesyhexvertex3]
+            (5.196152423,-3) [color=nesyhexvertex4]
+
+            (0,0) [color=hexcenter]
+            (5.196152423,-3) [color=nesyhexvertex4]
+            (0,-6) [color=nesyhexvertex5]
+          };
+      \end{axis}
+    \end{tikzpicture}%
+  };%
+}
+
+% Flat card: hue, centre x/y, half-width/height, corner-scale correction.
+\newcommand{\nesyflatcard}[6]{%
+  \fill[nesy level fill=#1,rounded corners={12pt*(#6)}]
+    ({#2-#4},{#3-#5}) rectangle ({#2+#4},{#3+#5});%
+}
+
+% Exact card selections are stored as six bits; each view chooses its geometry.
+\ExplSyntaxOn
+\newcommand{\nesyvalidatemask}[1]{%
+  \regex_match:nnF {\A[01]{6}\Z} {#1}
+    {\PackageError{nesy-hexagon}{Invalid~card~mask:~'#1'}
+      {Supply~exactly~six~binary~digits,~in~card~order~1--6.}}%
+}
+\ExplSyntaxOff
+\pgfkeys{/nesy/profile/.is family,
+  /nesy/profile/grammar/.initial={}, /nesy/profile/category/.initial={},
+  /nesy/profile/truth/.initial={}, /nesy/profile/effect/.initial={},
+  /nesy/profile/variable/.initial={}, /nesy/profile/quantity/.initial={}}
+\newcommand{\nesyhexprofile}[1]{%
+  \pgfkeys{/nesy/profile/.cd,
+    grammar={},category={},truth={},effect={},variable={},quantity={},#1}%
+  \foreach \family in \nesylevels {
+    \edef\nesyhexmask{\pgfkeysvalueof{/nesy/profile/\family}}%
+    \expandafter\nesyvalidatemask\expandafter{\nesyhexmask}%
+  }%
+}
+% The semantic profile follows the furthest selected card on each ordered axis.
+% A zero mask stays at the origin; the evidence mask itself is never expanded.
+\newcommand{\nesymaskextent}[6]{%
+  \pgfmathtruncatemacro{\nesyprofileextent}{max(#1,2*#2,3*#3,4*#4,5*#5,6*#6)}%
+}
+\newcommand{\nesyhexprofilepolygon}{%
+  \foreach \angle/\levelindex in {210/0,150/1,90/2,30/3,-30/4,270/5} {
+    \edef\family{\nesylevelat{\levelindex}}%
+    \edef\nesyhexmask{\pgfkeysvalueof{/nesy/profile/\family}}%
+    \expandafter\nesymaskextent\nesyhexmask
+    \coordinate (nesy-profile-\levelindex) at (\angle:\nesyprofileextent);
+  }%
+  \begin{scope}
+    \clip (nesy-profile-0) -- (nesy-profile-1) -- (nesy-profile-2) --
+      (nesy-profile-3) -- (nesy-profile-4) -- (nesy-profile-5) -- cycle;
+    \nesyhexgradient{\nesyhexprofileopacity}
+  \end{scope}%
+  \def\nesyhexoverlay{%
+    \foreach \angle/\levelindex in {210/0,150/1,90/2,30/3,-30/4,270/5} {
+      \edef\family{\nesylevelat{\levelindex}}%
+      \edef\colour{\nesylevelcolour{\family}}%
+      \edef\nesyhexmask{\pgfkeysvalueof{/nesy/profile/\family}}%
+      \expandafter\nesymaskextent\nesyhexmask
+      \ifnum\nesyprofileextent>0\relax
+        \nesyhexpointlabel[semantics]{\angle}{\nesyprofileextent}{\colour}%
+          {\nesysemanticcaption{\family}{\nesyprofileextent}}%
+      \fi
+    }%
+    \foreach \levelindex in {0,...,5} {
+      \edef\family{\nesylevelat{\levelindex}}%
+      \edef\colour{\nesylevelcolour{\family}}%
+      \edef\nesyhexmask{\pgfkeysvalueof{/nesy/profile/\family}}%
+      \expandafter\nesymaskextent\nesyhexmask
+      \ifnum\nesyprofileextent>0\relax
+        \filldraw[fill=\colour!85!black, draw=white,
+          line width=0.65pt*\nesyhexdetailscale]
+          (nesy-profile-\levelindex) circle[radius=3.2pt*\nesyhexdetailscale];
+      \fi
+    }%
+  }%
+}
+% Horizontal names sit directly beside their dots, without boxes or leaders.
+% Optional view, axis angle, card position, axis colour, catalogue caption.
+\newsavebox{\nesyhexlabelbox}
+\newcommand{\nesyhexpointlabel}[5][syntax]{%
+  \def\nesyhexlabelanchor{west}%
+  \def\nesyhexlabeloffset{0}%
+  \ifnum#2>90\relax
+    \def\nesyhexlabelanchor{east}%
+    \def\nesyhexlabeloffset{180}%
+  \fi
+  % Vertical spokes use the gaps between points, except beside the outer dot
+  % where the axis heading already occupies the space above or below it.
+  \ifnum#2=90\relax
+    \ifnum#3<6\relax
+      \def\nesyhexlabelanchor{south}%
+      \def\nesyhexlabeloffset{90}%
+    \fi
+  \fi
+  \ifnum#2=270\relax
+    \ifnum#3<6\relax
+      \def\nesyhexlabelanchor{north}%
+      \def\nesyhexlabeloffset{270}%
+    \fi
+  \fi
+  \def\nesyhexlabelgap{0.28}%
+  % Restore text fonts while measuring inside TikZ (otherwise text-mode
+  % slashes, hyphens and spaces would be measured with its null font).
+  \sbox{\nesyhexlabelbox}{%
+    \pgfinterruptpicture
+    \small\color{#4!65!black}\nesymathtt{#5}%
+    \endpgfinterruptpicture}%
+  \def\nesyhexlabelview{#1}%
+  \def\nesyhexsemanticview{semantics}%
+  \ifx\nesyhexlabelview\nesyhexsemanticview
+    % Semantic captions face away from the polygon. Wrap long names using
+    % catalogue break hints instead of placing text over the profile fill.
+    \def\nesyhexlabelgap{0.45}%
+    \pgfmathsetlengthmacro{\nesyhexlabelwidth}{
+      (8.8-abs(#3*cos(#2))-\nesyhexlabelgap)*1cm/\nesyhexdetailscale}%
+    \ifdim\wd\nesyhexlabelbox>\nesyhexlabelwidth
+      \sbox{\nesyhexlabelbox}{%
+        \pgfinterruptpicture
+        \small\color{#4!65!black}\nesycolumncaption{#5}%
+        \endpgfinterruptpicture}%
+      \ifdim\wd\nesyhexlabelbox>\nesyhexlabelwidth
+        \sbox{\nesyhexlabelbox}{%
+          \pgfinterruptpicture
+          \small\color{#4!65!black}\nesycompactcaption{#5}%
+          \endpgfinterruptpicture}%
+      \fi
+    \fi
+  \fi
+  \node[anchor=\nesyhexlabelanchor,
+    scale=\nesyhexdetailscale, text=#4!65!black,
+    inner sep=0pt, outer sep=0pt]
+    (nesy-point-label) at ($(#2:#3)+(\nesyhexlabeloffset:\nesyhexlabelgap)$)
+    {\usebox{\nesyhexlabelbox}};
+}
+\newcommand{\nesyhexsyntaxcaption}[2]{%
+  \begingroup
+  \expandafter\let\expandafter\nesycardsecondary\csname nesysyntax@#1@#2@secondary\endcsname
+  \nesysyntaxcaption{#1}{#2}%
+  \ifx\nesycardsecondary\empty\else\texttt{/}\nesycardsecondary\fi
+  \endgroup
+}
+% Six exact bits, followed by axis angle and level key.
+\newcommand{\nesyhexmasklabels}[8]{%
+  \foreach \card/\active in {1/#1,2/#2,3/#3,4/#4,5/#5,6/#6} {
+    \ifnum\active=1\relax
+      \nesyhexpointlabel{#7}{\card}{\nesylevelcolour{#8}}%
+        {\nesyhexsyntaxcaption{#8}{\card}}%
+    \fi
+  }%
+}
+\newcommand{\nesyhexmaskmarkers}[8]{%
+  \foreach \card/\active in {1/#1,2/#2,3/#3,4/#4,5/#5,6/#6} {
+    \ifnum\active=1\relax
+      \filldraw[fill=#8!85!black, draw=white,
+        line width=0.65pt*\nesyhexdetailscale]
+        (#7:\card) circle[radius=3.2pt*\nesyhexdetailscale];
+    \fi
+  }%
+}
+\newcommand{\nesyhexprofilepoints}{%
+  % Syntax has no profile fill: only selected dots and adjacent catalogue names.
+  \def\nesyhexoverlay{%
+    \foreach \angle/\levelindex in {210/0,150/1,90/2,30/3,-30/4,270/5} {
+      \edef\family{\nesylevelat{\levelindex}}%
+      \edef\nesyhexmask{\pgfkeysvalueof{/nesy/profile/\family}}%
+      \expandafter\nesyhexmasklabels\nesyhexmask{\angle}{\family}%
+    }%
+    % Keep the existing active-point markers above all text.
+    \foreach \angle/\levelindex in {210/0,150/1,90/2,30/3,-30/4,270/5} {
+      \edef\family{\nesylevelat{\levelindex}}%
+      \edef\colour{\nesylevelcolour{\family}}%
+      \edef\nesyhexmask{\pgfkeysvalueof{/nesy/profile/\family}}%
+      \expandafter\nesyhexmaskmarkers\nesyhexmask{\angle}{\colour}%
+    }%
+  }%
+}
+
+% Every level hexagon reads the same names as the stack, including new copies.
+\newcommand{\nesyhexaxislabels}{%
+  210/\nesylevelname{\nesylevelat{0}}/\nesylevelcolour{\nesylevelat{0}}/north east,
+  150/\nesylevelname{\nesylevelat{1}}/\nesylevelcolour{\nesylevelat{1}}/south east,
+  90/\nesylevelname{\nesylevelat{2}}/\nesylevelcolour{\nesylevelat{2}}/south,
+  30/\nesylevelname{\nesylevelat{3}}/\nesylevelcolour{\nesylevelat{3}}/south west,
+  -30/\nesylevelname{\nesylevelat{4}}/\nesylevelcolour{\nesylevelat{4}}/north west,
+  270/\nesylevelname{\nesylevelat{5}}/\nesylevelcolour{\nesylevelat{5}}/north%
+}
+% Preserve the original printed scale when a copy uses different labels.
+\newsavebox{\nesyhexcopyreference}
+
+% The raw picture also supplies the measured print scale for matching separators.
+\newcommand{\nesyhexprintwidthfraction}{0.50}
+\newcommand{\nesyhexagonraw}[2][8]{%
+  \nesyhexagonrender{#1}{#2}{\nesyhexprofilepolygon}%
+}
+\newcommand{\nesysyntaxhexagonraw}[1]{%
+  \nesyhexagonrender{8.8}{#1}{\nesyhexprofilepoints}%
+}
+% Shared geometry, background, spokes and labels; only the profile renderer differs.
+\newcommand{\nesyhexagonrender}[3]{%
+\begingroup
+\sffamily
+% Keep labels and points at their original printed size in the smaller diagram.
+\pgfmathsetmacro{\nesyhexdetailscale}{0.88/\nesyhexprintwidthfraction}%
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \useasboundingbox (-#1,-7.1) rectangle (#1,7.1);
+  \let\nesyhexoverlay\relax
+  \def\nesyhexcontent{#2}%
+  \ifx\nesyhexcontent\empty
+    \begin{scope}
+      \clip \nesyhexpath{6};
+      \nesyhexgradient{\nesyhexoverviewopacity}
+    \end{scope}
+    \def\nesyhexaxiscolour{white}%
+  \else
+    \begin{scope}
+      \clip \nesyhexpath{6};
+      \nesyhexgradient{\nesyhexbackgroundopacity}
+    \end{scope}
+    \def\nesyhexaxiscolour{white}%
+  \fi
+  #2
+  \ifx\nesyhexcontent\empty\else
+    #3
+  \fi
+
+  \foreach \angle in {270,210,150,90,30,-30} {
+    \draw[\nesyhexaxiscolour, line width=\nesyseparatorwidth] (0,0) -- (\angle:6);
+  }
+  % Outward-facing anchors keep every heading wholly outside the hexagon.
+  \foreach \angle/\title/\colour/\anchor in \nesyhexaxislabels {
+    \def\nesyhexheadingoffset{0}%
+    \ifx\nesyhexcontent\empty\else
+      % Separate diagonal headings from captions at the sixth card position.
+      \pgfmathsetmacro{\nesyhexheadingoffset}{
+        ifthenelse(abs(cos(\angle))>0.5,1.8*sin(\angle),0)}%
+    \fi
+    \node[anchor=\anchor, font=\large, text=\colour!85!black,
+      scale=\nesyhexdetailscale]
+      (nesy-axis-label-\angle) at
+        ($(\angle:6.35)+(0,\nesyhexheadingoffset)$) {\nesymathtt{\title}};
+  }
+  \nesyhexoverlay
+
+\end{tikzpicture}%
+\endgroup
+}
+
+% A profile, or an empty argument for the overview.
+\newcommand{\nesyhexagon}[1]{%
+  \resizebox{\nesyhexprintwidthfraction\linewidth}{!}{\nesyhexagonraw{#1}}%
+}
+
+% Matching hexagons share bounds and print scale, with Syntax on the left.
+\newcommand{\nesycomparisonpair}[2]{%
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \strut\nesymathtt{Syntax}\par\smallskip
+    \resizebox{\linewidth}{!}{\nesysyntaxhexagonraw{#1}}%
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\linewidth}
+    \centering
+    \strut\nesymathtt{Semantics}\par\smallskip
+    \resizebox{\linewidth}{!}{\nesyhexagonraw[8.8]{#2}}%
+  \end{minipage}%
+}
+
+% Describe the dimensions rather than implying that the Prisma's categorical
+% alternatives are ordered scores. The graphic itself stays unnumbered.
+\newcommand{\nesyhexagonkey}{%
+\begingroup
+\footnotesize\sffamily
+\renewcommand{\arraystretch}{1.15}%
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\nesyleveltext{grammar} & axioms and inference rules \\
+\nesyleveltext{category} & model and categorical structure \\
+\nesyleveltext{effect} & computational effects \\
+\nesyleveltext{truth} & truth-valued interpretation \\
+\nesyleveltext{quantity} & numerical and domain representations \\
+\nesyleveltext{variable} & dependency and structural rules
+\end{tabularx}%
+\endgroup
+}

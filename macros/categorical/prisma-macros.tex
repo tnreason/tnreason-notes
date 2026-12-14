@@ -1,0 +1,24 @@
+% Reusable preamble macros from The Neurosymbolic Prisma, revision 9e25668.
+% Load with \import{<path-to-macros/categorical>/}{prisma-macros.tex}.
+\usepackage{amsmath,amssymb}
+\usepackage[only,llbracket,rrbracket]{stmaryrd}
+\usepackage{upgreek}
+\usepackage{tabularx,booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc,positioning,shadings}
+
+\newcommand{\sem}[1]{\llbracket#1\rrbracket}
+\newcommand{\seqop}{\mathbin{\textnormal{\texttt{>{}>}}}}
+\newcommand{\bind}{\mathbin{\textnormal{\texttt{>{}>{}=}}}}
+
+\input{framework/nesy-framework.tex}
+\input{figures/nesy-palette.tex}
+\input{figures/nesy-diagram-window.tex}
+\input{figures/nesy-stack-layout.tex}
+\input{figures/nesy-hexagon.tex}
+\input{figures/nesy-prisma-rows.tex}
+\input{figures/nesy-semantic-cards.tex}
+\input{figures/nesy-semantic-rows.tex}
+\input{figures/nesy-syntax-glyphs.tex}
+\input{figures/nesy-syntax-cards.tex}

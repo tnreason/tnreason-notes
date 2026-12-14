@@ -1,0 +1,52 @@
+The monads of this paper use choose a numerical space, a norm, and lower and upper bounds on that norm for finitely supported functions.
+
+\begin{definition}
+	\label{def:parameterized-monad}
+	A \textbf{f.s. normed monad} $\mathscr{M}_\theta$ on $\mathbf{Set}$ with coefficients in a numerical semiring $\mathbb{X}$ is a monad of the following form:\footnote{The parameter $\theta$ is external and selects among the monads of one family; in the parameterized monads of \citet{uustaluGeneralizingSubstitution2003} the parameter is an object of the category.}
+	\[
+		\mathscr{M}_\theta(A) \;:=\; \bigl\{\, \rho : A \to \mathbb{X} \;\big|\; \norm{\rho}_0 < \infty,\ \theta_1 \leq \norm{\rho}_{\theta_3} \leq \theta_2 \,\bigr\},
+	\]
+	where $\norm{f}_0 = \#\{a \mid f(a) \neq 0\}$ is the support. Define the three parameters as:
+	\begin{itemize}
+		\item $\theta_1 \in \{0, 1\}$ and $\theta_2 \in \{1, \infty\}$ select the lower and upper bounds of the norm window,
+		\item $\theta_3 \in \{1, \infty\}$ selects the norm, $\norm{\rho}_1 = \sum_a |\rho(a)|$, $\norm{\rho}_\infty = \max_a |\rho(a)|$.
+	\end{itemize}
+\end{definition}
+
+
+\paragraph{Bind.}
+The norm dial $\theta_3$ also fixes the bind,
+\[
+	(\rho \bind k)(b) \;=\;
+	\begin{cases}
+		\displaystyle \sum_a \rho(a)\, k(a)(b), & \theta_3 = 1, \\[10pt]
+		\displaystyle \max_a \rho(a)\, k(a)(b), & \theta_3 = \infty.
+	\end{cases}
+\]
+The sum counts every path from $\rho$ to $b$, the maximum keeps the best one. This mirrors the distinction between the forward algorithm and the Viterbi algorithm \citep{viterbiErrorBoundsConvolutional1967}, or between sum-product and max-product in semiring parsing \citep{goodmanSemiringParsing1999}.
+
+Definition~\ref{def:parameterized-monad} lives on $\mathbf{Set}$ because a finite sum needs nothing else. Without finite support the two binds require different assumptions: the supremum needs nothing of $X$, the integral needs a $\sigma$-algebra in order to replace the sum with the integral.
+
+\begin{definition}
+	\label{def:parameterized-monad-sup}
+	The \textbf{possibilistic normed monads} (setting $\theta_3 = \infty$) are the monads on sets of the form:
+	\[
+		\mathscr{M}_\theta(X) \;:=\; \bigl\{\, \rho : X \to \mathbb{X} \;\big|\; \theta_1 \leq \norm{\rho}_{\infty} \leq \theta_2 \,\bigr\},
+	\]
+	with unit the Dirac $\delta_x$ and bind
+	\[
+		(\rho \bind k)(y) \;=\; \sup_{x \in X} \rho(x)\, k(x)(y).
+	\]
+\end{definition}
+
+\begin{definition}
+	\label{def:parameterized-monad-int}
+	The \textbf{measure-theoretic normed monads} (setting $\theta_3 = 1$) are the monads on measurable spaces of the form:
+	\[
+		\mathscr{M}_\theta(X) \;:=\; \bigl\{\, \rho \text{ an } \mathbb{X}\text{-valued measure on } X \;\big|\; \norm{\rho}_{1} < \infty,\ \theta_1 \leq \norm{\rho}_{1} \leq \theta_2 \,\bigr\},
+	\]
+	with unit the Dirac $\delta_x$ and bind
+	\[
+		(\rho \bind k)(B) \;=\; \int_X k(x)(B)\; \rho(\mathrm{d}x).
+	\]
+\end{definition}

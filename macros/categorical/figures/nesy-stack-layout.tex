@@ -1,0 +1,23 @@
+% Shared physical scale for the level stack and the syntax-shape projections.
+\newsavebox{\nesystackplainreference}
+\newsavebox{\nesystacklabelledreference}
+\newlength{\nesystackreferenceheight}
+\tikzset{nesy stack role/.style={nesy window caption,
+  anchor=north, yshift=-0.22cm}}
+% The caller loads nesy-level-plane and uses the document's normal font size.
+\newcommand{\nesystacklayout}{%
+  \sbox{\nesystackplainreference}{%
+    \begin{tikzpicture}[x=1cm, y=1cm]
+      \nesylevelplane[\nesyhexoverviewopacity]{\nesylevelcolour{\nesylevelat{0}}}{white}
+    \end{tikzpicture}%
+  }%
+  \sbox{\nesystacklabelledreference}{%
+    \begin{tikzpicture}[x=1cm, y=1cm]
+      \nesylevelplane[\nesyhexoverviewopacity]{\nesylevelcolour{\nesylevelat{0}}}{white}
+      \node[nesy stack role] at (0,-3) {$\mathtt{\nesylevelrole{\nesylevelat{0}}}$};
+    \end{tikzpicture}%
+  }%
+  % Reclaim the bottom caption's overhang from the five intervening gaps.
+  \pgfmathsetmacro{\nesystackstep}{2.8-(\ht\nesystacklabelledreference+\dp\nesystacklabelledreference-\ht\nesystackplainreference-\dp\nesystackplainreference)/(5cm)}%
+  \setlength{\nesystackreferenceheight}{\dimexpr14cm+\ht\nesystackplainreference+\dp\nesystackplainreference\relax}%
+}

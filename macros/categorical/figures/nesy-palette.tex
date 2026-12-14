@@ -1,0 +1,33 @@
+% Shared matte palette for the Prisma and the Neuro-Symbolic hexagons.
+% General tables read top to bottom: magenta, red, orange, yellow, green, cyan, blue.
+\definecolor{hexsymbolic}{RGB}{194,94,103}
+\definecolor{hexorange}{RGB}{207,139,79}
+\definecolor{hexcategories}{RGB}{204,181,85}
+\definecolor{hexspaces}{RGB}{115,159,96}
+\definecolor{hexmonads}{RGB}{79,160,174}
+\definecolor{hexdomains}{RGB}{89,119,177}
+\definecolor{hexneuro}{RGB}{172,102,166}
+\definecolor{hexshape}{RGB}{154,112,78}
+% Neural-network panels change only the base colour, retaining the shared matte.
+\definecolor{hexneuralnet}{RGB}{44,44,44}
+\definecolor{hexcenter}{RGB}{142,136,134}
+
+% Shared matte finish and white divisions; keep both views visually aligned.
+\newcommand{\nesymatteopacity}{0.82}
+% The cards and the five semantic axes share one opaque, flat pastel fill.
+\tikzset{nesy level fill/.style={fill=#1!20!white}}
+\newcommand{\nesyseparatorwidth}{0.85pt}
+
+% Framework names have one text style in prose, tables, and figure labels.
+% Capitalization and colour identities come from framework/nesy-framework.tex.
+% Math delimiters otherwise use the Roman font even inside a typewriter caption.
+\DeclareRobustCommand{\nesygridbrackets}{\text{\fontencoding{OT1}\ttfamily[ ]}}
+\DeclareRobustCommand{\nesymathtt}[1]{\ensuremath{\mathtt{#1}}}
+\DeclareRobustCommand{\nesyleveltext}[1]{%
+  \textcolor{\nesylevelcolour{#1}!85!black}{\nesymathtt{\nesylevelname{#1}}}}
+% Qualifiers stay black; the accompanying level retains its catalogue colour.
+\DeclareRobustCommand{\nesysyntacticlevel}[1]{%
+  \textcolor{black}{\nesymathtt{Syntactic}}\ \nesyleveltext{#1}}
+\DeclareRobustCommand{\nesysemanticlevel}[1]{%
+  \textcolor{black}{\nesymathtt{Semantic}}\ \nesyleveltext{\csname nesylevelkey@#1\endcsname}}
+\let\nesysemanticheading\nesysemanticlevel

@@ -1,0 +1,166 @@
+% Windows for string diagrams only; Prisma, Peirce, and hexagons stay unframed.
+% Uncoloured windows are white; catalogue cards use the flat semantic-axis tints.
+\usetikzlibrary{backgrounds,fit}
+\newlength{\nesywindowpadding}
+\setlength{\nesywindowpadding}{6pt}
+\pgfmathsetlengthmacro{\nesywindowprintradius}{14pt*\textwidth/(22.3cm)}
+\pgfmathsetlengthmacro{\nesywindowprintstroke}{0.5pt*\textwidth/(22.3cm)}
+\pgfmathsetmacro{\nesywindowcornerscale}{\textwidth/(18.96cm)}
+\newcommand*{\nesywindowcolour}{}
+\newcommand*{\nesywindowcaption}{}
+\newlength{\nesywindowwest}
+\newlength{\nesywindoweast}
+\newlength{\nesywindowsouth}
+\newlength{\nesywindownorth}
+% Zero defaults retain natural window sizes outside an explicit diagram matrix.
+\newlength{\nesywindowminwidth}
+\newlength{\nesywindowminheight}
+% The reference two-column width determines the grammar-grid column gap.
+\newcommand{\nesydiagramgridcolumnfraction}{0.47}
+\newlength{\nesydiagramgridheight}
+\setlength{\nesydiagramgridheight}{6.2cm}
+% The Signature uses compact geometry to remain on one page.
+\newcommand{\nesysignaturecolumns}{\nesycardcolumns}
+\newlength{\nesysignaturegridheight}
+\setlength{\nesysignaturegridheight}{3cm}
+\newlength{\nesysignaturegridrowgap}
+\setlength{\nesysignaturegridrowgap}{7pt}
+\newlength{\nesysignaturegridcolgap}
+\setlength{\nesysignaturegridcolgap}{7pt}
+\newlength{\nesydiagramgridrowgap}
+\setlength{\nesydiagramgridrowgap}{18pt}
+\newlength{\nesydiagramgridcolgap}
+% All Symbolic grids share this total width.
+\newlength{\nesydiagramgridwidth}
+\setlength{\nesydiagramgridwidth}{\textwidth}
+\newlength{\nesysignaturecardwidth}
+% Measure the fixed hexagon canvas without labels: renaming a level must not
+% resize unrelated cards. Its bounds retain the established reference width.
+% The Signature uses three times the reference spoke width for clear divisions.
+\newsavebox{\nesyseparatorreference}
+\AtBeginDocument{%
+  \sbox{\nesyseparatorreference}{%
+    \normalsize\let\nesyhexaxislabels\empty\nesyhexagonraw{}}%
+  \pgfmathsetlength{\nesysignaturegridcolgap}{3*\nesyseparatorwidth*\nesyhexprintwidthfraction*\nesydiagramgridwidth/(\wd\nesyseparatorreference)}%
+  \setlength{\nesysignaturegridrowgap}{\nesysignaturegridcolgap}%
+  \pgfmathsetlength{\nesysignaturecardwidth}{(\nesydiagramgridwidth-(\nesysignaturecolumns-1)*\nesysignaturegridcolgap)/\nesysignaturecolumns}%
+}
+\tikzset{
+  nesy window caption/.style={font=\fontsize{6}{7}\selectfont,
+    inner sep=0pt, outer sep=0pt, align=left},
+  nesy window caption placement/.style={anchor=south west,
+    at={([xshift=\nesywindowpadding,yshift=\nesywindowpadding]nesywindow.south west)}},
+  nesy diagram window/.style={
+    baseline=(current bounding box.center),
+    execute at end picture={
+      \begin{scope}[on background layer]
+        % Fit the contents without scaling; larger matrix windows grow equally
+        % on both sides, keeping the diagram centred in its cell.
+        \ifx\nesywindowcolour\empty
+          \node[fit=(current bounding box), overlay=false,
+            fill=white, draw=hexcenter!32!white,
+            inner sep=\nesywindowpadding, outer sep=0pt,
+            minimum width=\nesywindowminwidth,
+            minimum height=\nesywindowminheight,
+            line width=\nesywindowprintstroke,
+            rounded corners=\nesywindowprintradius] (nesywindow) {};
+        \else
+          \node[fit=(current bounding box), overlay=false,
+            inner sep=\nesywindowpadding, outer sep=0pt,
+            minimum width=\nesywindowminwidth,
+            minimum height=\nesywindowminheight] (nesywindow) {};
+          \pgfextractx{\nesywindowwest}{\pgfpointanchor{nesywindow}{west}}
+          \pgfextractx{\nesywindoweast}{\pgfpointanchor{nesywindow}{east}}
+          \pgfextracty{\nesywindowsouth}{\pgfpointanchor{nesywindow}{south}}
+          \pgfextracty{\nesywindownorth}{\pgfpointanchor{nesywindow}{north}}
+          \pgfmathsetmacro{\nesywindowcx}{(\nesywindowwest+\nesywindoweast)/(2cm)}
+          \pgfmathsetmacro{\nesywindowcy}{(\nesywindowsouth+\nesywindownorth)/(2cm)}
+          \pgfmathsetmacro{\nesywindowhalfwidth}{(\nesywindoweast-\nesywindowwest)/(2cm)}
+          \pgfmathsetmacro{\nesywindowhalfheight}{(\nesywindownorth-\nesywindowsouth)/(2cm)}
+          % Draw the background without changing the fitted window's bounds.
+          \begin{pgfinterruptboundingbox}
+            \begin{scope}[reset cm, x=1cm, y=1cm]
+              \nesyflatcard{\nesywindowcolour}{\nesywindowcx}{\nesywindowcy}
+                {\nesywindowhalfwidth}{\nesywindowhalfheight}{\nesywindowcornerscale}
+            \end{scope}
+          \end{pgfinterruptboundingbox}
+        \fi
+      \end{scope}
+      % Captions occupy the window's interior without changing its fitted size.
+      \ifx\nesywindowcaption\empty\else
+        \begin{scope}[reset cm, overlay]
+          \node[nesy window caption, nesy window caption placement] {\nesywindowcaption};
+        \end{scope}
+      \fi
+    }
+  }
+}
+
+% Card names use one math-TT line at the padded lower left.
+% Paired resources supply lower-left/upper-right names and leave this empty.
+% The same internally labelled card is reused in subsection introductions.
+\newcommand{\symboliccatalogentry}[3][0.47\linewidth]{%
+  \begin{minipage}[t]{#1}
+    \centering
+    \def\nesywindowcaption{#2}%
+    #3\par
+  \end{minipage}%
+}
+\newcommand{\symboliccolouredentry}[3]{%
+  \begingroup
+  \def\nesywindowcolour{#1}%
+  \symboliccatalogentry[\nesywindowminwidth]{#2}{#3}%
+  \endgroup
+}
+\let\symbolicexample\symboliccatalogentry
+
+% Shared grid geometry for Signature and the grammar spreads.
+\newenvironment{symbolicmatrix}[1][2]{%
+  \setlength{\nesywindowminwidth}{\nesydiagramgridcolumnfraction\nesydiagramgridwidth}%
+  \setlength{\nesywindowminheight}{\nesydiagramgridheight}%
+  \setlength{\nesydiagramgridcolgap}{\dimexpr\nesydiagramgridwidth-2\nesywindowminwidth\relax}%
+  \ifnum#1=2\relax\else
+    \setlength{\nesydiagramgridcolgap}{\nesysignaturegridcolgap}%
+    \pgfmathsetlength{\nesywindowminwidth}{(\nesydiagramgridwidth-(#1-1)*\nesydiagramgridcolgap)/#1}%
+  \fi
+  \begin{tabular}{@{}c*{\numexpr#1-1\relax}{@{\hspace{\nesydiagramgridcolgap}}c}@{}}
+}{%
+  \end{tabular}\par
+}
+
+% Native Signature geometry shared by empty grids and label-only semantic cards.
+\newcommand{\nesysignaturegridlayout}{%
+  \pgfmathsetmacro{\nesygridpitchx}{(\nesysignaturecardwidth+\nesysignaturegridcolgap)/(1cm)}%
+  \pgfmathsetmacro{\nesygridpitchy}{(\nesysignaturegridheight+\nesysignaturegridrowgap)/(1cm)}%
+  \pgfmathsetmacro{\nesygridcardhalfwidth}{\nesysignaturecardwidth/(2cm)}%
+  \pgfmathsetmacro{\nesygridcardhalfheight}{\nesysignaturegridheight/(2cm)}%
+  \pgfmathsetmacro{\nesygridhalfwidth}{(\nesysignaturecolumns*\nesysignaturecardwidth+(\nesysignaturecolumns-1)*\nesysignaturegridcolgap)/(2cm)}%
+  \pgfmathsetmacro{\nesygridhalfheight}{(\nesygridrowcount*\nesysignaturegridheight+(\nesygridrowcount-1)*\nesysignaturegridrowgap)/(2cm)}%
+}
+% Draw flat backgrounds within the caller's fixed card bounds.
+\newcommand{\nesysignaturecardrow}[2]{%
+  \foreach \column in {1,...,\nesysignaturecolumns} {
+    \pgfmathsetmacro{\nesygridx}{(\column-(\nesysignaturecolumns+1)/2)*\nesygridpitchx}
+    \nesyflatcard{#2}{\nesygridx}{#1}
+      {\nesygridcardhalfwidth}{\nesygridcardhalfheight}{\nesywindowcornerscale}
+  }%
+}
+\newcommand{\nesysignaturelabelrow}[2]{%
+  \foreach \choicetext [count=\column from 1] in #2 {
+    % Resolve dimensions before giving TikZ unitless centimetre coordinates.
+    \pgfmathsetmacro{\nesygridlabelx}{(\column-(\nesysignaturecolumns+1)/2)*\nesygridpitchx
+      -\nesygridcardhalfwidth+\nesywindowpadding/(1cm)}
+    \pgfmathsetmacro{\nesygridlabely}{#1-\nesygridcardhalfheight+\nesywindowpadding/(1cm)}
+    \node[nesy window caption, anchor=south west, text=black]
+      at (\nesygridlabelx,\nesygridlabely) {\nesygridcaption{\choicetext}};
+    \ifnum\column=\nesysignaturecolumns\relax\breakforeach\fi
+  }%
+}
+\newcommand{\nesysignatureverticalseparators}[2]{%
+  \pgfmathtruncatemacro{\nesygridlastcolumn}{\nesysignaturecolumns-1}
+  \foreach \column in {1,...,\nesygridlastcolumn} {
+    \pgfmathsetmacro{\nesygridseparatorx}{-\nesygridhalfwidth+\column*\nesygridpitchx-\nesysignaturegridcolgap/(2cm)}
+    \draw[white, line width=\nesysignaturegridcolgap]
+      (\nesygridseparatorx,#1) -- (\nesygridseparatorx,#2);
+  }%
+}

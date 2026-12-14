@@ -1,0 +1,80 @@
+% Card rendering only. Framework data is imported from framework/nesy-framework.
+% A flat caption keeps its words; a narrow caption uses the shared break hints.
+\ExplSyntaxOn
+\tl_new:N \l__nesy_caption_name_tl
+\tl_new:N \l__nesy_caption_line_tl
+\tl_new:N \l__nesy_caption_trial_tl
+\tl_new:N \l__nesy_caption_output_tl
+\seq_new:N \l__nesy_caption_parts_seq
+\seq_new:N \l__nesy_caption_lines_seq
+\box_new:N \l__nesy_caption_measure_box
+\cs_new_protected:Npn \__nesy_caption_stack:n #1
+  {
+    \tl_clear:N \l__nesy_caption_output_tl
+    \seq_map_indexed_inline:Nn \l__nesy_caption_lines_seq
+      {
+        \int_compare:nNnT {##1} > {1}
+          {\tl_put_right:Nn \l__nesy_caption_output_tl {\\}}
+        \tl_put_right:Nn \l__nesy_caption_output_tl {$\mathtt{##2}$}
+      }
+    \shortstack[#1]{\tl_use:N \l__nesy_caption_output_tl}
+  }
+\cs_new_protected:Npn \nesygridcaption #1
+  {
+    \group_begin:
+    \use:c {protected@edef} \l__nesy_caption_name_tl {#1}
+    \seq_set_split:NnV \l__nesy_caption_parts_seq
+      {\ } \l__nesy_caption_name_tl
+    \seq_clear:N \l__nesy_caption_lines_seq
+    \tl_clear:N \l__nesy_caption_line_tl
+    \seq_map_inline:Nn \l__nesy_caption_parts_seq
+      {
+        \tl_set_eq:NN \l__nesy_caption_trial_tl \l__nesy_caption_line_tl
+        \tl_if_empty:NF \l__nesy_caption_trial_tl
+          {\tl_put_right:Nn \l__nesy_caption_trial_tl {\ }}
+        \tl_put_right:Nn \l__nesy_caption_trial_tl {##1}
+        \hbox_set:Nn \l__nesy_caption_measure_box
+          {$\mathtt{\tl_use:N \l__nesy_caption_trial_tl}$}
+        \dim_compare:nNnTF {\box_wd:N \l__nesy_caption_measure_box}
+          > {\nesysignaturecardwidth-2\nesywindowpadding}
+          {
+            \tl_if_empty:NF \l__nesy_caption_line_tl
+              {\seq_put_right:NV \l__nesy_caption_lines_seq \l__nesy_caption_line_tl}
+            \tl_set:Nn \l__nesy_caption_line_tl {##1}
+          }
+          {\tl_set_eq:NN \l__nesy_caption_line_tl \l__nesy_caption_trial_tl}
+      }
+    \seq_put_right:NV \l__nesy_caption_lines_seq \l__nesy_caption_line_tl
+    \__nesy_caption_stack:n {l}
+    \group_end:
+  }
+\ExplSyntaxOff
+% Centre each label beside its row, reading vertically from bottom to top.
+\tikzset{nesy grid row label/.style={anchor=center,rotate=90,
+    font=\footnotesize,inner sep=0pt,outer sep=0pt},
+  nesy syntax row label/.style={nesy grid row label},
+  nesy semantic row label/.style={nesy grid row label},
+  nesy level row label/.style={nesy grid row label}}
+% Separate background/content passes preserve the projected empty-grid renderer.
+% The overview and introductions still select the same complete row definition.
+\newcommand{\nesysemanticbackgroundrow}[2]{%
+  \begingroup
+  \def\nesycardrowy{#2}%
+  \nesywithsemantics{#1}{\nesyrendersemanticbackground}%
+  \endgroup
+}
+\newcommand{\nesyrendersemanticbackground}[3]{%
+  \nesysignaturecardrow{\nesycardrowy}{#1}%
+}
+\newcommand{\nesysemanticcontentrow}[2]{%
+  \begingroup
+  \def\nesycardrowy{#2}%
+  \nesywithsemantics{#1}{\nesyrendersemanticcontent}%
+  \endgroup
+}
+\newcommand{\nesyrendersemanticcontent}[3]{%
+  \if\relax\detokenize{#3}\relax\else
+    \nesysemanticglyphrow{\nesycardrowy}{#3}%
+  \fi
+  \nesysignaturelabelrow{\nesycardrowy}{#2}%
+}

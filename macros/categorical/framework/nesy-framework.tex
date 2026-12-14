@@ -1,0 +1,239 @@
+% Authoritative framework data. Import once in the document preamble.
+% No figure geometry or font sizes belong here. Drawing commands are deferred
+% until a renderer uses a card; names and glyph bindings are declared together.
+% Existing level keys remain stable: grammar = Inference, category = Structure.
+% \nesywordbreak marks an optional syllable break; \nesylinebreak marks a
+% explicit line break. Both disappear in full, unbroken names.
+\protected\def\nesywordbreak{}
+\protected\def\nesylinebreak{}
+% Keep words together in the full-size grid. Compact captions can split here.
+\protected\def\nesygridspace{\ }
+\newcommand{\nesycardcolumns}{6}
+\newcommand{\nesysyntaxcolumns}{1,2,3,4,5,6}
+\newcommand{\nesylevels}{category,effect,variable,quantity,truth,grammar}
+% Bottom-indexed: the general tables insert Resource and closed term between Structure and Quantity.
+\newcommand{\nesyoverviewlevels}{grammar,truth,quantity,closedterm,variable,category,effect}
+
+% Both compact overviews share their rows and colours, not their columns.
+\newcommand{\nesycompactrows}{%
+  \def\nesyoverviewlevels{grammar,truth,quantity,category,effect}%
+}
+\newcommand{\nesycompactsyntax}{%
+  \nesycompactrows
+  \def\nesysyntaxcolumns{1,4,5,6}%
+}
+\newcommand{\nesycompactsemantics}{%
+  \nesycompactrows
+  \def\nesysemanticcolumns{1,3,4,5}% Boolean, nonnegative, real, complex.
+}
+
+% One vocabulary for Syntax row labels and grammar headings.
+% Explicit spaces survive math-mode captions; renderers choose the line breaks.
+\newcommand{\nesydefinesyntaxconcept}[2]{%
+  \expandafter\newcommand\csname nesysyntaxconcept@#1\endcsname{#2}%
+}
+\newcommand{\nesysyntaxconceptname}[1]{\csname nesysyntaxconcept@#1\endcsname}
+\nesydefinesyntaxconcept{context}{context}
+\nesydefinesyntaxconcept{type}{type}
+\nesydefinesyntaxconcept{substitution}{substi\nesywordbreak tution}
+\nesydefinesyntaxconcept{variableterm}{variable\ term}
+\nesydefinesyntaxconcept{closedterm}{closed\ term}
+\nesydefinesyntaxconcept{formula}{formula}
+\nesydefinesyntaxconcept{term}{term}
+\nesydefinesyntaxconcept{proof}{proof}
+\nesydefinesyntaxconcept{entailment}{entailment}
+\nesydefinesyntaxconcept{network}{network}
+
+% These concepts label rows, independently of the six shape columns.
+\newcommand{\nesydefinesyntaxrowconcept}[2]{%
+  \expandafter\newcommand\csname nesysyntaxrowconcept@#1\endcsname{\nesysyntaxconceptname{#2}}%
+}
+\newcommand{\nesysyntaxrowname}[1]{\csname nesysyntaxrowconcept@#1\endcsname}
+\nesydefinesyntaxrowconcept{category}{type}
+\nesydefinesyntaxrowconcept{effect}{substitution}
+\nesydefinesyntaxrowconcept{variable}{variableterm}
+\nesydefinesyntaxrowconcept{closedterm}{closedterm}
+\nesydefinesyntaxrowconcept{quantity}{term}
+\nesydefinesyntaxrowconcept{truth}{formula}
+\nesydefinesyntaxrowconcept{grammar}{proof}
+
+% Semantic row concepts are distinct from the inference-role column.
+\newcommand{\nesydefinesemanticrowconcept}[2]{%
+  \expandafter\newcommand\csname nesysemanticrowconcept@#1\endcsname{#2}%
+}
+\newcommand{\nesysemanticrowname}[1]{\csname nesysemanticrowconcept@#1\endcsname}
+\nesydefinesemanticrowconcept{category}{object}
+\nesydefinesemanticrowconcept{effect}{composition}
+\nesydefinesemanticrowconcept{variable}{identity}
+\nesydefinesemanticrowconcept{closedterm}{\nesysyntaxconceptname{closedterm}}
+\nesydefinesemanticrowconcept{quantity}{morphism}
+\nesydefinesemanticrowconcept{truth}{slice}
+\nesydefinesemanticrowconcept{grammar}{model}
+
+% Key, heading, Inference role, palette key, semantic family.
+\newcommand{\nesydefinelevel}[5]{%
+  \if\relax\detokenize{#2}\relax\else
+    \expandafter\def\csname nesylevelkey@#2\endcsname{#1}%
+  \fi
+  \expandafter\newcommand\csname nesylevel@#1@name\endcsname{#2}%
+  \expandafter\newcommand\csname nesylevel@#1@role\endcsname{#3}%
+  \expandafter\newcommand\csname nesylevel@#1@colour\endcsname{#4}%
+  \expandafter\newcommand\csname nesylevel@#1@semanticfamily\endcsname{#5}%
+  \expandafter\newcommand\csname nesylevel@#1@choices\endcsname{%
+    \nesysemanticcaption{#1}{1},\nesysemanticcaption{#1}{2},%
+    \nesysemanticcaption{#1}{3},\nesysemanticcaption{#1}{4},%
+    \nesysemanticcaption{#1}{5},\nesysemanticcaption{#1}{6}}%
+}
+\newcommand{\nesylevelname}[1]{\csname nesylevel@#1@name\endcsname}
+
+\newcommand{\nesylevelrole}[1]{\csname nesylevel@#1@role\endcsname}
+\newcommand{\nesylevelcolour}[1]{\csname nesylevel@#1@colour\endcsname}
+\newcommand{\nesylevelsemanticfamily}[1]{\csname nesylevel@#1@semanticfamily\endcsname}
+\nesydefinelevel{grammar}{Inference}{proof}{hexdomains}{semiring}
+\nesydefinelevel{category}{Structure}{model}{hexsymbolic}{category}
+\nesydefinelevel{effect}{Effect}{computation}{hexneuro}{semiring}
+\nesydefinelevel{truth}{Truth}{representation}{hexmonads}{semiring}
+\nesydefinelevel{quantity}{Quantity}{training}{hexspaces}{domain}
+\nesydefinelevel{variable}{Resource}{parameterization}{hexorange}{domain}
+% The new overview row has no level name or assigned constructors yet.
+\nesydefinelevel{closedterm}{}{}{hexcategories}{closedterm}
+\nesydefinelevel{neuro}{Neuro}{training}{hexneuralnet}{neuro}
+% Neuro is an introduction, not an overview row.
+\ExplSyntaxOn
+% Expand the shared label before uppercasing only its first character.
+\cs_new:Npn \nesycapitalizefirst #1
+  { \exp_args:Nf \__nesy_capitalize_first:n {#1} }
+\cs_new:Npn \__nesy_capitalize_first:n #1
+  { \exp_args:Nf \MakeUppercase { \tl_head:n {#1} } \tl_tail:n {#1} }
+\cs_new:Npn \nesygridrowcount { \clist_count:N \nesylevels }
+\cs_new:Npn \nesyoverviewlevelat #1 { \clist_item:Nn \nesyoverviewlevels {#1+1} }
+\seq_new:N \l__nesy_levels_seq
+\exp_args:NNo \seq_set_from_clist:Nn \l__nesy_levels_seq {\nesylevels}
+\seq_map_indexed_inline:Nn \l__nesy_levels_seq
+  {\cs_new:cpx {nesylevelindex@\int_eval:n {#1-1}} {#2}}
+\ExplSyntaxOff
+\newcommand{\nesylevelat}[1]{\csname nesylevelindex@#1\endcsname}
+
+% All card captions are singular; prose may use ordinary grammatical plurals.
+% Syntax: level, column, primary name, drawing, optional paired name.
+\newcommand{\nesydefinesyntaxcard}[5]{%
+  \expandafter\newcommand\expandafter*\csname nesysyntax@#1@#2@caption\endcsname{#3}%
+  \expandafter\newcommand\expandafter*\csname nesysyntax@#1@#2@glyph\endcsname{#4}%
+  \expandafter\newcommand\expandafter*\csname nesysyntax@#1@#2@secondary\endcsname{#5}%
+}
+\newcommand{\nesysyntaxcaption}[2]{\csname nesysyntax@#1@#2@caption\endcsname}
+\newcommand{\nesysyntaxsecondary}[2]{\csname nesysyntax@#1@#2@secondary\endcsname}
+
+% The fifth and sixth proof cards have no assigned constructors yet.
+\nesydefinesyntaxcard{grammar}{1}{sequent}{\symbolicsignatureglyph{\nesysequentsymbol}}{}
+\nesydefinesyntaxcard{grammar}{2}{identity}{\symbolicsignaturewireglyph{\nesysequentsymbol}}{}
+\nesydefinesyntaxcard{grammar}{3}{axiom}{\symbolicaxiomsymbol}{}
+\nesydefinesyntaxcard{grammar}{4}{rule}{\symbolicrulesymbol}{}
+\nesydefinesyntaxcard{grammar}{5}{}{\symbolicsignatureglyph{}}{}
+\nesydefinesyntaxcard{grammar}{6}{}{\symbolicsignatureglyph{}}{}
+\nesydefinesyntaxcard{category}{1}{category}{\symbolicsignatureglyph{\mathtt{C}}}{}
+\nesydefinesyntaxcard{category}{2}{identity}{\symboliccategoryidentitysymbol}{}
+\nesydefinesyntaxcard{category}{3}{unit}{\symboliccategoryunitsymbol}{}
+\nesydefinesyntaxcard{category}{4}{functor}{\symbolicfunctorsymbol}{}
+\nesydefinesyntaxcard{category}{5}{exponen\nesywordbreak tial}{\symbolicexponentialsymbol}{}
+\nesydefinesyntaxcard{category}{6}{limit}{\symboliclimitsymbol}{}
+\nesydefinesyntaxcard{truth}{1}{space}{\symbolicspacesymbol}{}
+\nesydefinesyntaxcard{truth}{2}{identity}{\symbolicspaceidentitysymbol}{}
+\nesydefinesyntaxcard{truth}{3}{unit}{\symbolicunitsymbol}{}
+\nesydefinesyntaxcard{truth}{4}{connec\nesywordbreak tive}{\symbolicconnectivesymbol}{}
+\nesydefinesyntaxcard{truth}{5}{compar\nesywordbreak ison}{\symboliccomparisonsymbol}{}
+\nesydefinesyntaxcard{truth}{6}{quanti\nesywordbreak fier}{\symbolicquantifiersymbol}{}
+\nesydefinesyntaxcard{effect}{1}{monad\ semiring}{\symbolicsignatureglyph{\mathtt{S}}}{}
+\nesydefinesyntaxcard{effect}{2}{identity}{\symbolicidentitymonadsymbol}{}
+\nesydefinesyntaxcard{effect}{3}{n.e.\ \nesygridbrackets}{\symbolictrianglemonadsymbol{\nesysyntaxcaption{effect}{3}}{\nesysyntaxsecondary{effect}{3}}}{\nesygridbrackets}
+\nesydefinesyntaxcard{effect}{4}{1..x}{\symbolicsquaremonadsymbol{\nesysyntaxcaption{effect}{4}}{\nesysyntaxsecondary{effect}{4}}}{0..x}
+\nesydefinesyntaxcard{effect}{5}{1}{\symbolicdiamondmonadsymbol{\nesysyntaxcaption{effect}{5}}{\nesysyntaxsecondary{effect}{5}}}{0..1}
+\nesydefinesyntaxcard{effect}{6}{any}{\symbolicanymonadsymbol}{}
+\nesydefinesyntaxcard{variable}{1}{variable}{\symbolicvariablesymbol}{}
+\nesydefinesyntaxcard{variable}{2}{implicit}{\symbolicimplicitsymbol}{}
+\nesydefinesyntaxcard{variable}{3}{copy}{\symboliccopydelete{\nesysyntaxcaption{variable}{3}}{\nesysyntaxsecondary{variable}{3}}}{delete}
+\nesydefinesyntaxcard{variable}{4}{relevant}{\symbolicrelevantunrestricted{\nesysyntaxcaption{variable}{4}}{\nesysyntaxsecondary{variable}{4}}}{un\nesywordbreak restricted}
+\nesydefinesyntaxcard{variable}{5}{linear}{\symboliclinearaffine{\nesysyntaxcaption{variable}{5}}{\nesysyntaxsecondary{variable}{5}}}{affine}
+\nesydefinesyntaxcard{variable}{6}{erased}{\symbolicerasedsymbol}{}
+\nesydefinesyntaxcard{quantity}{1}{domain}{\symbolicdomainsymbol}{}
+\nesydefinesyntaxcard{quantity}{2}{identity}{\symbolicdomainidentitysymbol}{}
+\nesydefinesyntaxcard{quantity}{3}{con\nesywordbreak stant}{\symbolicconstantsymbol}{}
+\nesydefinesyntaxcard{quantity}{4}{function}{\symbolicfunctionsymbol}{}
+\nesydefinesyntaxcard{quantity}{5}{relation}{\symbolicrelationsymbol}{}
+\nesydefinesyntaxcard{quantity}{6}{aggre\nesywordbreak gator}{\symbolicaggregatorsymbol}{}
+\nesydefinesyntaxcard{neuro}{1}{neural\ net}{\symbolicsignatureglyph{\mathtt{NN}}}{}
+
+% Semantics: family, column, name, drawing. Resource and Quantity share the
+% domain vocabulary. Effect, Truth and Inference interpret the same six Semirings.
+\newcommand{\nesydefinesemanticcard}[4]{%
+  \expandafter\newcommand\expandafter*\csname nesysemantic@#1@#2@caption\endcsname{#3}%
+  \expandafter\newcommand\expandafter*\csname nesysemantic@#1@#2@glyph\endcsname{#4}%
+}
+\newcommand{\nesysemanticcolumns}{1,2,3,4,5,6}
+\ExplSyntaxOn
+\cs_new:Npn \nesysemanticcolumnat #1 { \clist_item:Nn \nesysemanticcolumns {#1} }
+\ExplSyntaxOff
+\newcommand{\nesysemanticcaption}[2]{%
+  \csname nesysemantic@\nesylevelsemanticfamily{#1}@\nesysemanticcolumnat{#2}@caption\endcsname}
+\newcommand{\nesysemanticglyph}[2]{%
+  \csname nesysemantic@\nesylevelsemanticfamily{#1}@\nesysemanticcolumnat{#2}@glyph\endcsname}
+\ExplSyntaxOn
+\int_step_inline:nn {\nesycardcolumns}
+  {
+    \nesydefinesyntaxcard{closedterm}{#1}{}{\symbolicsignatureglyph{}}{}
+    \nesydefinesemanticcard{closedterm}{#1}{}{}
+  }
+\ExplSyntaxOff
+% The Semiring symbols also label the projected truth axis.
+\newcommand{\nesytruthvalue}[1]{%
+  \ifcase#1\relax
+  \or\mathbb B\or\mathbb N\or\mathbb R_{+}%
+  \or\mathbb R\or\mathbb C\or\mathbb H\fi}
+
+
+\nesydefinesemanticcard{category}{1}{set}{\nesysemanticcategorymark{\mathbf{Set}}}
+\nesydefinesemanticcard{category}{2}{count\nesywordbreak ably\nesygridspace gen.\ measur\nesywordbreak able\nesygridspace space}{\nesysemanticcategorymark{\mathbf{CGMeas}}}
+\nesydefinesemanticcard{category}{3}{measur\nesywordbreak able\nesygridspace space}{\nesysemanticcategorymark{\mathbf{Meas}}}
+\nesydefinesemanticcard{category}{4}{differentiable\nesygridspace space}{\nesysemanticcategorymark{\mathbf{Diff}}}
+\nesydefinesemanticcard{category}{5}{vector\ space}{\nesysemanticcategorymark{\mathbf{Vect}}}
+\nesydefinesemanticcard{category}{6}{quater\nesywordbreak nionic\ f.d.\nesygridspace Hilbert\nesygridspace space}{\nesysemanticcategorymark{\mathbf{FdHilb}_{\mathbb{H}}}}
+\nesydefinesemanticcard{semiring}{1}{boolean}{\nesysemanticmark{\nesytruthvalue{1}}}
+\nesydefinesemanticcard{semiring}{2}{natural}{\nesysemanticmark{\nesytruthvalue{2}}}
+\nesydefinesemanticcard{semiring}{3}{non\texttt{-}\nesylinebreak nega\nesywordbreak tive}{\nesysemanticmark{\nesytruthvalue{3}}}
+\nesydefinesemanticcard{semiring}{4}{real}{\nesysemanticmark{\nesytruthvalue{4}}}
+\nesydefinesemanticcard{semiring}{5}{complex\ number}{\nesysemanticmark{\nesytruthvalue{5}}}
+\nesydefinesemanticcard{semiring}{6}{quater\nesywordbreak nion}{\nesysemanticmark{\nesytruthvalue{6}}}
+\nesydefinesemanticcard{domain}{1}{finite}{\nesysemanticdomain{1}}
+\nesydefinesemanticcard{domain}{2}{count\nesywordbreak able}{\nesysemanticdomain{2}}
+\nesydefinesemanticcard{domain}{3}{lower\ bounded}{\nesysemanticdomain{3}}
+\nesydefinesemanticcard{domain}{4}{un\nesywordbreak bounded}{\nesysemanticdomain{4}}
+\nesydefinesemanticcard{domain}{5}{complex}{\nesysemanticdomain{5}}
+\nesydefinesemanticcard{domain}{6}{multi\nesywordbreak dimen\nesywordbreak sional}{\nesysemanticdomain{6}}
+\nesydefinesemanticcard{neuro}{1}{decision}{}
+\nesydefinesemanticcard{neuro}{2}{normalization}{}
+\nesydefinesemanticcard{neuro}{3}{valuation}{}
+\nesydefinesemanticcard{neuro}{4}{gate}{}
+\nesydefinesemanticcard{neuro}{5}{transformation}{}
+\nesydefinesemanticcard{neuro}{6}{embedding}{}
+
+% Callback receives colour, canonical caption list, and level key.
+\newcommand{\nesywithsemantics}[2]{%
+  \ifcsname nesylevel@#1@choices\endcsname
+    \begingroup
+    \expandafter\let\expandafter\nesyrowchoices\csname nesylevel@#1@choices\endcsname
+    #2{\nesylevelcolour{#1}}{\nesyrowchoices}{#1}%
+    \endgroup
+  \else
+    \PackageError{nesy-framework}{Unknown level '#1'}{Select a declared framework level.}%
+  \fi
+}
+% Older rail views are adapters to the same data, not separate name lists.
+\expandafter\let\expandafter\nesyprismatypechoices\csname nesylevel@grammar@choices\endcsname
+\expandafter\let\expandafter\nesyprismacategorychoices\csname nesylevel@category@choices\endcsname
+\expandafter\let\expandafter\nesyprismaspacechoices\csname nesylevel@truth@choices\endcsname
+\expandafter\let\expandafter\nesyprismamonadchoices\csname nesylevel@effect@choices\endcsname
+\expandafter\let\expandafter\nesyprismadomainchoices\csname nesylevel@quantity@choices\endcsname
+\expandafter\let\expandafter\nesyprismaneurochoices\csname nesylevel@neuro@choices\endcsname
+% Additional labels used only by the older, extended Prisma.
+\newcommand{\nesyprismashapechoices}{point,line,triangle,square,rhombus,circle}
+\newcommand{\nesyprismagrammarchoices}{environment,map\ composition,consequence,predicate,model\ constraint,term\ denotation}

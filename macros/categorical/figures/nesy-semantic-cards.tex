@@ -1,0 +1,106 @@
+% Semantic card illustrations, reused by the overview and subsection fans.
+% Selected structures and interpretations are not a strict hierarchy.
+% Stochastic kernels and closed Hilbert-space interpretations require care
+% about the concrete category named in the corresponding column.
+\newsavebox{\nesysemanticmarkbox}
+\newlength{\nesysemanticmarkmaxwidth}
+\newcommand{\nesysemanticmark}[2][17.28]{%
+  \sbox{\nesysemanticmarkbox}{\fontsize{#1}{#1}\selectfont$#2$}%
+  \setlength{\nesysemanticmarkmaxwidth}{%
+    \dimexpr\nesysignaturecardwidth-2\nesywindowpadding\relax}%
+  \node at (0,0) {%
+    \ifdim\wd\nesysemanticmarkbox>\nesysemanticmarkmaxwidth
+      \resizebox{\nesysemanticmarkmaxwidth}{!}{\usebox{\nesysemanticmarkbox}}%
+    \else
+      \usebox{\nesysemanticmarkbox}%
+    \fi
+  };%
+}
+\newcommand{\nesysemanticpoint}[2]{%
+  \filldraw[fill=black!85,draw=white,line width=0.55pt]
+    (#1,#2) circle[radius=1.9pt];%
+}
+\newcommand{\nesysemanticarmsscale}{1}
+\newcommand{\nesysemanticaxes}[1]{%
+  % Scale only the arms; the origin uses the same point as the finite domain.
+  \begin{scope}[shift={(0,#1)},scale=\nesysemanticarmsscale]
+    \draw[semantic axis] (-0.346,-0.550) -- (0.346,0.550);
+    \draw[semantic axis] (-0.636,0.134) -- (0.636,-0.134);
+  \end{scope}
+  \nesysemanticpoint{0}{#1}%
+}
+\newcommand{\nesysemanticevaluation}[1]{%
+  \draw[semantic line] (-0.32,-0.40) -- (-0.12,-0.13);
+  \draw[semantic line] (0.32,-0.40) -- (0.12,-0.13);
+  \draw[semantic line,fill=white] (-0.22,-0.13) rectangle (0.22,0.13);
+  \node at (0,0) {$\mathrm{ev}$};
+  \draw[semantic arrow] (0,0.13) -- (0,0.46);
+  \node[anchor=north,font=\fontsize{6}{7}\selectfont]
+    at (-0.32,-0.48) {$#1$};
+  \node[anchor=north] at (0.32,-0.48) {$A$};
+  \node[anchor=south] at (0,0.54) {$B$};%
+}
+\newcommand{\nesysemanticcartesian}{%
+  \draw[semantic line] (-0.30,-0.45) -- (-0.30,0);
+  \draw[semantic arrow] (-0.30,0) -- (-0.60,0.45);
+  \draw[semantic arrow] (-0.30,0) -- (0,0.45);
+  \nesysemanticpoint{-0.30}{0}
+  \draw[semantic line] (0.48,-0.45) -- (0.48,0.17);
+  \draw[semantic line] (0.33,0.17) -- (0.63,0.17);%
+}
+% Size choices are presentation; the framework binds these primitives to cards.
+\newcommand{\nesysemanticlargemark}[1]{\nesysemanticmark[24]{#1}}
+\newcommand{\nesysemanticcategorymark}[1]{\nesysemanticmark[14.4]{#1}}
+\newcommand{\nesysemanticcategorypairmark}[2]{%
+  \begin{scope}[yshift=0.30cm]
+    \nesysemanticcategorymark{#1/}
+  \end{scope}
+  \begin{scope}[yshift=-0.30cm]
+    \nesysemanticcategorymark{#2}
+  \end{scope}%
+}
+\newcommand{\nesysemanticcopydelete}{%
+  \begin{scope}[yshift=0.35cm]
+    \nesysemanticmark[17.28]{\mathrm{copy}}
+  \end{scope}
+  \begin{scope}[yshift=-0.35cm]
+    \nesysemanticmark[17.28]{\mathrm{del}}
+  \end{scope}%
+}
+% Domain-shape geometry is shared by independent Resource and Quantity cards.
+\newcommand{\nesysemanticdomain}[1]{%
+  \ifcase#1\relax
+  \or
+    \foreach \x in {-0.60,-0.20,0.20,0.60} {\nesysemanticpoint{\x}{0}}
+  \or
+    \foreach \x in {-0.60,-0.22,0.16} {\nesysemanticpoint{\x}{0}}
+    \node at (0.57,0) {$\cdots$};
+  \or
+    \draw[semantic arrow] (-0.60,0) -- (0.72,0);
+    \nesysemanticpoint{-0.60}{0}
+  \or
+    \draw[semantic axis] (-0.72,0) -- (0.72,0);
+  \or
+    \nesysemanticaxes{0}
+  \or
+    \nesysemanticaxes{-0.265}
+    \nesysemanticaxes{0.15}
+  \fi
+}
+% Row height and framework level; the native card bounds never change.
+\newcommand{\nesysemanticglyphrow}[2]{%
+  \foreach \column in {1,...,\nesysignaturecolumns} {
+    \pgfmathsetmacro{\nesysemanticx}{(\column-(\nesysignaturecolumns+1)/2)*\nesygridpitchx}
+    \pgfmathsetmacro{\nesysemanticy}{#1+0.20}
+    \begin{scope}[shift={(\nesysemanticx,\nesysemanticy)},
+      name prefix={semantic-#2-\column-},
+      text=black!90,line cap=round,line join=round,
+      every node/.style={inner sep=0pt,outer sep=0pt,font=\fontsize{7}{8}\selectfont},
+      semantic line/.style={draw=black!85,line width=0.65pt},
+      >={Stealth[length=3pt,width=2.3pt]},
+      semantic arrow/.style={semantic line,->},
+      semantic axis/.style={semantic line,<->}]
+      \nesysemanticglyph{#2}{\column}
+    \end{scope}
+  }%
+}
