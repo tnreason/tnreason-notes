@@ -7,7 +7,8 @@ Drawing samples from them is a central inference task, but it is in general hard
 
 Quantum circuits are, by the axioms of quantum mechanics, tensor networks as well.
 This motivates the search for quantum algorithms, which exploit the structure of \CompActNets{} in inference.
-In this work we study quantum rejection sampling of \CompActNets{}:
+Rejection sampling is the method of choice, when exact samples are required and when the distribution is multimodal, such that Markov chain Monte Carlo methods suffer from long mixing times.
+In this work we study quantum rejection sampling of \CompActNets{}.
 We construct a circuit, whose measurement distribution is an ancilla augmentation of the \CompActNet{}, i.e. a distribution which reproduces the \CompActNet{} after post-selection on ancilla qubits, and amplify the probability of acceptance by amplitude amplification.
 
 \subsection{Contributions}
@@ -16,12 +17,13 @@ We construct a circuit, whose measurement distribution is an ancilla augmentatio
     \item \textbf{Sparse \computationCircuits{} with classical analogues (\secref{sec:computationCircuits}):}
     We show that the sparsity mechanisms of basis encodings in \tnreason{} have precise analogues for \computationCircuits{}, i.e. for oracles of Boolean functions (see \tabref{tab:analogons}).
     \DecompositionSparsity{}, i.e. the decomposition of a function into a circuit of simpler functions, corresponds with the concatenation of \computationCircuits{}, where hidden variables become working qubits (\theref{the:quantumDecompositionSparsity}).
-    \PolynomialSparsity{} corresponds with mixed polarity Reed-Muller expansions, i.e. $\cpformat$ decompositions in the Galois field $\galoissemiring$, where each term becomes a multiple controlled $\mathrm{NOT}$ gate (\theref{the:quantumPolynomialSparsity}).
+    \PolynomialSparsity{} corresponds with \rmSparsity{}, i.e. mixed polarity Reed-Muller expansions, i.e. $\cpformat$ decompositions in the Galois field $\galoissemiring$, where each term becomes a multiple controlled $\mathrm{NOT}$ gate (\theref{the:quantumPolynomialSparsity}).
     As a consequence, the statistic of a \CompActNet{} is computed by a circuit with the same resources as a classical evaluation (\corref{cor:sparseComputationCircuit}), instead of the exponential number of gates in generic constructions of conditional distributions.
     \item \textbf{End-to-end resource theorem (\secref{sec:sampling}):}
     We prepare the activation network by uniformly controlled rotations on ancilla qubits and show that the resulting circuit prepares the q-sample of an ancilla augmentation of the \CompActNet{} with an explicit acceptance probability $\acceptanceprob$ (\theref{the:canQSample}).
     Combined with amplitude amplification, we bound the number of qubits and the expected gate count per exact sample in terms of the sparsity of the statistic, the activation hypergraph and $\frac{1}{\sqrt{\acceptanceprob}}$, also when $\acceptanceprob$ is unknown (\theref{the:endToEnd}).
-    This is a quadratic improvement over classical rejection sampling, which requires $\frac{1}{\acceptanceprob}$ repetitions of an evaluation with the same scaling of resources.
+    This is a quadratic improvement over classical rejection sampling, which requires $\frac{1}{\acceptanceprob}$ repetitions of an evaluation with the same scaling of resources, and it is optimal in general, since amplitude amplification is optimal for unstructured search \cite{bennett_strengths_1997}.
+    We further express $\acceptanceprob$ by the min-entropy of the distribution and a frustration factor of the activation network (\corref{cor:minEntropy}).
     \item \textbf{Examples and implementation:}
     We illustrate the scheme on sampling models of propositional formulas and on a hybrid logic network (\secref{sec:examples}), and provide the \python{} library \qcreason{} for the preparation and simulation of the circuits (\secref{sec:implementation}).
 \end{itemize}

@@ -1,0 +1,4 @@
+\begin{MintedVerbatim}[commandchars=\\\{\}]
+\PYG{n}{ampOps} \PYG{o}{=} \PYG{n}{preparation}\PYG{o}{.}\PYG{n}{amplify\PYGZus{}ones\PYGZus{}state}\PYG{p}{(}
+    \PYG{n}{ops}\PYG{p}{,} \PYG{n}{amplificationColors}\PYG{o}{=}\PYG{n}{ancillas}\PYG{p}{,} \PYG{n}{amplificationNum}\PYG{o}{=}\PYG{l+m+mi}{1}\PYG{p}{)}
+\end{MintedVerbatim}

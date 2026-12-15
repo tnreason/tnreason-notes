@@ -1,0 +1,10 @@
+\begin{MintedVerbatim}[commandchars=\\\{\}]
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{qcreason}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{simulation}
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{qcreason}\PYG{n+nn}{.}\PYG{n+nn}{inference}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{filter\PYGZus{}results}
+
+\PYG{n}{ancillas} \PYG{o}{=} \PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{ancilla\PYGZus{}(xor\PYGZus{}A1\PYGZus{}A2)}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{ancilla\PYGZus{}(imp\PYGZus{}F\PYGZus{}A1)}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]}
+\PYG{n}{circuit} \PYG{o}{=} \PYG{n}{simulation}\PYG{o}{.}\PYG{n}{get\PYGZus{}circuit}\PYG{p}{(}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{PennyLaneSimulator}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{)}\PYG{p}{(}
+    \PYG{n}{operations}\PYG{o}{=}\PYG{n}{ops}\PYG{p}{,} \PYG{n}{measured\PYGZus{}qubits}\PYG{o}{=}\PYG{p}{[}\PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{A1}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{A2}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{,} \PYG{l+s+s2}{\PYGZdq{}}\PYG{l+s+s2}{F}\PYG{l+s+s2}{\PYGZdq{}}\PYG{p}{]} \PYG{o}{+} \PYG{n}{ancillas}\PYG{p}{)}
+\PYG{n}{samples} \PYG{o}{=} \PYG{n}{filter\PYGZus{}results}\PYG{p}{(}\PYG{n}{circuit}\PYG{o}{.}\PYG{n}{run}\PYG{p}{(}\PYG{n}{shotNum}\PYG{o}{=}\PYG{l+m+mi}{4000}\PYG{p}{)}\PYG{p}{,}
+                         \PYG{n}{ancillaColors}\PYG{o}{=}\PYG{n}{ancillas}\PYG{p}{)}
+\end{MintedVerbatim}

@@ -1,0 +1,6 @@
+\begin{MintedVerbatim}[commandchars=\\\{\}]
+\PYG{k+kn}{from}\PYG{+w}{ }\PYG{n+nn}{qcreason}\PYG{+w}{ }\PYG{k+kn}{import} \PYG{n}{preparation}
+
+\PYG{n}{ops} \PYG{o}{=} \PYG{n}{preparation}\PYG{o}{.}\PYG{n}{get\PYGZus{}hln\PYGZus{}ca\PYGZus{}operations}\PYG{p}{(}
+    \PYG{p}{\PYGZob{}}\PYG{n}{key}\PYG{p}{:} \PYG{n}{formulas}\PYG{p}{[}\PYG{n}{key}\PYG{p}{]} \PYG{o}{+} \PYG{p}{[}\PYG{n}{canParams}\PYG{p}{[}\PYG{n}{key}\PYG{p}{]}\PYG{p}{]} \PYG{k}{for} \PYG{n}{key} \PYG{o+ow}{in} \PYG{n}{formulas}\PYG{p}{\PYGZcb{}}\PYG{p}{)}
+\end{MintedVerbatim}

@@ -1,7 +1,7 @@
 \begin{example}[Multiple-controlled NOT]\label{exa:mcnotBenc}
     Let us consider the $\catorder$-ary controlled $\mathrm{NOT}$ gate
     \begin{align*}
-        \mathrm{MCNOT}^{\catorder}\left[\cheadvariable{\insymbol},\cheadvariable{\outsymbol},\shortcatvariables\right]
+        \mcnotof{\catorder}\left[\cheadvariable{\insymbol},\cheadvariable{\outsymbol},\shortcatvariables\right]
         = \paulixat{\cheadvariable{\insymbol},\cheadvariable{\outsymbol}} \otimes \onehotmapofat{\onetuple{[\catorder]}}{\shortcatvariables}
         + \identityat{\cheadvariable{\insymbol},\cheadvariable{\outsymbol}} \otimes \left(\onesat{\shortcatvariables}-\onehotmapofat{\onetuple{[\catorder]}}{\shortcatvariables}\right) \, .
     \end{align*}

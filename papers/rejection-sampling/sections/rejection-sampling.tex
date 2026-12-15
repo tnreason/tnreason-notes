@@ -78,7 +78,7 @@ For the circuit $\canunitary$ of \theref{the:canQSample} we consider the followi
     Let $\probwith\in\realizabledistsof{\sstat,\graph}$ be a \CompActNet{}, where the statistic $\sstat$ is the composition function of a circuit $\graph_{\sstat}$ with MPRM expansions of its hyperedge functions, and let $\acceptanceprob$ be given by \eqref{eq:canAcceptanceProb}.
     Both algorithms above output exact samples from $\probwith$, act on $\qubitnum+1$ qubits with
     \begin{align*}
-        \qubitnum = \catorder + \seldim + \cardof{\nodes^{\mathrm{int}}} + \hiddenqubits + \cardof{\edges}
+        \qubitnum = \underbrace{\catorder + \seldim + \cardof{\nodes^{\mathrm{int}}}}_{\text{nodes of } \graph_{\sstat}} + \underbrace{\hiddenqubits}_{\text{hidden activation}} + \underbrace{\cardof{\edges}}_{\text{ancillas}}
     \end{align*}
     and need in expectation $\mathcal{O}\left(\frac{1}{\sqrt{\acceptanceprob}}\right)$ applications of $\canunitary$ and $\canunitary^{\dagger}$.
     For known $\acceptanceprob$ the expected number of these applications is at most $\frac{\pi}{\sqrt{\acceptanceprob}}+2$.
@@ -100,6 +100,45 @@ For the circuit $\canunitary$ of \theref{the:canQSample} we consider the followi
 
     The number of qubits and the gate count follow from \eqref{eq:canUnitaryCost}, where each Grover operator contributes further $\mathcal{O}(\qubitnum)$ gates for the reflections.
 \end{proof}
+
+The first three terms in $\qubitnum$ count one qubit for each node of the circuit $\graph_{\sstat}$ decomposing the statistic, and the last two the hidden variables and the hyperedges of the activation hypergraph $\graph$.
+
+\subsection{Acceptance probability and min-entropy}
+
+The acceptance probability \eqref{eq:canAcceptanceProb} is given in terms of the partition function, and can be expressed by properties of the distribution $\probwith$ itself.
+We denote by $\minentropyof{\probtensor}=-\log_2\max_{\shortcatindices}\probat{\indexedshortcatvariables}$ the min-entropy of $\probtensor$.
+
+\begin{corollary}
+    \label{cor:minEntropy}
+    In the situation of \theref{the:endToEnd} we have
+    \begin{align*}
+        \acceptanceprob = \frustrationfactor \cdot 2^{-(\catorder-\minentropyof{\probtensor})}
+        \quad\text{where}\quad
+        \frustrationfactor = \frac{\max_{\shortcatindices}\contraction{\acttensorat{\headvariables=\sstat(\shortcatindices),\hiddenvariables}}}{2^{\hiddenqubits}\prod_{\edgein}\maxboundof{\edge}} \in (0,1] \, .
+    \end{align*}
+    The expected gate count per sample is therefore in
+    \begin{align*}
+        \mathcal{O}\left(\frustrationfactor^{-1/2} \cdot 2^{(\catorder-\minentropyof{\probtensor})/2} \cdot \left(\catorder + \hiddenqubits + \rmsize(\graph_{\sstat}) + \sum_{\edgein} 2^{\edgequbitsof{\edge}} + \qubitnum\right)\right) \, .
+    \end{align*}
+\end{corollary}
+\begin{proof}
+    We have $\max_{\shortcatindices}\probat{\indexedshortcatvariables}=\frac{1}{\partitionfunction}\max_{\shortcatindices}\contraction{\acttensorat{\headvariables=\sstat(\shortcatindices),\hiddenvariables}}$ and thus
+    \begin{align*}
+        \acceptanceprob \cdot 2^{\catorder} \cdot \max_{\shortcatindices}\probat{\indexedshortcatvariables}
+        = \frac{\max_{\shortcatindices}\contraction{\acttensorat{\headvariables=\sstat(\shortcatindices),\hiddenvariables}}}{2^{\hiddenqubits}\prod_{\edgein}\maxboundof{\edge}} = \frustrationfactor \, .
+    \end{align*}
+    Since each coordinate of $\acttensorof{\edge}$ is bounded by $\maxboundof{\edge}$ and the sum over the hidden variables has $2^{\hiddenqubits}$ terms, we have $\frustrationfactor\leq 1$.
+\end{proof}
+
+The quantity $\catorder-\minentropyof{\probtensor}$ measures, how many bits of information the distribution concentrates compared with the uniform distribution, and the factor $2^{-(\catorder-\minentropyof{\probtensor})}$ is the optimal acceptance probability of \remref{rem:renyi}.
+The factor $\frustrationfactor$ is the loss due to the local preparation of the activation tensors.
+For elementary activation networks with $\maxboundof{\selindex}=\max\acttensorof{\selindex}$ it equals $1$ if and only if a single state $\shortcatindices$ maximizes all activation tensors simultaneously.
+For a hard constraint by a formula $\exformula$ we have $\frustrationfactor=1$ and $\acceptanceprob=\contraction{\exformula}/2^{\catorder}$, the fraction of models.
+For an exponential family with elementary activation and $\maxboundof{\selindex}=\max(1,\expof{\canparamat{\indexedselvariable}})$ we have
+\begin{align*}
+    \frustrationfactor = \max_{\shortcatindices}\expof{\sum_{\selindexin}\canparamat{\indexedselvariable}\cdot\sstatcoordinateof{\selindex}(\shortcatindices) - \sum_{\selindexin}\max(0,\canparamat{\indexedselvariable})} \, ,
+\end{align*}
+which equals $1$ if and only if a state satisfies all formulas with positive weight and none with negative weight.
 
 \subsection{Comparison with classical sampling}
 

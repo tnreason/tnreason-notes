@@ -1,0 +1,23 @@
+\stantikzpic{
+    % circuit notation: both qubits measured, the outcome of X_1 is dropped
+    \drawvblock{0}{0}{3}{$\qstate$}
+    \draw (1,1.5) -- (3,1.5);
+    \drawqcmeasuresymbol{4}{1.5}
+    \draw (5,1.5) -- (7,1.5) node[midway,above] {\colorlabelsize $\catvariableof{0}$};
+    \draw (1,-1.5) -- (3,-1.5);
+    \drawqcmeasuresymbol{4}{-1.5}
+    \draw (5,-1.5) -- (7,-1.5) node[midway,below] {\colorlabelsize $\catvariableof{1}$};
+    \drawvariabledot{7}{-1.5}
+
+    \drawtextnode{10}{0}{$=$}
+
+    % contraction with the conjugate
+    \drawvblock{14}{3}{2}{$\qstate$}
+    \drawvblock{14}{-3}{2}{$\overline{\qstate}$}
+    \draw (15,2) -- (17,2) -- (17,-2) -- (15,-2);
+    \drawvariabledot{17}{0}
+    \drawtextnode{18}{0.9}{\colorlabelsize $\catvariableof{1}$}
+    \draw (15,4) -- (20,4) -- (20,-4) -- (15,-4);
+    \drawvariabledot{20}{0}
+    \draw (20,0) -- (22,0) node[midway,above] {\colorlabelsize $\catvariableof{0}$};
+}

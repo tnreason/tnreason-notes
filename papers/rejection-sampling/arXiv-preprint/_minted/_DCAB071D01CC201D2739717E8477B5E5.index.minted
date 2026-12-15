@@ -1,0 +1,17 @@
+{
+  "jobname": "arXiv-qi",
+  "md5": "DCAB071D01CC201D2739717E8477B5E5",
+  "timestamp": "20261215104145",
+  "cachefiles": [
+    "02055C7ACE15B0B889A9B90D63C0E37A.highlight.minted",
+    "29D0763DC9829A44C2054A3E18E5EACE.highlight.minted",
+    "2CF2F111C9D71D1CED04DBE318A6FDF0.highlight.minted",
+    "40B7D8F39331B1FEB4DBB8132C9E9F36.highlight.minted",
+    "428AA0AC5F2FFDB6F1AA8AC4D6A2FDC9.highlight.minted",
+    "81A0DD1522D671DCEA48FE2D1E05237B.highlight.minted",
+    "9B0D48037E43D3E691CF3E2D4FA198AB.highlight.minted",
+    "FC99444C85B7B0C36DCB6A8BB09B2631.highlight.minted",
+    "_DCAB071D01CC201D2739717E8477B5E5.index.minted",
+    "default.style.minted"
+  ]
+}
