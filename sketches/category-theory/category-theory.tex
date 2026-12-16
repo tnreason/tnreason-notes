@@ -8,6 +8,8 @@
 
 % local notation of this sketch
 \usepackage{booktabs}
+\usepackage[show]{ed}
+\renewcommand{\ednote}[1]{\textcolor{red}{[#1]}}
 \newtheorem{proposition}{Proposition}
 \newcommand{\catname}[1]{\mathbf{#1}}
 \newcommand{\MatS}{\catname{Mat}_{\gensemiring}}
@@ -60,7 +62,7 @@
     \begin{enumerate}
         \item \textbf{Semirings as categories:} The contraction with respect to a commutative semiring $\gensemiring$ is the composition in a category $\MatS$ (\secref{sec:semiringCategories}).
         Probabilistic, logical and optimization reasoning are carried out in different categories, while the tensor networks, as string diagrams, are the same syntactic objects.
-        The independence of contractions on the contraction order is the coherence of the categorical structure.
+        The independence of contractions on the contraction order is the coherence of the categorical structure. \ednote{I would not call this "Semiring as categories" but rather say that each semiring induces a monad on the category of (finite) sets, and the composition is the Kleisli composition or bind.}
         \item \textbf{Transfer between reasoning tasks:} Semiring homomorphisms induce functors (\secref{sec:changeSemiring}).
         This explains, why the support of probabilistic contractions is computed by Boolean contractions, why there is no such relation for real or complex amplitudes, and how optimization arises as a limit of probabilistic contractions.
         \item \textbf{Basis encodings as deterministic morphisms:} Basis encodings are exactly the morphisms commuting with copy and discard (\theref{the:determinism}).
@@ -78,7 +80,7 @@
     Let $\gensemiring=\gensemiringexp$ be a commutative semiring.
 
     \begin{definition}[Contraction category]
-        The category $\MatS$ has
+        \ednote{Yes, one can define it that way. However it would be more natural to start with a monad and then define the composition over bind.} The category $\MatS$ has
         \begin{itemize}
             \item as objects finite sets $V$, which we understand as the value sets of (tuples of) categorical variables, and
             \item as morphisms $A\defcols V\rightarrow W$ the tensors $A[W,V]$, i.e. maps $W\times V\rightarrow S$.
