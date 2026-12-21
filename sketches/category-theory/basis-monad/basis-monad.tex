@@ -1,0 +1,232 @@
+\documentclass[aps,onecolumn,nofootinbib,pra]{article}
+
+\usepackage{../../../spec_files/arxiv}
+\input{../../../spec_files/standard_preamble.tex}
+
+\usepackage{import}
+\subimport{../../../macros/}{all-macros}
+
+% local notation (kept consistent with ../category-theory.tex)
+\usepackage{booktabs}
+\newtheorem{proposition}{Proposition}
+\newcommand{\catname}[1]{\mathbf{#1}}
+\newcommand{\MatS}{\catname{Mat}_{\gensemiring}}
+\newcommand{\Matof}[1]{\catname{Mat}_{#1}}
+\newcommand{\SetCat}{\catname{Set}}
+\newcommand{\FinSet}{\catname{FinSet}}
+\newcommand{\ParFun}{\catname{Par}}
+\newcommand{\Rel}{\catname{Rel}}
+\newcommand{\FinStoch}{\catname{FinStoch}}
+\newcommand{\FHilb}{\catname{FHilb}}
+\newcommand{\SMod}{\gensemiring\text{-}\catname{Mod}}
+\newcommand{\unitobj}{\mathbb{1}}
+\newcommand{\copymor}[1]{\delta_{#1}}
+\newcommand{\comp}{\circ}
+\newcommand{\Bool}{\mathbb{B}}
+\newcommand{\Rnn}{\mathbb{R}_{\geq 0}}
+\newcommand{\Rext}{\mathbb{R}\cup\{-\infty\}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\Tmon}{T}
+\newcommand{\Kl}[1]{#1_{\Tmon}}
+\newcommand{\kleisliinc}{J}
+\providecommand{\bind}{\mathbin{\textnormal{\texttt{>{}>{}=}}}}
+\providecommand{\tabref}[1]{Table~\ref{#1}}
+\providecommand{\propref}[1]{Proposition~\ref{#1}}
+
+\begin{document}
+    \title{Basis encodings and the free semimodule monad}
+
+    \maketitle
+    \date{\today}
+
+    \begin{abstract}
+        We make precise the slogan \emph{basis encodings are monads on $\SetCat$}.
+        For a commutative semiring $\gensemiring$, the assignment of the vectors $\gensemiring^{X}$ to a set $X$ is a monad on $\SetCat$, the free $\gensemiring$-semimodule monad.
+        Its unit is the one-hot encoding of elements, its action on functions is the contraction with basis encodings, and its Kleisli category, restricted to finite sets, is the category $\MatS$ of tensors with contractions as composition.
+        The basis encoding scheme is the canonical inclusion of $\SetCat$ into this Kleisli category, which explains the decomposition sparsity of basis encodings, their independence of the semiring, and, together with the determinism theorem of the main sketch, their characterization as the deterministic tensors.
+        This note complements Section~2.3 and Section~4 of the sketch \emph{Category theory abstractions for \tnreason{}}.
+    \end{abstract}
+
+    \section{The precise statement}
+
+    Strictly speaking, a basis encoding is not itself a monad, but the data of one:
+    \begin{center}
+        \emph{The basis encoding scheme $f\mapsto\bencodingof{f}$ together with the one-hot encoding $x\mapsto\onehotmapof{x}$ is the action on morphisms and the unit of the free $\gensemiring$-semimodule monad $\Tmon$ on $\SetCat$.
+        Tensors are the Kleisli morphisms of $\Tmon$, contraction is the Kleisli composition (bind), and basis encodings are the image of the canonical functor $\SetCat\rightarrow\Kl{\SetCat}$.}
+    \end{center}
+    The monad is a well-known object \cite{mac_lane_categories_1998,coumans_scalars_2013}, it is the multiset monad for $\gensemiring=\mathbb{N}$, the finite powerset monad for $\gensemiring=\Bool$ and the free vector space monad for fields.
+    In functional programming terms \cite{moggi_notions_1991}, the one-hot encoding is \texttt{return}, the basis encoding of a function is \texttt{fmap}, and contraction is \texttt{>>=}.
+    In the following we spell out the dictionary (summarized in \tabref{tab:dictionary}).
+
+    \section{The free semimodule monad}
+
+    Let $\gensemiring=\gensemiringexp$ be a commutative semiring.
+    For a set $X$ we denote by $\onehotmapof{x}\in\gensemiring^{X}$ the one-hot vector with $\onehotmapofat{x}{x'}=\srone$ if $x=x'$ and $\srzero$ else.
+
+    \begin{definition}[Free $\gensemiring$-semimodule monad]\label{def:freeMonad}
+        The monad $(\Tmon,\eta,\mu)$ on $\SetCat$ consists of
+        \begin{itemize}
+            \item the endofunctor mapping a set $X$ to the set $\Tmon X$ of finitely supported maps $\rho\defcols X\rightarrow\gensemiring$ (i.e. $\Tmon X=\gensemiring^{X}$ for finite $X$), and a function $f\defcols X\rightarrow Y$ to the pushforward
+            \begin{align*}
+                (\Tmon f)(\rho)[y] = \bigoplus_{x\in X\,:\,f(x)=y} \rho[x] \, ,
+            \end{align*}
+            \item the unit $\eta_X\defcols X\rightarrow\Tmon X$, $\eta_X(x)=\onehotmapof{x}$,
+            \item the multiplication $\mu_X\defcols\Tmon\Tmon X\rightarrow\Tmon X$, which evaluates a formal weighted sum of vectors,
+            \begin{align*}
+                \mu_X(P)[x] = \bigoplus_{\rho\in\Tmon X} P[\rho]\otimes\rho[x] \, .
+            \end{align*}
+        \end{itemize}
+    \end{definition}
+
+    The monad laws reduce to associativity, commutativity and distributivity of $\gensemiring$, all sums being finite by the finite support.
+    The monad lives on $\SetCat$ and not on $\FinSet$, since $\Tmon X$ is infinite for infinite $\gensemiring$ even if $X$ is finite.
+    Only the Kleisli category will be restricted to finite sets.
+
+    The monad arises from the free--forgetful adjunction $F\dashv U$ between $\SetCat$ and the category $\SMod$ of $\gensemiring$-semimodules, with $\Tmon=U\comp F$:
+    $FX$ is the free semimodule over $X$, whose basis is $\{\onehotmapof{x}\,:\,x\in X\}=\eta_X(X)$.
+    This is the origin of the word \emph{basis}: the one-hot vectors are the free generators, and the universal property of the adjunction states that each function $g\defcols X\rightarrow M$ into a semimodule $M$ has a unique linear extension $\bar g\defcols FX\rightarrow M$ with $\bar g(\onehotmapof{x})=g(x)$.
+    In \tnreason{} terms, a linear map on tensors is determined by its values on the one-hot vectors.
+
+    \section{Basis encodings as the structure of the monad}
+
+    For a function $f\defcols X\rightarrow Y$ between finite sets the basis encoding $\bencodingof{f}[Y,X]$ has coordinates $\srone$ at $(f(x),x)$ and $\srzero$ else.
+
+    \begin{proposition}\label{prop:dictionary}
+        Let $f\defcols X\rightarrow Y$ be a function between finite sets.
+        \begin{enumerate}
+            \item[(i)] \emph{Unit:} The one-hot encoding $\eta_X(x)=\onehotmapof{x}$ is the basis encoding of the map $\unitobj\rightarrow X$, $\ast\mapsto x$, and $\eta_X$ seen as a tensor $X\rightarrow\Tmon X$ is the basis encoding of $\id_X$, i.e. the delta tensor.
+            \item[(ii)] \emph{Functor:} $\Tmon f$ is the linear map whose matrix is the basis encoding, i.e. $\Tmon f(\rho) = \contractionof{\bencodingof{f}[Y,X],\rho[X]}{Y}$.
+            \item[(iii)] \emph{Naturality of the unit:} $\Tmon f\comp\eta_X=\eta_Y\comp f$, i.e.
+            \begin{align*}
+                \contractionof{\bencodingof{f}[Y,X],\onehotmapofat{x}{X}}{Y} = \onehotmapofat{f(x)}{Y} \, ,
+            \end{align*}
+            which is the defining property of basis encodings in \tnreason{}.
+            \item[(iv)] \emph{Functoriality:} $\Tmon(g\comp f)=\Tmon g\comp\Tmon f$, i.e. $\bencodingof{g\comp f}=\contractionof{\bencodingof{g}[Z,Y],\bencodingof{f}[Y,X]}{Z,X}$.
+        \end{enumerate}
+    \end{proposition}
+    \begin{proof}
+        (ii) holds since $\bencodingof{f}[y,x]\otimes\rho[x]$ equals $\rho[x]$ if $f(x)=y$ and $\srzero$ else.
+        (iii) and (iv) follow from (ii) together with $\Tmon f(\onehotmapof{x})=\onehotmapof{f(x)}$, where all sums have at most one nonzero term.
+    \end{proof}
+
+    Thus the basis encoding scheme \emph{is} the monad $\Tmon$ restricted to $\FinSet$ on morphisms, presented by matrices with respect to the one-hot bases, and the one-hot encoding is its unit.
+    Point (iv) is decomposition sparsity: the basis encoding of a composed function is the contraction of the basis encodings of its components.
+    Since none of the sums involved has more than one nonzero term, all of this holds independently of the addition of $\gensemiring$.
+
+    \section{Tensors as Kleisli morphisms}
+
+    A morphism $X\rightarrow Y$ of the Kleisli category $\Kl{\SetCat}$ is a function $k\defcols X\rightarrow\Tmon Y$.
+    For finite sets these are exactly the tensors $A[Y,X]$, by the correspondence
+    \begin{align*}
+        A[Y,X] \quad\longleftrightarrow\quad k_A\defcols x\mapsto A[Y,X=x] \, ,
+    \end{align*}
+    which sends each value of the input variable to the slice of $A$, a vector over $Y$.
+    The bind extends $k\defcols X\rightarrow\Tmon Y$ to $k^{\ast}=\mu_Y\comp\Tmon k\defcols\Tmon X\rightarrow\Tmon Y$, which reads
+    \begin{align*}
+        (\rho\bind k_A)[y] = \bigoplus_{x\in X}\rho[x]\otimes A[y,x] = \contractionof{A[Y,X],\rho[X]}{Y}[y] \, ,
+    \end{align*}
+    and Kleisli composition $k_B\comp_{\Tmon}k_A=k_B^{\ast}\comp k_A$ is the contraction $\contractionof{B[Z,Y],A[Y,X]}{Z,X}$.
+
+    \begin{proposition}\label{prop:kleisli}
+        The full subcategory of $\Kl{\SetCat}$ on finite sets is isomorphic to $\MatS$.
+        Under this isomorphism the canonical functor
+        \begin{align*}
+            \kleisliinc\defcols\FinSet\rightarrow\Kl{\SetCat} \, , \quad X\mapsto X \, , \quad f\mapsto\eta_Y\comp f
+        \end{align*}
+        is the basis encoding functor $f\mapsto\bencodingof{f}$.
+        Equivalently, $\MatS$ is the full subcategory of free semimodules $F X$, $X$ finite, in $\SMod$, and $\kleisliinc$ is the restriction of the free functor $F$.
+    \end{proposition}
+    \begin{proof}
+        The slice of $\bencodingof{f}$ at $x$ is $\onehotmapof{f(x)}=\eta_Y(f(x))$.
+        Identities of $\Kl{\SetCat}$ are the units $\eta_X$, i.e. the delta tensors.
+        The second statement is the standard comparison of Kleisli category and free algebras \cite{mac_lane_categories_1998}.
+    \end{proof}
+
+    Two consequences for \tnreason{}:
+    \begin{itemize}
+        \item \textbf{Evaluation is contraction with one-hot vectors.}
+        An effect $X\rightarrow\unitobj$ in $\Kl{\SetCat}$ is a function $\phi\defcols X\rightarrow\Tmon\unitobj=\gensemiring$, i.e. a tensor $\phi[X]$.
+        Its bind $\phi^{\ast}\defcols\Tmon X\rightarrow\gensemiring$ is the linear extension $\rho\mapsto\contractionof{\phi[X],\rho[X]}{\varnothing}$, and the unit law $\phi^{\ast}\comp\eta_X=\phi$ is the identity $\contractionof{\phi[X],\onehotmapofat{x}{X}}{\varnothing}=\phi[x]$.
+        \item \textbf{Composing functions and tensors.}
+        For a function $f\defcols X\rightarrow Y$ and a tensor $A[Z,Y]$, the Kleisli composite $k_A\comp_{\Tmon}\kleisliinc f=k_A\comp f$ is the tensor $A[Z,Y=f(x)]$.
+        Contracting a tensor with a basis encoding thus amounts to reindexing, the categorical reason why the cores $\bencodingof{f}$ of computation networks can be eliminated by substitution without summation.
+    \end{itemize}
+
+    \section{Monoidal structure, copy and discard}
+
+    Since $\gensemiring$ is commutative, $\Tmon$ is a commutative monad \cite{kock_monads_1970}, with double strength
+    \begin{align*}
+        \nabla_{X,Y}\defcols\Tmon X\times\Tmon Y\rightarrow\Tmon(X\times Y) \, , \quad (\rho,\sigma)\mapsto\rho\otimes\sigma \, ,
+    \end{align*}
+    the tensor product of vectors.
+    The Kleisli category of a commutative monad inherits the cartesian product as a symmetric monoidal structure, which on tensors is the tensor product $A\otimes A'$ of $\MatS$, and $\kleisliinc$ becomes strict monoidal, $\onehotmapof{(x,y)}=\onehotmapof{x}\otimes\onehotmapof{y}$, i.e. $\bencodingof{f\times g}=\bencodingof{f}\otimes\bencodingof{g}$.
+    Moreover, $\kleisliinc$ transports the cartesian structure of $\SetCat$, i.e. the diagonal $\Delta_X\defcols x\mapsto(x,x)$ and the terminal map $!_X\defcols X\rightarrow\unitobj$:
+    \begin{align*}
+        \copymor{X} = \kleisliinc(\Delta_X) = \bencodingof{\Delta_X}
+        \qquad\text{and}\qquad
+        \onesof{X} = \kleisliinc(!_X) = \bencodingof{!_X} \, ,
+    \end{align*}
+    using $\Tmon\unitobj=\gensemiring$ and $\eta_{\unitobj}(\ast)=\srone$.
+    Hence the copy-discard structure of $\MatS$, the delta tensors underlying the hypergraph picture of \tnreason{}, consists of basis encodings, and is the image of the cartesian structure of $\SetCat$.
+
+    In $\SetCat$ every morphism commutes with $\Delta$ and $!$.
+    In the Kleisli category this fails in general, and the morphisms for which it holds are called deterministic.
+    The determinism theorem of the main sketch states, for semirings without zero divisors whose only multiplicative idempotents are $\srzero$ and $\srone$, that these are exactly the image of $\kleisliinc$:
+    \begin{center}
+        \emph{The basis encodings are precisely the deterministic Kleisli morphisms of $\Tmon$.}
+    \end{center}
+    This matches the situation for other monads with this property, such as the distribution monad, whose deterministic Kleisli morphisms are the Dirac kernels \cite{fritz_synthetic_2020}.
+
+    \section{Varying the semiring and partiality}
+
+    \begin{itemize}
+        \item \textbf{Semiring homomorphisms are monad morphisms.}
+        A semiring homomorphism $h\defcols\gensemiring\rightarrow\gensemiring'$ induces a monad morphism $\Tmon_{\gensemiring}\Rightarrow\Tmon_{\gensemiring'}$, $\rho\mapsto h\comp\rho$.
+        Compatibility with $\Tmon f$ requires additivity of $h$, compatibility with $\mu$ its multiplicativity, and compatibility with the units $h(\srone)=\srone$ and $h(\srzero)=\srzero$.
+        The induced functor $\Matof{\gensemiring}\rightarrow\Matof{\gensemiring'}$ commutes with the inclusions $\kleisliinc$, i.e. maps basis encodings to basis encodings.
+        Basis encodings are thus the part of a tensor network shared by all reasoning tasks, cf. the change of semiring functors of the main sketch.
+        \item \textbf{Partial functions.}
+        The maybe monad $X\mapsto X+\{\bot\}$ has as Kleisli category the partial functions $\ParFun$.
+        The map $X+\{\bot\}\rightarrow\Tmon X$, $x\mapsto\onehotmapof{x}$, $\bot\mapsto 0$ is a monad morphism, and the induced functor $\ParFun\rightarrow\MatS$ is the basis encoding of partial functions, whose image are the copyable (but not total) morphisms.
+        \item \textbf{Relations and probabilities.}
+        For $\gensemiring=\Bool$, $\Tmon$ is the finite powerset monad, its Kleisli category is $\Rel$, and $\bencodingof{f}$ is the graph of $f$ as a relation.
+        For $\gensemiring=\Rnn$, $\Tmon$ is the monad of finite measures, which contains the distribution monad as the submonad of normalized vectors.
+        Its Kleisli category is $\FinStoch$, the directed tensors of \tnreason{}, and $\bencodingof{f}$ is the deterministic kernel of $f$.
+    \end{itemize}
+
+    \begin{table}[h]
+        \centering
+        \begin{tabular}{ll}
+            \toprule
+            Monad $\Tmon$ on $\SetCat$ & \tnreason{} \\
+            \midrule
+            $\Tmon X=\gensemiring^{X}$ & vectors (states) over the categorical variable $X$ \\
+            unit $\eta_X(x)$ & one-hot encoding $\onehotmapof{x}$ \\
+            $\Tmon f$, resp. $\kleisliinc f=\eta_Y\comp f$ & basis encoding $\bencodingof{f}$ \\
+            naturality of $\eta$ & $\contractionof{\bencodingof{f},\onehotmapof{x}}{Y}=\onehotmapof{f(x)}$ \\
+            functoriality of $\Tmon$, resp. $\kleisliinc$ & decomposition sparsity of basis encodings \\
+            multiplication $\mu$ & evaluation of mixtures (sums of weighted vectors) \\
+            Kleisli morphism $X\rightarrow\Tmon Y$ & tensor $A[Y,X]$ \\
+            bind, Kleisli composition & contraction \\
+            Kleisli category on finite sets & $\MatS$ \\
+            commutativity, double strength & tensor product, monoidal structure \\
+            $\kleisliinc(\Delta_X)$, $\kleisliinc(!_X)$ & delta tensor $\copymor{X}$, ones tensor $\onesof{X}$ \\
+            deterministic Kleisli morphisms & basis encodings of functions \\
+            monad morphism from $h\defcols\gensemiring\rightarrow\gensemiring'$ & change of semiring \\
+            \bottomrule
+        \end{tabular}
+        \caption{Dictionary between the free semimodule monad and basis encodings.}
+        \label{tab:dictionary}
+    \end{table}
+
+    \section{What the monad does and does not explain}
+
+    The monad perspective explains the \emph{semantics of composition}: that tensors compose by contraction, that basis encodings are the canonical embedding of functions, and why this embedding preserves composition, products and copying uniformly in all semirings.
+    It does not by itself explain the efficiency of message passing, which relies on the distributive law of $\gensemiring$ and thus on the interplay of the monoidal structure with the composition, i.e. on the commutativity of $\Tmon$ and the rewriting of string diagrams in $\MatS$.
+    Likewise, the monad does not see the normalization of tensors, which is the submonad structure (distributions inside measures) in the case $\gensemiring=\Rnn$, and has no direct analogue for general semirings.
+
+    \bibliographystyle{plainnat}
+    \bibliography{../ct-references,bm-references}
+
+\end{document}

@@ -1,0 +1,303 @@
+\documentclass[aps,onecolumn,nofootinbib,pra]{article}
+
+\usepackage{../../../spec_files/arxiv}
+\input{../../../spec_files/standard_preamble.tex}
+
+\usepackage{import}
+\subimport{../../../macros/}{all-macros}
+
+% local notation (kept consistent with ../category-theory.tex)
+\usepackage{booktabs}
+\newtheorem{proposition}{Proposition}
+\newcommand{\catname}[1]{\mathbf{#1}}
+\newcommand{\cat}{\catname{C}}
+\newcommand{\MatS}{\catname{Mat}_{\gensemiring}}
+\newcommand{\Matof}[1]{\catname{Mat}_{#1}}
+\newcommand{\SetCat}{\catname{Set}}
+\newcommand{\FinSet}{\catname{FinSet}}
+\newcommand{\Rel}{\catname{Rel}}
+\newcommand{\FinStoch}{\catname{FinStoch}}
+\newcommand{\FHilb}{\catname{FHilb}}
+\newcommand{\CPM}{\catname{CPM}}
+\newcommand{\unitobj}{\mathbb{1}}
+\newcommand{\copymor}[1]{\delta_{#1}}
+\newcommand{\discmor}[1]{\varepsilon_{#1}}
+\newcommand{\comp}{\circ}
+\newcommand{\Bool}{\mathbb{B}}
+\newcommand{\Rnn}{\mathbb{R}_{\geq 0}}
+\newcommand{\id}{\mathrm{id}}
+\providecommand{\bind}{\mathbin{\textnormal{\texttt{>{}>{}=}}}}
+\providecommand{\tabref}[1]{Table~\ref{#1}}
+
+\begin{document}
+    \title{A crash course on categories for tensor networks and quantum circuits}
+
+    \maketitle
+    \date{\today}
+
+    \begin{abstract}
+        A short introduction to the categorical notions used in the sketch \emph{Category theory abstractions for \tnreason{}}.
+        We define categories, functors and natural transformations, monoidal categories and their string diagrams, monads and their Kleisli categories, and copy-discard categories.
+        Each notion is illustrated by the category $\MatS$ of tensors with values in a commutative semiring $\gensemiring$, where composition is contraction.
+        We then list the categories in which tensor networks and quantum circuits live, and how they are related.
+    \end{abstract}
+
+    \tableofcontents
+
+    \section{Guiding example: tensors as morphisms}
+
+    Throughout, $\gensemiring=\gensemiringexp$ is a commutative semiring, such as $(\Rnn,+,\cdot,0,1)$ for probabilities, $(\Bool,\lor,\land,0,1)$ for logic or $(\compnums,+,\cdot,0,1)$ for quantum amplitudes.
+    A matrix $A[W,V]$ with values in $S$ is read as a process with input $V$ and output $W$, and two processes are composed by contracting the shared variable,
+    \begin{align*}
+        (B\comp A)[u,v] = \bigoplus_{w\in W} B[u,w]\otimes A[w,v] \, .
+    \end{align*}
+    Each notion below is an abstraction of a property of this composition.
+    The point of the abstraction is that statements proven from the abstract properties hold for all semirings simultaneously, and also for categories which are not built from matrices at all.
+
+
+    \section{Categories, functors and natural transformations}
+
+    \begin{definition}[Category]
+        A category $\cat$ consists of
+        \begin{itemize}
+            \item a collection of objects $X,Y,Z,\ldots$,
+            \item for each pair of objects a set $\cat(X,Y)$ of morphisms $f\defcols X\rightarrow Y$,
+            \item a composition $g\comp f\defcols X\rightarrow Z$ for $f\defcols X\rightarrow Y$ and $g\defcols Y\rightarrow Z$, and
+            \item for each object an identity $\id_X\defcols X\rightarrow X$,
+        \end{itemize}
+        such that composition is associative, $h\comp(g\comp f)=(h\comp g)\comp f$, and unital, $f\comp\id_X=f=\id_Y\comp f$.
+    \end{definition}
+
+    \begin{example}
+        \begin{itemize}
+            \item $\SetCat$ ($\FinSet$): (finite) sets and functions.
+            \item $\Rel$: sets and relations $R\subseteq Y\times X$, composed by $(y,x)\in R'\comp R$ iff there is $y'$ with $(y,y')\in R'$ and $(y',x)\in R$.
+            \item $\FinStoch$: finite sets and conditional probability tables $p[W|V]$, composed by marginalizing the intermediate variable (Chapman--Kolmogorov).
+            \item $\MatS$: finite sets and $S$-valued matrices $A[W,V]$, composed by contraction, with the delta tensors as identities.
+            For $\gensemiring=\Bool$ this is $\Rel$, and for $\gensemiring=\Rnn$ it contains $\FinStoch$ as the subcategory of column-stochastic matrices.
+        \end{itemize}
+    \end{example}
+
+    Note that the objects of $\MatS$ are value sets of variables, not vector spaces, and that morphisms need not be functions:
+    Only in $\SetCat$ the morphisms are maps that send elements to elements.
+    Associativity of the contraction is the statement that the result of a contraction does not depend on the order in which the cores are contracted.
+
+    \begin{definition}[Functor]
+        A functor $F\defcols\cat\rightarrow\catname{D}$ assigns to each object $X$ of $\cat$ an object $FX$ of $\catname{D}$ and to each morphism $f\defcols X\rightarrow Y$ a morphism $Ff\defcols FX\rightarrow FY$, such that $F(g\comp f)=Fg\comp Ff$ and $F\id_X=\id_{FX}$.
+    \end{definition}
+
+    \begin{example}
+        \begin{itemize}
+            \item The basis encoding $\FinSet\rightarrow\MatS$ sends a function $f\defcols V\rightarrow W$ to its $0/1$-matrix $\bencodingof{f}[w,v]=\srone$ iff $w=f(v)$.
+            Functoriality, $\bencodingof{g\comp f}=\bencodingof{g}\comp\bencodingof{f}$, says that the encoding of a composed function is the contraction of the encodings of its parts, which is the decomposition sparsity of basis encodings.
+            \item A semiring homomorphism $h\defcols\gensemiring\rightarrow\gensemiring'$ applied coordinatewise is a functor $\MatS\rightarrow\Matof{\gensemiring'}$.
+            For instance the support map $\Rnn\rightarrow\Bool$, $x\mapsto[x>0]$, sends a probabilistic contraction to the logical contraction of the supports.
+        \end{itemize}
+    \end{example}
+
+    \begin{definition}[Natural transformation]
+        Given functors $F,G\defcols\cat\rightarrow\catname{D}$, a natural transformation $\alpha\defcols F\Rightarrow G$ is a family of morphisms $\alpha_X\defcols FX\rightarrow GX$, such that $Gf\comp\alpha_X=\alpha_Y\comp Ff$ for all $f\defcols X\rightarrow Y$.
+    \end{definition}
+
+    Naturality says that $\alpha$ is defined uniformly, without inspecting the objects, and therefore commutes with all processes.
+    Whether a candidate family, such as the copy maps below, is natural is often the key question.
+
+
+    \section{Monoidal categories and string diagrams}
+
+    Tensor networks have several legs, and processes can be placed side by side.
+    This is captured by a second composition.
+
+    \begin{definition}[Symmetric monoidal category]
+        A monoidal category is a category $\cat$ with a functor $\otimes\defcols\cat\times\cat\rightarrow\cat$, the monoidal product, and a unit object $\unitobj$, such that $\otimes$ is associative and unital up to coherent isomorphisms.
+        It is symmetric, if there are swaps $\sigma_{X,Y}\defcols X\otimes Y\rightarrow Y\otimes X$, natural in $X,Y$, with $\sigma_{Y,X}\comp\sigma_{X,Y}=\id$.
+    \end{definition}
+
+    Functoriality of $\otimes$ is the interchange law $(g\otimes g')\comp(f\otimes f')=(g\comp f)\otimes(g'\comp f')$: Doing two things in parallel and then two more is the same as doing two sequences in parallel.
+    In $\MatS$, the monoidal product is the cartesian product of value sets on objects and the tensor product on morphisms, with $\unitobj=\{\ast\}$.
+    In $\SetCat$ it is the cartesian product, in $\FHilb$ the tensor product of Hilbert spaces.
+
+    \textbf{Special morphisms.}
+    Morphisms $\unitobj\rightarrow X$ are states (tensors with one leg, preparations), morphisms $X\rightarrow\unitobj$ are effects (contractions to a scalar, tests), and morphisms $\unitobj\rightarrow\unitobj$ are scalars, which in $\MatS$ are the elements of $S$.
+
+    \textbf{String diagrams.}
+    Morphisms in a symmetric monoidal category are drawn as boxes, objects as wires, composition as plugging wires and $\otimes$ as placing side by side.
+    The coherence theorem states that two diagrams which are deformations of each other (keeping the connectivity) denote the same morphism.
+    This is the precise reason why a tensor network, i.e. a diagram, has a well-defined contraction independent of the order and the layout.
+
+    \begin{definition}[Compact closed and dagger]
+        A symmetric monoidal category is compact closed if every object has a cup $\unitobj\rightarrow X\otimes X$ and a cap $X\otimes X\rightarrow\unitobj$ satisfying the snake equations.
+        A dagger is a functor $\dagger\defcols\cat\rightarrow\cat$, identity on objects, with $f^{\dagger}\defcols Y\rightarrow X$ for $f\defcols X\rightarrow Y$ and $f^{\dagger\dagger}=f$.
+    \end{definition}
+
+    In $\MatS$ cups and caps are the identity matrix viewed as a state or effect, so inputs and outputs can be exchanged by bending wires: This is why in \tnreason{} a tensor $T[V_1,\ldots,V_n]$ has legs rather than inputs and outputs.
+    In $\FHilb$ the dagger is the conjugate transpose, and in $\MatS$ the transpose is a dagger.
+
+
+    \section{Monads and Kleisli categories}
+
+    A monad describes a kind of side effect, such as nondeterminism, randomness or weighting, which a process can have.
+
+    \begin{definition}[Monad]
+        A monad on $\cat$ is a triple $(T,\eta,\mu)$ of a functor $T\defcols\cat\rightarrow\cat$ and natural transformations $\eta\defcols\id_{\cat}\Rightarrow T$ (unit) and $\mu\defcols T\comp T\Rightarrow T$ (multiplication), such that
+        \begin{align*}
+            \mu_X\comp T\mu_X = \mu_X\comp\mu_{TX}
+            \qquad\text{and}\qquad
+            \mu_X\comp\eta_{TX} = \id_{TX} = \mu_X\comp T\eta_X \, .
+        \end{align*}
+    \end{definition}
+
+    Intuition: $TX$ is the object of ``$X$ with effects'', $\eta_X$ embeds an effect-free value, and $\mu_X$ flattens an effect of an effect into a single effect.
+    Equivalently, a monad is given by $\eta$ and the bind, which extends $k\defcols X\rightarrow TY$ to $k^{\ast}=\mu_Y\comp Tk\defcols TX\rightarrow TY$, written $\rho\bind k=k^{\ast}(\rho)$.
+
+    \begin{example}[Monads on $\SetCat$]\label{ex:monads}
+        \begin{itemize}
+            \item Free $\gensemiring$-semimodule monad: $TX$ are the finitely supported maps $\rho\defcols X\rightarrow S$, $\eta_X(x)$ is the delta vector at $x$, and
+            \begin{align*}
+                (\rho\bind k)[y]=\bigoplus_{x\in X}\rho[x]\otimes k(x)[y] \, .
+            \end{align*}
+            \item Powerset monad ($\gensemiring=\Bool$ above): $TX$ the (finite) subsets of $X$, $\eta(x)=\{x\}$, and $\mu$ the union of a set of sets.
+            \item Distribution monad: $TX$ the finitely supported probability distributions on $X$, $\eta(x)$ the Dirac distribution, and $\mu$ the mixture (marginalization) of a distribution of distributions.
+        \end{itemize}
+    \end{example}
+
+    \begin{definition}[Kleisli category]
+        The Kleisli category $\cat_T$ of a monad $T$ has the objects of $\cat$, morphisms $X\rightarrow Y$ the morphisms $X\rightarrow TY$ of $\cat$, composition $l\comp_T k=l^{\ast}\comp k$ and identities $\eta_X$.
+    \end{definition}
+
+    A Kleisli morphism is a process which produces an effectful output.
+    Two such processes cannot be plugged together directly, since the first outputs $TY$ while the second expects $Y$, and bind resolves this mismatch.
+    The monad laws are exactly the associativity and unit laws of $\cat_T$.
+
+    \begin{proposition}
+        Restricted to finite sets, the Kleisli category of the free $\gensemiring$-semimodule monad is $\MatS$, that of the powerset monad is $\Rel$, and that of the distribution monad is $\FinStoch$.
+    \end{proposition}
+    \begin{proof}
+        A map $k\defcols V\rightarrow S^{W}$ is a matrix $k[W,V]$, and the bind formula above is the contraction, so Kleisli composition is matrix contraction.
+        The other cases are its specializations.
+    \end{proof}
+
+    The monad thus generates the contraction category: one specifies what a single weighted value is ($\eta$) and how weighted combinations flatten ($\mu$), and the contraction comes out as the composition.
+    Functions embed into the Kleisli category by $f\mapsto\eta\comp f$, which is the basis encoding functor.
+
+
+    \section{Copy-discard categories}
+
+    Tensor networks share variables between several cores, and marginalize variables out.
+    Abstractly this needs two kinds of morphisms on each object.
+
+    \begin{definition}[Copy-discard category]
+        A copy-discard (CD) category is a symmetric monoidal category in which every object $X$ carries a commutative comonoid, i.e. morphisms
+        \begin{align*}
+            \copymor{X}\defcols X\rightarrow X\otimes X \quad\text{(copy)}
+            \qquad\text{and}\qquad
+            \discmor{X}\defcols X\rightarrow\unitobj \quad\text{(discard)} \, ,
+        \end{align*}
+        such that copying is associative and commutative, copying and discarding one copy is the identity, and the comonoids are compatible with $\otimes$, i.e. $\copymor{X\otimes Y}$ and $\discmor{X\otimes Y}$ are built from those of $X$ and $Y$.
+    \end{definition}
+
+    In $\MatS$, the copy is the three-leg delta tensor and the discard is the all-ones vector $\discmor{X}[x]=\srone$.
+    Composition with $\discmor{X}$ sums out a variable, and composition with $\copymor{X}$ lets two cores share a variable.
+
+    Copy and discard are in general not natural, and the morphisms for which they are natural form important classes:
+    \begin{itemize}
+        \item $f$ is \textbf{total} (causal, normalized) if $\discmor{Y}\comp f=\discmor{X}$: discarding the output is the same as discarding the input.
+        In $\Matof{\Rnn}$ these are the column-stochastic matrices, i.e. conditional distributions.
+        \item $f$ is \textbf{deterministic} if $\copymor{Y}\comp f=(f\otimes f)\comp\copymor{X}$: copying the output is the same as running $f$ on two copies of the input.
+        In $\MatS$ the total deterministic morphisms are exactly the basis encodings of functions.
+    \end{itemize}
+
+    \begin{definition}[Markov and cartesian categories]
+        A CD category is a Markov category if all morphisms are total, i.e. discard is natural \cite{fritz_synthetic_2020}.
+        It is cartesian if moreover all morphisms are deterministic, i.e. also copy is natural, in which case $\otimes$ is the categorical product.
+    \end{definition}
+
+    This gives a hierarchy
+    \begin{align*}
+        \underbrace{\FinSet}_{\text{cartesian}} \;\subset\; \underbrace{\FinStoch}_{\text{Markov}} \;\subset\; \underbrace{\Matof{\Rnn}}_{\text{CD}} \, ,
+    \end{align*}
+    which in \tnreason{} reads: computation networks (functions) $\subset$ directed networks (Bayesian networks, normalized by construction) $\subset$ general nonnegative networks (normalized only globally by the partition function).
+
+    \textbf{Frobenius and hypergraph categories.}
+    In $\MatS$ the transposes $\copymor{X}^{T}$ (merge) and $\discmor{X}^{T}$ (the unnormalized uniform state) satisfy together with copy and discard the Frobenius law, which makes each $X$ a special commutative Frobenius algebra.
+    A symmetric monoidal category with such a structure on every object, compatible with $\otimes$, is a hypergraph category \cite{fong_hypergraph_2019}.
+    Its morphisms built only from the Frobenius structure are spiders: any connected diagram of copy, merge, discard and uniform states equals a single delta tensor with the same number of legs (spider fusion).
+    A spider is a variable shared by arbitrarily many cores, i.e. a node of the hypergraph of a tensor network.
+    Every hypergraph category is compact closed, with cups $\copymor{X}\comp\discmor{X}^{T}$.
+
+
+    \section{Categories for tensor networks}
+
+    \begin{itemize}
+        \item \textbf{Semantics:} $\MatS$ for a commutative semiring $\gensemiring$, a hypergraph category and compact closed, and the Kleisli category of the free $\gensemiring$-semimodule monad.
+        The choice of $\gensemiring$ selects the reasoning task (\tabref{tab:tn}).
+        \item \textbf{Syntax:} A tensor network, i.e. a hypergraph with core symbols on the hyperedges and open variables, is a morphism in the free hypergraph category generated by its core symbols.
+        Assigning a tensor to each core symbol extends uniquely to a structure preserving functor into $\MatS$, and the contraction of the network is the image of the diagram.
+        \item \textbf{Change of semantics:} Semiring homomorphisms induce functors between the $\MatS$, which transport contractions, e.g. from probabilities to their supports.
+        \item \textbf{Subcategories:} $\FinSet$ (basis encodings, computation networks), $\Rel$ (logical constraints), $\FinStoch$ (directed networks).
+    \end{itemize}
+
+    \begin{table}[h]
+        \centering
+        \begin{tabular}{lll}
+            \toprule
+            Semiring & Category & Reasoning task \\
+            \midrule
+            $(\Bool,\lor,\land)$ & $\Matof{\Bool}\cong\Rel$ & logical entailment, constraint satisfaction \\
+            $(\Rnn,+,\cdot)$ & $\Matof{\Rnn}\supset\FinStoch$ & probabilistic inference \\
+            $(\Rnn,\max,\cdot)$ & $\Matof{\max,\cdot}$ & mode queries, MAP \\
+            $(\compnums,+,\cdot)$ & $\Matof{\compnums}\cong\FHilb$ & quantum amplitudes \\
+            \bottomrule
+        \end{tabular}
+        \caption{Semirings and their contraction categories.}
+        \label{tab:tn}
+    \end{table}
+
+
+    \section{Categories for quantum circuits}
+
+    \begin{itemize}
+        \item \textbf{Pure states and gates: $\FHilb$.}
+        Finite-dimensional Hilbert spaces and linear maps, a dagger compact category \cite{abramsky_categorical_2004,selinger_dagger_2007}.
+        With chosen bases it is $\Matof{\compnums}$ with the conjugate transpose as dagger.
+        Gates are unitaries ($U^{\dagger}U=UU^{\dagger}=\id$), state preparations and ancilla embeddings are isometries ($V^{\dagger}V=\id$), and a circuit is a string diagram of gates in which every wire flows forward in time.
+        Compared with a general tensor network, a circuit uses only unitaries and no caps, which is why its output is normalized by construction.
+        \item \textbf{Classical structures and no-cloning.}
+        Copy and discard of $\MatS$ exist in $\FHilb$ as the delta tensors of a basis, and they form a dagger special commutative Frobenius algebra.
+        Such algebras correspond exactly to orthonormal bases \cite{coecke_new_2013}, so a classical variable is a quantum system together with a chosen basis.
+        Copying is not natural on $\FHilb$: only the basis states are copied, which is the no-cloning theorem in the language of CD categories, and the morphisms commuting with the copy of a classical structure are the basis encodings of partial functions.
+        \item \textbf{Mixed states and channels: $\CPM(\FHilb)$.}
+        The CPM construction \cite{selinger_dagger_2007} doubles each wire (a system and its conjugate) and has as morphisms the completely positive maps, so that states are density matrices.
+        Here a discard exists on every object, the trace, and the total morphisms are the trace preserving channels, which is the categorical form of causality \cite{coecke_picturing_2017}.
+        Measurements are channels from a quantum system to a classical one, i.e. they decohere with respect to a classical structure.
+        \item \textbf{Complementary observables: ZX-calculus.}
+        Two classical structures for mutually unbiased bases (computational and Fourier basis), drawn as green and red spiders, interact by bialgebra and Hopf laws \cite{coecke_interacting_2011}.
+        Together with phases they are universal for qubit circuits and give a rewriting calculus on circuits.
+    \end{itemize}
+
+    \begin{table}[h]
+        \centering
+        \begin{tabular}{lll}
+            \toprule
+            Notion & Tensor networks ($\Matof{\Rnn}$) & Quantum circuits ($\FHilb$, $\CPM(\FHilb)$) \\
+            \midrule
+            composition & contraction & sequential gates \\
+            monoidal product & tensor product of cores & parallel systems \\
+            copy, discard & delta tensor, summing out & classical structure, trace \\
+            deterministic morphisms & basis encodings of functions & classical reversible gates \\
+            total morphisms & conditional distributions & unitaries, channels \\
+            non-total effects & activation cores & postselection \\
+            hypergraph structure & spiders = variables & spiders of a basis (ZX) \\
+            \bottomrule
+        \end{tabular}
+        \caption{Dictionary between the categories of tensor networks and of quantum circuits.}
+        \label{tab:dictionary}
+    \end{table}
+
+    \textbf{Further reading.}
+    \cite{coecke_picturing_2017} for a diagrammatic introduction to quantum processes, \cite{heunen_categories_2019} for monoidal and dagger categories in quantum theory, \cite{fritz_synthetic_2020} for Markov categories and \cite{fong_hypergraph_2019} for hypergraph categories.
+
+    \bibliographystyle{plainnat}
+    \bibliography{../ct-references}
+
+\end{document}

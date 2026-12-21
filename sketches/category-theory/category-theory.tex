@@ -34,6 +34,7 @@
 \newcommand{\supp}{\mathrm{supp}}
 \newcommand{\normfac}{\lambda}
 \providecommand{\propref}[1]{Proposition~\ref{#1}}
+\providecommand{\bind}{\mathbin{\textnormal{\texttt{>{}>{}=}}}}
 \providecommand{\tabref}[1]{Table~\ref{#1}}
 
 \begin{document}
@@ -148,6 +149,39 @@
     \end{table}
 
     \subsection{Monads}
+
+    \begin{definition}[Monad]\label{def:monad}
+        A monad on a category $\catname{C}$ is a triple $(T,\eta,\mu)$ consisting of
+        \begin{itemize}
+            \item an endofunctor $T\defcols\catname{C}\rightarrow\catname{C}$,
+            \item a natural transformation $\eta\defcols\mathrm{id}_{\catname{C}}\Rightarrow T$, called the unit, and
+            \item a natural transformation $\mu\defcols T\comp T\Rightarrow T$, called the multiplication,
+        \end{itemize}
+        such that for each object $X$ the associativity and unit laws
+        \begin{align*}
+            \mu_X\comp T\mu_X = \mu_X\comp\mu_{TX}
+            \qquad\text{and}\qquad
+            \mu_X\comp\eta_{TX} = \mathrm{id}_{TX} = \mu_X\comp T\eta_X
+        \end{align*}
+        hold, i.e. a monad is a monoid in the category of endofunctors of $\catname{C}$.
+    \end{definition}
+
+    Equivalently, a monad is given by the object map $X\mapsto TX$, the unit $\eta_X\defcols X\rightarrow TX$ and the bind, which extends each morphism $k\defcols X\rightarrow TY$ to $k^{\ast}=\mu_Y\comp Tk\defcols TX\rightarrow TY$, written $\rho\bind k=k^{\ast}(\rho)$.
+    The monad laws then read
+    \begin{align*}
+        \eta_X^{\ast}=\mathrm{id}_{TX} \, , \qquad
+        k^{\ast}\comp\eta_X = k \qquad\text{and}\qquad
+        (l^{\ast}\comp k)^{\ast} = l^{\ast}\comp k^{\ast} \, .
+    \end{align*}
+    The Kleisli category $\catname{C}_T$ of the monad has the same objects as $\catname{C}$ and as morphisms $X\rightarrow Y$ the morphisms $X\rightarrow TY$ of $\catname{C}$.
+    Composition is $l\comp_T k = l^{\ast}\comp k$, and the identities are the units $\eta_X$.
+    The monad laws are precisely the associativity and unit laws of $\catname{C}_T$.
+
+    For the free $\gensemiring$-semimodule monad on $\catname{Set}$, $TX$ is the set of finitely supported maps $X\rightarrow S$, the unit $\eta_X(x)$ is the delta vector at $x$, and the bind is
+    \begin{align*}
+        (\rho\bind k)[y] = \bigoplus_{x\in X} \rho[x]\otimes k(x)[y] \, ,
+    \end{align*}
+    which is the contraction of a vector $\rho$ with the matrix $k[Y,X]$.
 
     Concerning the question, which categorical structure underlies message passing:
     The category $\MatS$ is the Kleisli category of the free $\gensemiring$-semimodule monad $V\mapsto S^{V}$ restricted to finite sets, since a morphism $V\rightarrow W$ is a map assigning to each $v\in V$ an $\gensemiring$-valued vector over $W$, and Kleisli composition is the contraction.
