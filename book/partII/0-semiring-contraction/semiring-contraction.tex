@@ -2,17 +2,22 @@
 
 \abstract{
     We introduce based on semirings a more generic definition of tensor network contraction.
+    Commutative semirings provide exactly the algebraic structure required to compute contractions by sub-contractions, and therefore for message-passing algorithms.
+    Different semirings correspond to different reasoning tasks, such as satisfiability, model counting, parity, mode search and energy minimization, which are performed on the same tensor network.
+    Semiring homomorphisms relate these reasoning tasks to each other.
 }
 
 %
 
-We here introduce with commutative semirings the algebraic structure required for the main separability property of contractions, and therefore for message-passing algorithms.
+The contraction of a tensor network involves only two operations on the coordinates: the product of the coordinates of the cores at a joint index, and the sum over the indices of the closed variables.
+Replacing these operations by others, we get a more generic notion of contraction.
+We here introduce with commutative semirings the algebraic structure required for the main separability property of contractions, namely that contractions can be computed by sub-contractions, and therefore for message-passing algorithms.
 
 See \cite{liu_computing_2023,liu_tropical_2021} for applications and \cite{gondran_graphs_2008} for algebraic and graph-theoretic foundations.
 
 In an even broader perspective, contractions can be defined based on sequential compositions of categories \cite{tull_towards_2024}.
 
-\subsection{Foundations}
+\section{Foundations}
 
 \begin{definition}
     A commutative semiring is a tuple $\gensemiring=\gensemiringexp$, where $S$ is a set, $\srzero,\srone\in S$, and
@@ -40,7 +45,13 @@ In an even broader perspective, contractions can be defined based on sequential 
     \end{itemize}
 \end{definition}
 
-Notice, that by these properties, the group operations $\srplus$ and $\srmul$ are specified on elements $\ozset$, except for $1\srplus 1$, that is the following holds for any semiring:
+Each of the properties has a role in the definition and computation of contractions below:
+The associativity and commutativity in (i) and (ii) ensure that the sums over indices and the products over the cores of a tensor network do not depend on an ordering of the indices and cores.
+The distributivity (iii) is the property enabling the computation of contractions by sub-contractions.
+Finally, the neutral elements together with the annihilation (iv) ensure that tensors with coordinates in $\ozset$, such as delta tensors and the ones tensors, behave as in the standard semiring of real numbers.
+
+By these properties, the monoid operations $\srplus$ and $\srmul$ are determined on the elements $\srzero,\srone$, except for $\srone\srplus\srone$.
+That is, the following holds for any semiring:
 \stantikzpic{
     \drawtextnode{0}{0}{
         \begin{tabular}{c|cc}
@@ -59,8 +70,17 @@ Notice, that by these properties, the group operations $\srplus$ and $\srmul$ ar
         \end{tabular}
     }
 }
-The Galois semiring and the Boolean semiring are the smallest semirings containing only the elements $\srzero,\srone$ and differing only in $\srone\srplus\srone$.
+In particular, the restriction of $\srmul$ to $\{\srzero,\srone\}$ is always the conjunction.
+The Boolean semiring ($\srone\srplus\srone=\srone$) and the Galois field ($\srone\srplus\srone=\srzero$) are the only semirings containing only the elements $\srzero\neq\srone$, and they differ only in $\srone\srplus\srone$.
 
+More generally, the sums $\srone\srplus\ldots\srplus\srone$ distinguish the semirings by how they count.
+We call a semiring idempotent, if $\srone\srplus\srone=\srone$.
+In that case, distributivity implies for any $s\in S$
+\begin{align*}
+    s \srplus s = s \srmul (\srone\srplus\srone) = s \, ,
+\end{align*}
+that is, sums do not count multiplicities.
+The Boolean, the maximum, the minimum and the tropical semiring of the examples below are idempotent.
 
 We understand $S$ as the set of possible coordinates of a tensor.
 
@@ -69,11 +89,11 @@ We understand $S$ as the set of possible coordinates of a tensor.
     \begin{align*}
         \hypercore \defcols \facstates \rightarrow S \, .
     \end{align*}
-    A tensor network with coordinates in $S$ is a hypergraph $\graph=(\nodes,\edges)$, where each node is decorated by a dimension $\catdimof{\node}$ and each edge by a tensor of order $\cardof{\edge}$ and leg dimensions $\catdimof{\edge}$.
+    A tensor network with coordinates in $S$ is a hypergraph $\graph=(\nodes,\edges)$, where each node $\node\in\nodes$ is decorated by a dimension $\catdimof{\node}$ and each edge $\edgein$ by a tensor of order $\cardof{\edge}$ and leg dimensions $\catdimof{\edge}$.
 \end{definition}
 
-
-%\section{Contractions}
+The tensors of a tensor network are not specific to a semiring, but only to the set $S$.
+In particular, tensors with coordinates in $\ozset$ are tensor networks for any semiring, and will be interpreted differently depending on the semiring.
 
 \begin{definition}
     Given a semiring $\gensemiring$ and a tensor network $\extnetasset$ with coordinates in $S$, the contraction of the tensor network keeping the variables to a subset $\arbset\subset\nodes$ open is the tensor
@@ -86,15 +106,19 @@ We understand $S$ as the set of possible coordinates of a tensor.
     \begin{align*}
         \srcontractionof{
             \extnetasset
-        }{\catvariableof{\arbset}}
+        }{\indexedcatvariableof{\arbset}}
         = \bigoplus_{\catindexof{\nodes\backslash\arbset}} \bigotimes_{\edgein} \hypercoreofat{\edge}{\indexedcatvariableof{\edge}} \, .
     \end{align*}
 \end{definition}
 
-The distributive property $(iii)$ of the semiring ensures, that we can compute contractions by sub-contractions.
+For the semiring $(\rr,+,\cdot,0,1)$ this is the contraction $\contractionof{\extnetasset}{\catvariableof{\arbset}}$ used throughout the previous chapters.
+When $\arbset=\nodes$, no sum is performed and the contraction is the coordinatewise product of the cores, which depends only on the monoid $(S,\srmul,\srone)$.
+When $\arbset=\varnothing$, the contraction is a scalar in $S$, which we denote by $\srcontraction{\extnetasset}$.
 
-\begin{theorem}
-    Given a disjoint partition of $\edges$ into $\edgesof{0},\edgesof{1}$, and a subset $\arbset\subset\nodes$, we define the sets $\nodesof{0}$ and $\nodesof{1}$ as the nodes appearing in $\edgesof{0}$, respectively $\edgesof{1}$.
+The distributive property $(iii)$ of the semiring ensures that we can compute contractions by sub-contractions.
+
+\begin{theorem}\label{the:semiringSubcontraction}
+    Given a disjoint partition of $\edges$ into $\edgesof{0},\edgesof{1}$, and a subset $\arbset\subset\nodes$, we define the sets $\nodesof{0}$ and $\nodesof{1}$ as the nodes appearing in $\edgesof{0}$, respectively $\edgesof{1}$, and assume that $\nodes=\nodesof{0}\cup\nodesof{1}$.
     We then have
     \begin{align*}
         \srcontractionof{
@@ -112,7 +136,6 @@ The distributive property $(iii)$ of the semiring ensures, that we can compute c
     \end{align*}
 \end{theorem}
 \begin{proof}
-%        We use the commutative properties to split the summations and the distributive property to move the $\bigoplus$ to closed variables only in $\nodesof{0}$ respectively $\nodesof{1}$ to the first respectively second sub-contraction.
     We use the associativity and commutativity of $\srmul$ to get for any index $\catindexof{\nodes}$
     \begin{align*}
         \bigotimes_{\edgein}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}}
@@ -120,40 +143,70 @@ The distributive property $(iii)$ of the semiring ensures, that we can compute c
         \srmul \left(\bigotimes_{\edge\in\edgesof{1}}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}}\right) \, .
     \end{align*}
     Let us now keep $\catindexof{\arbset}$ fixed and investigate the $\srplus$ operation over the indices $\catindexof{\nodes\backslash\arbset}$.
-    Distributivity of $\srmul$ over $\srplus$ implies
+    The closed variables $\nodes\backslash\arbset$ are the disjoint union of the variables $\nodesof{0}\backslash(\arbset\cup\nodesof{1})$ appearing only in $\edgesof{0}$, the variables $\nodesof{1}\backslash(\arbset\cup\nodesof{0})$ appearing only in $\edgesof{1}$, and the variables $(\nodesof{0}\cap\nodesof{1})\backslash\arbset$ shared by both.
+    By associativity and commutativity of $\srplus$ we can sum over these sets successively, and distributivity of $\srmul$ over $\srplus$ moves the sum over the variables appearing only in $\edgesof{0}$ (respectively $\edgesof{1}$) to the first (respectively second) factor, since the other factor does not depend on them.
+    This implies
     \begin{align*}
-        \sum_{\catindexof{\nodes\backslash\arbset}} \bigotimes_{\edgein}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}}
-        = \sum_{\catindexof{(\nodesof{0}\cap\nodesof{1})\backslash \arbset}}
+        \bigoplus_{\catindexof{\nodes\backslash\arbset}} \bigotimes_{\edgein}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}}
+        = \bigoplus_{\catindexof{(\nodesof{0}\cap\nodesof{1})\backslash \arbset}}
         \left(
-            \sum_{\catindexof{\nodesof{0}\backslash(\arbset\cup\nodesof{1})}}\bigotimes_{\edge\in\edgesof{0}}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}}
+            \bigoplus_{\catindexof{\nodesof{0}\backslash(\arbset\cup\nodesof{1})}}\bigotimes_{\edge\in\edgesof{0}}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}}
         \right) \srmul
         \left(
-            \sum_{\catindexof{\nodesof{1}\backslash(\arbset\cup\nodesof{0})}}\bigotimes_{\edge\in\edgesof{1}}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}}
-        \right)
+            \bigoplus_{\catindexof{\nodesof{1}\backslash(\arbset\cup\nodesof{0})}}\bigotimes_{\edge\in\edgesof{1}}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}}
+        \right) \, .
     \end{align*}
-    which is equivalent to
-    \begin{align*}
-        \srcontractionofwrt{
-            \extnetasset
-        }{\indexedcatvariableof{\arbset}}{\gensemiring}
-        =
-        \srcontractionofwrt{
-            \srcontractionofwrt{
-                \{\hypercoreofat{\edge}{\catvariableof{\edge}} \wcols \edge\in\edgesof{0}\}
-            }{\catvariableof{\nodesof{0}\cap(\arbset\cup\nodesof{1})}}{\gensemiring},
-            \srcontractionofwrt{
-                \{\hypercoreofat{\edge}{\catvariableof{\edge}} \wcols \edge\in\edgesof{1}\}
-            }{\catvariableof{\nodesof{1}\cap(\arbset\cup\nodesof{0})}}{\gensemiring}
-        }{\indexedcatvariableof{\arbset}}{\gensemiring} \, .
-    \end{align*}
-    Since therefore both tensors of the claimed contraction equation coincide on all coordinates, they are equal.
+    The left hand side is the coordinate of the contraction at $\catindexof{\arbset}$, and the two factors in the brackets on the right hand side are the coordinates of the two sub-contractions.
+    The right hand side is thus the coordinate of the claimed contraction of the two sub-contractions at $\catindexof{\arbset}$.
+    Since both tensors of the claimed contraction equation coincide on all coordinates, they are equal.
 \end{proof}
 
 As a consequence, message passing schemes such as variable elimination generalize to semiring tensor network contractions.
+Applying \theref{the:semiringSubcontraction} recursively, any contraction order of a tensor network results in the same tensor, and the computational cost of a contraction order depends on the structure of the hypergraph but not on the semiring.
+Algorithms we derive for the standard contraction based only on \theref{the:semiringSubcontraction} hold therefore verbatim for any commutative semiring.
 
-\subsection{Examples}
+\section{Semiring homomorphisms}
 
-\subsubsection{Sum-product TN}\label{sec:complexSPContraction}
+The contractions in different semirings are related by maps between the coordinate sets, which preserve the semiring operations.
+
+\begin{definition}
+    A semiring homomorphism between semirings $\gensemiring=\gensemiringexp$ and $\gensemiring'=(S',\srplus',\srmul',\srzero',\srone')$ is a map $h\defcols S\rightarrow S'$ with $h(\srzero)=\srzero'$, $h(\srone)=\srone'$ and for any $s_0,s_1\in S$
+    \begin{align*}
+        h(s_0\srplus s_1) = h(s_0)\srplus' h(s_1)
+        \quad\text{and}\quad
+        h(s_0\srmul s_1) = h(s_0)\srmul' h(s_1) \, .
+    \end{align*}
+\end{definition}
+
+\begin{theorem}\label{the:semiringHomomorphismContraction}
+    For any semiring homomorphism $h\defcols S\rightarrow S'$, any tensor network $\extnetasset$ with coordinates in $S$ and any $\arbset\subset\nodes$ we have
+    \begin{align*}
+        h\left(\srcontractionofwrt{\extnetasset}{\indexedcatvariableof{\arbset}}{\gensemiring}\right)
+        = \srcontractionofwrt{\{h\circ\hypercoreof{\edge} \wcols \edgein\}}{\indexedcatvariableof{\arbset}}{\gensemiring'} \, .
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    The coordinates of the contraction are finite sums of finite products of the coordinates of the cores, and $h$ commutes with both operations.
+\end{proof}
+
+We can thus perform the contraction in either semiring, when we are only interested in the image of the result under $h$.
+We will use the following homomorphisms:
+\begin{itemize}
+    \item \textbf{Counting:} For any semiring there is a unique homomorphism from the natural numbers $(\nn,+,\cdot,0,1)$, namely
+    \begin{align*}
+        \iota_{\gensemiring}(n) = \underbrace{\srone\srplus\ldots\srplus\srone}_{n \text{ times}} \, .
+    \end{align*}
+    Since tensors with coordinates in $\ozset$ have coordinates in $\nn$, their contraction with respect to any semiring is the image of their standard contraction under $\iota_{\gensemiring}$.
+    Examples are $\iota_{\booleansemiring}(n)=1$ if and only if $n>0$, and $\iota_{\galoissemiring}(n)=n\modspace 2$.
+    \item \textbf{Support:} The map $\nonzerofunction$ mapping $0$ to $0$ and any other $s$ to $1$ is a homomorphism from the non-negative reals $(\rr_{\geq0},+,\cdot,0,1)$ to the Boolean semiring.
+    This uses two properties of $\rr_{\geq0}$: The absence of zero divisors (i.e. $s_0\cdot s_1=0$ only if $s_0=0$ or $s_1=0$) ensures that the support is multiplicative, and the absence of zero sums (i.e. $s_0+s_1=0$ only if $s_0=s_1=0$) ensures that the support is additive.
+    The support is not a homomorphism on $\rr$, since $1+(-1)=0$ although $\nonzeroof{1}\lor\nonzeroof{-1}=1$.
+    \item \textbf{Logarithm:} The negative logarithm $s\mapsto-\ln s$ with $-\ln 0=\infty$ is an isomorphism between the maximum semiring $\maxsemiring$ and the tropical semiring $\tropicalsemiring$, since it turns products into sums and is decreasing, thus mapping maxima into minima.
+\end{itemize}
+
+\section{Examples}
+
+\subsection{Sum-product TN}\label{sec:complexSPContraction}
 
 Standard tensor networks use the semiring
 \begin{align*}
@@ -164,11 +217,13 @@ Standard tensor networks use the semiring
 
 Variants are:
 \begin{itemize}
-    \item Restriction of $\rr$ to non-negative numbers $\rr_{\geq 0}= [0,\infty)$: Ensuring the probabilistic interpretation
-    \item Generalization of $\rr$ to complex numbers $\compnums$: Used in quantum computing
+    \item Restriction of $\rr$ to non-negative numbers $\rr_{\geq 0}= [0,\infty)$: Ensuring the probabilistic interpretation.
+    Since $\rr_{\geq 0}$ is closed under sums and products, contractions of non-negative tensor networks are non-negative, and their normalizations are probability distributions.
+    \item Restriction of $\rr$ to natural numbers $\nn$: Counting, for example of models of propositional formulas (see \secref{sec:semiringKnowledgeBases}).
+    \item Generalization of $\rr$ to complex numbers $\compnums$: Used in quantum computing.
 \end{itemize}
 
-\subsubsection{Boolean semiring}
+\subsection{Boolean semiring}
 
 We take $S=\{0,1\}$ and interpret $0$ as $\falsesymbol$, $1$ as $\truesymbol$.
 We define the disjunction and conjunction operations by
@@ -181,6 +236,7 @@ and
     \land \left[\catvariableof{0},\catvariableof{1}\right]
     = \coloredmatrixof{0 & 0 \\ 0 & 1}{\catvariableof{0},\catvariableof{1}} \, .
 \end{align*}
+The Boolean semiring is then $\booleansemiring$.
 
 Tensors over $\{0,1\}$ are interpreted as constraints, and their tensor networks as constraint networks.
 
@@ -192,20 +248,40 @@ The satisfiability of a constraint network $\extnetasset$ is the contraction
     }{\booleansemiring} \, .
 \end{align*}
 
-As an additional property, we have invariance of adding subcontractions to the network.
-In general tensor networks, this holds only for the support of subcontractions (being the operator mapping $0$ to $0$ and any other $s\in S$ to $1$).
+As an additional property, we have invariance of adding sub-contractions to the network.
+
+\begin{theorem}\label{the:booleanSubcontractionInvariance}
+    Let $\extnetasset$ be a tensor network with coordinates in $\ozset$, $\secedges\subset\edges$ a subset of its edges and $\secnodes\subset\nodes$ a subset of its nodes.
+    Then adding the sub-contraction
+    \begin{align*}
+        \hypercoreat{\catvariableof{\secnodes}}
+        = \srcontractionofwrt{\{\hypercoreofat{\edge}{\catvariableof{\edge}}\wcols\edge\in\secedges\}}{\catvariableof{\secnodes}}{\booleansemiring}
+    \end{align*}
+    to the network does not change its contractions with respect to $\booleansemiring$.
+\end{theorem}
+\begin{proof}
+    We show that the coordinatewise products of the cores coincide, from which the claim follows for any set of open variables.
+    Let $\catindexof{\nodes}$ be an index.
+    If $\bigwedge_{\edgein}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}}=0$, adding a further factor does not change the product.
+    Otherwise, all factors with $\edge\in\secedges$ are $1$ at $\catindexof{\nodes}$, and $\hypercoreat{\indexedcatvariableof{\secnodes}}$ is a disjunction including the term $\bigwedge_{\edge\in\secedges}\hypercoreofat{\edge}{\indexedcatvariableof{\edge}}=1$, and thus is $1$ itself.
+\end{proof}
+
+Adding sub-contractions is the principle of constraint propagation, where constraints derived from a part of the network are added to the network.
+In general tensor networks, the invariance holds only for the support of sub-contractions (being the operator mapping $0$ to $0$ and any other $s\in S$ to $1$), and only when the sums of nonzero coordinates are nonzero.
+This is the case for non-negative tensor networks with respect to the standard semiring, but fails for real tensor networks, where sums of nonzero coordinates can vanish.
 
 % Relation with default semiring: Simplification of CSP message passing systems
-The relation with the standard semiring is for boolean tensor networks
+The relation with the standard semiring is for boolean tensor networks, as a consequence of \theref{the:semiringHomomorphismContraction} applied to the support homomorphism,
 \begin{align*}
     \srcontractionofwrt{\extnet}{\catvariableof{\secnodes}}{\booleansemiring}
-    \nonzeroof{\contractionof{\extnet}{\catvariableof{\secnodes}}}
+    = \nonzeroof{\contractionof{\extnet}{\catvariableof{\secnodes}}} \, .
 \end{align*}
-In this way, the message passing based algorithms in \charef{cha:propositionalLogic} and \charef{cha:constraintSatisfactionProblems} simplify when chosing the satisfaction semiring instead of the default semiring.
+More generally, this holds for any tensor network with non-negative coordinates, when replacing the cores by their supports in the Boolean contraction.
+In this way, the message passing based algorithms in \charef{cha:propositionalLogic} and \charef{cha:constraintSatisfactionProblems} simplify when choosing the Boolean semiring instead of the default semiring, since the messages have coordinates in $\ozset$ and do not grow with the number of models.
 
 
 % Application in FOL
-We can use the Boolean semiring to represent first-oder logic formulas with existential quantifications as contraction equations.
+We can use the Boolean semiring to represent first-order logic formulas with existential quantifications as contraction equations.
 A formula
 \begin{align*}
     \forall \catindexof{\secnodes} \wcols \exists \catindexof{\thirdnodes} \wcols \formulaat{\indexedcatvariableof{\secnodes},\indexedcatvariableof{\thirdnodes}}
@@ -215,8 +291,9 @@ is the contraction equation
     \srcontractionofwrt{\formulaat{\catvariableof{\secnodes\cup\thirdnodes}}}{\catvariableof{\secnodes}}{\booleansemiring}
     = \onesat{\catvariableof{\secnodes}} \, .
 \end{align*}
+Here the Boolean sum over the closed variables $\catvariableof{\thirdnodes}$ is the existential quantification, and the comparison with the ones tensor is the universal quantification over the open variables $\catvariableof{\secnodes}$.
 
-\subsubsection{Maximum calculus}
+\subsection{Maximum calculus}
 
 The maximum semiring is the tuple
 \begin{align*}
@@ -234,21 +311,25 @@ When leaving variables open in the contraction, we get the maximal coordinate in
     \srcontractionofwrt{\hypercorewith}{\indexedcatvariableof{\secnodes}}{\maxsemiring}
     = \max_{\catindexof{\nodes\backslash\secnodes}} \hypercoreat{\indexedshortcatvariables} \, .
 \end{align*}
+For a tensor network, the maximum contraction is the maximal coordinate of the coordinatewise product of its cores.
+When the cores are the factors of a probability distribution, this is the probability of its mode, and the corresponding algorithms compute the most probable state (maximum a posteriori inference).
 
 Analogous properties has the minimal semiring
 \begin{align*}
-    \minsemiring \, .
+    \minsemiring \, ,
 \end{align*}
+where we use the convention $\infty\cdot s=\infty$ for any $s\in\rr^+\cup\{\infty\}$, including $s=0$, such that $\infty$ annihilates the multiplication.
 
 
-These schemes only work, when taking the minimal coordinate keeping all variables open.
-When searching for the maximal/minimal coordinate of a contraction with some variables closed, we need to first coarse grain the tensor network.
+These schemes only compute maxima (respectively minima) of the coordinatewise product of the cores, that is of the contraction with respect to the standard semiring keeping all variables open.
+When searching for the maximal or minimal coordinate of a contraction with respect to the standard semiring with some variables closed, we need to first coarse grain the tensor network, i.e. contract the closed variables with respect to the standard semiring, before applying the maximum semiring.
+The order of these two steps cannot be exchanged, since sums and maxima do not distribute over each other.
 
 % Applications
 These contractions are used in encoding-decoding schemes \cite{mezard_information_2009,mackay_information_2003}.
 Message passing schemes involving the maximum semiring are known as max-product algorithms \cite{koller_probabilistic_2009}, and generalizations of the Viterbi algorithm.
 
-\subsubsection{Tropical semiring}
+\subsection{Tropical semiring}
 
 The tropical semiring is
 \begin{align*}
@@ -259,7 +340,7 @@ The tropical semiring is
 The contraction of a tensor gives the minimum
 \begin{align*}
     \srcontractionwrt{\hypercorewith}{\tropicalsemiring}
-    = \min_{\shortcatindicesin} \hypercoreat{\shortcatvariables} \, .
+    = \min_{\shortcatindicesin} \hypercoreat{\indexedshortcatvariables} \, .
 \end{align*}
 
 The tensor product in the tropical semiring sums the leg vector coordinates, that is
@@ -269,17 +350,28 @@ The tensor product in the tropical semiring sums the leg vector coordinates, tha
     }{\indexedshortcatvariables}{\tropicalsemiring}
     = \sum_{\catenumeratorin} \legcoreofat{\catenumerator}{\indexedcatvariableof{\catenumerator}} \, .
 \end{align*}
+More generally, the tropical contraction of a tensor network is the minimum of the sum of its cores, which is the minimal energy, when the cores are the local energy terms of an energy function.
+
+The tropical semiring is isomorphic to the maximum semiring by the negative logarithm.
+Given a tensor network with non-negative cores, the maximum contraction of the cores is therefore related to the tropical contraction of their negative logarithms by
+\begin{align*}
+    -\ln \srcontractionwrt{\extnetasset}{\maxsemiring}
+    = \srcontractionwrt{\{-\ln \hypercoreof{\edge} \wcols \edgein\}}{\tropicalsemiring} \, ,
+\end{align*}
+where the logarithm is applied coordinatewise.
+For a distribution given as the exponential of the negative of an energy function, finding the mode is thus finding the minimal energy.
 
 Further application in \cite{hu_tropical_2026} and on spin glasses \cite{liu_tropical_2021}.
 
-\subsubsection{Galois field of two elements}\label{sec:semiringGalois}
+\subsection{Galois field of two elements}\label{sec:semiringGalois}
 
 The Galois field of two elements is the semiring
 \begin{align*}
     \galoissemiring
     \coloneqq (\ozset,\oplus,\cdot,0,1) \, ,
 \end{align*}
-where $\oplus$ denotes the sum $\modspace 2$ and $\cdot$ the standard multiplication.
+where $\oplus$ denotes the sum $\modspace 2$ (that is the exclusive or) and $\cdot$ the standard multiplication.
+It differs from the Boolean semiring only in $1\oplus 1=0$, and, as a field, has the additive inverses $-s=s$.
 
 \begin{example}{Contractions in the semiring $\galoissemiring$}
     While $\contraction{\formulawith}$ is the model count, the contraction with respect to $\galoissemiring$ decides whether the number of models is odd or even:
@@ -293,11 +385,16 @@ where $\oplus$ denotes the sum $\modspace 2$ and $\cdot$ the standard multiplica
 
 We will investigate that semiring further in \secref{sec:reedMullerExpansion}, where we relate $\cpformat$ decompositions with respect to that semiring to Reed-Muller expansions.
 
-\subsection{Tensor network formats}
+\section{Tensor network formats}
 
 Based on the semiring contraction, we can define tensor network formats for arbitrary semirings.
 \begin{itemize}
-    \item $\elformat$ depends only on the multiplicative structure of the semiring. Therefore equivalent for all the semirings with the standard product.
-    \item $\cpformat$ format is the semiring sum of $\elformat$. Examples in the galois field semiring in \secref{sec:reedMullerExpansion}.
+    \item $\elformat$ depends only on the multiplicative structure of the semiring, since an elementary tensor is the contraction of leg vectors keeping all variables open.
+    Therefore the format is equivalent for all semirings with the standard product, such as the sum-product, the Boolean, the maximum and the Galois semiring on the respective sets.
+    \item $\cpformat$ format is the semiring sum of $\elformat$.
+    The minimal number of elementary tensors needed, i.e. the rank, depends on the semiring:
+    A tensor with coordinates in $\ozset$ has in general different ranks with respect to the real, the Boolean and the Galois semiring.
+    Examples in the Galois field semiring in \secref{sec:reedMullerExpansion}.
 \end{itemize}
 
+\input{knowledge-bases/knowledge-bases}

@@ -1,0 +1,57 @@
+\section{Propositional Knowledge Bases}\label{sec:semiringKnowledgeBases}
+
+As an example of tensor networks which are representable in any semiring and whose inference schemes differ for different semirings, let us consider propositional knowledge bases.
+
+\subsection{Decomposition}
+
+Any propositional formula $\formula$ is represented in any semiring $\gensemiring=\gensemiringexp$ by the tensor
+\begin{align*}
+    \formulaat{\indexedshortcatvariables}
+    = \begin{cases}
+          \srone & \ifspace \quad \shortcatindices \quad \text{is a model of $\formula$} \\
+          \srzero & \elsetext \, .
+    \end{cases}
+\end{align*}
+
+\begin{theorem}\label{the:semiringKnowledgeBaseDecomposition}
+    For any semiring and any knowledge base $\kb$ we have
+    \begin{align*}
+        \left(\bigwedge_{\formula\in\kb} \formula\right) \left[\shortcatvariables\right]
+        = \srcontractionof{\{\formulaat{\shortcatvariables}\wcols \formula\in\kb\}}{\shortcatvariables} \, .
+    \end{align*}
+\end{theorem}
+\begin{proof}
+    Since all variables are left open, the contraction is the coordinatewise product of the formula tensors.
+    Their coordinates are in $\{\srzero,\srone\}$, where the product $\srmul$ of any semiring coincides with the conjunction.
+    Thus, at any index $\shortcatindices$ the contraction is $\srone$, if $\shortcatindices$ is a model of all formulas, and $\srzero$ else.
+\end{proof}
+
+The decomposition of a knowledge base into its formulas is thus independent of the semiring.
+This holds analogously for the decomposition of each formula into the basis encodings of its connectives, as long as the auxiliary variables of the decomposition are determined by the atomic variables, since then each sum over the auxiliary variables has at most one nonzero term.
+
+\subsection{Inference}
+
+When closing variables, the semiring matters.
+For a subset $\secnodes$ of open variables, the contraction counts the models of the knowledge base in each slice, and interprets this count in the semiring.
+Denoting by
+\begin{align*}
+    n\left[\indexedcatvariableof{\secnodes}\right]
+    = \contractionof{\{\formulaat{\shortcatvariables}\wcols \formula\in\kb\}}{\indexedcatvariableof{\secnodes}}
+\end{align*}
+the number of models extending the index $\catindexof{\secnodes}$, we have by \theref{the:semiringHomomorphismContraction} applied to the counting homomorphism $\iota_{\gensemiring}$ from the natural numbers
+\begin{align*}
+    \srcontractionof{\{\formulaat{\shortcatvariables}\wcols \formula\in\kb\}}{\indexedcatvariableof{\secnodes}}
+    = \iota_{\gensemiring}\left(n\left[\indexedcatvariableof{\secnodes}\right]\right)
+    = \underbrace{\srone\srplus\ldots\srplus\srone}_{n\left[\indexedcatvariableof{\secnodes}\right] \text{ times}} \, .
+\end{align*}
+If each slice has at most one model, the semiring does not matter, since $\iota_{\gensemiring}(0)=\srzero$ and $\iota_{\gensemiring}(1)=\srone$ in any semiring.
+This is the case, when the closed variables are determined by the open variables.
+If there are slices with two or more models, the definition of $\srone\srplus\srone$ becomes important:
+\begin{itemize}
+    \item $\booleansemiring$: Whether a model exists (deciding satisfiability of the conditioned knowledge base).
+    The same holds for any idempotent semiring, such as the maximum semiring.
+    \item $\galoissemiring$: Whether the number of models is odd.
+    \item Sum-product semiring $(\rr,+,\cdot,0,1)$: Full model counts.
+\end{itemize}
+The model counts carry the most information, from which the other two results are recovered by $\iota_{\booleansemiring}$ and $\iota_{\galoissemiring}$.
+The Boolean and the Galois contractions, however, can be performed with messages in $\ozset$, which do not grow with the number of models.

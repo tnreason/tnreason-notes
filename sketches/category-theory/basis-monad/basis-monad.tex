@@ -79,6 +79,14 @@
         \end{itemize}
     \end{definition}
 
+    The elements $\rho\in\Tmon X$ are arbitrary vectors over $X$, i.e. tensors $\rho[X]$ with a single leg, and not only one-hot encodings.
+    The one-hot encodings are the special elements $\rho=\eta_X(x)=\onehotmapof{x}$, and they form a basis:
+    each $\rho$ is the finite sum $\rho=\bigoplus_{x\in\supp(\rho)}\rho[x]\otimes\onehotmapof{x}$.
+    For $\Tmon f$ the definition shows that a function acts on arbitrary vectors by pushing their weights along $f$, summing the weights of all $x$ mapped to the same $y$, and on one-hot encodings by $\Tmon f(\onehotmapof{x})=\onehotmapof{f(x)}$.
+    In the multiplication, $P\in\Tmon\Tmon X$ is a vector whose index set is $\Tmon X$, i.e. a finite formal combination $P=\bigoplus_{i}s_i\otimes\onehotmapof{\rho_i}$ of vectors $\rho_i\in\Tmon X$ with weights $s_i\in\gensemiring$.
+    The index $\rho$ in the formula for $\mu_X$ runs over all vectors in $\Tmon X$, of which only the finitely many with $P[\rho]\neq\srzero$ contribute, and $\mu_X$ turns the formal combination into the actual sum $\mu_X(P)=\bigoplus_{i}s_i\otimes\rho_i$.
+    For example, for $P=\onehotmapof{\rho}$ we get $\mu_X(P)=\rho$, which is the unit law $\mu_X\comp\eta_{\Tmon X}=\id_{\Tmon X}$.
+
     The monad laws reduce to associativity, commutativity and distributivity of $\gensemiring$, all sums being finite by the finite support.
     The monad lives on $\SetCat$ and not on $\FinSet$, since $\Tmon X$ is infinite for infinite $\gensemiring$ even if $X$ is finite.
     Only the Kleisli category will be restricted to finite sets.
