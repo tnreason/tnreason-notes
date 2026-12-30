@@ -1,0 +1,317 @@
+\documentclass[aps,onecolumn,nofootinbib,pra]{article}
+
+\usepackage{../../../spec_files/arxiv}
+\input{../../../spec_files/standard_preamble.tex}
+
+\usepackage{import}
+\subimport{../../../macros/}{all-macros}
+
+% local notation (kept consistent with ../category-theory.tex)
+\usepackage{booktabs}
+\newtheorem{proposition}{Proposition}
+\newcommand{\catname}[1]{\mathbf{#1}}
+\newcommand{\Matof}[1]{\catname{Mat}_{#1}}
+\newcommand{\FinSet}{\catname{FinSet}}
+\newcommand{\Bij}{\catname{Bij}}
+\newcommand{\PInj}{\catname{PInj}}
+\newcommand{\ParFun}{\catname{Par}}
+\newcommand{\Rel}{\catname{Rel}}
+\newcommand{\FinStoch}{\catname{FinStoch}}
+\newcommand{\FHilb}{\catname{FHilb}}
+\newcommand{\Isom}{\catname{Isom}}
+\newcommand{\Unitary}{\catname{U}}
+\newcommand{\CPM}{\catname{CPM}}
+\newcommand{\unitobj}{\mathbb{1}}
+\newcommand{\copymor}[1]{\delta_{#1}}
+\newcommand{\discmor}[1]{\varepsilon_{#1}}
+\newcommand{\fgraphof}[1]{\Gamma_{#1}}
+\newcommand{\comp}{\circ}
+\newcommand{\Rnn}{\mathbb{R}_{\geq 0}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\inner}[2]{\langle #1 | #2 \rangle}
+\providecommand{\propref}[1]{Proposition~\ref{#1}}
+\providecommand{\tabref}[1]{Table~\ref{#1}}
+
+\begin{document}
+    \title{A crash course on the categories of quantum circuits:\\ no-cloning and reversible computing}
+
+    \maketitle
+    \date{\today}
+
+    \begin{abstract}
+        We introduce the categories in which quantum circuits and their classical counterparts are composed: finite-dimensional Hilbert spaces with the dagger, isometries and unitaries, completely positive maps, and the classical categories of functions, bijections and partial injections.
+        Within this landscape we state the two restrictions which quantum circuits impose on the constructions of \tnreason{}.
+        First, linearity forbids cloning: copying is only possible for the basis states of a classical structure, and the morphisms commuting with copying are exactly the basis encodings.
+        Second, unitarity forbids forgetting: basis encodings are isometric only for injective functions, and irreversible computations have to be embedded into reversible ones by Bennett's compute--copy--uncompute scheme, which costs ancillas and is functorial only up to garbage.
+        The note complements the sketch \emph{Category theory abstractions for \tnreason{}} and its first crash course, whose basic notions (categories, functors, monoidal categories, string diagrams) we assume.
+    \end{abstract}
+
+    \tableofcontents
+
+    \section{Circuits as morphisms}
+
+    A quantum circuit is a diagram of gates acting on wires, which is read as a morphism in a symmetric monoidal category:
+    Wires are objects, gates are morphisms, sequential composition is $\comp$, and parallel composition is $\otimes$.
+    Different categories make different choices of which processes count as gates, and the restrictions of quantum computing are statements about which morphisms of a larger category belong to a smaller one.
+    We use the following hierarchy (all on finite sets, respectively finite-dimensional spaces):
+    \begin{center}
+        \begin{tabular}{lll}
+            \toprule
+            & classical & quantum \\
+            \midrule
+            reversible & $\Bij$ (bijections) & $\Unitary$ (unitaries) \\
+            injective, no forgetting & $\PInj$ (partial injections), injections & $\Isom$ (isometries) \\
+            deterministic & $\FinSet$ (functions), $\ParFun$ (partial functions) & --- \\
+            stochastic, with forgetting & $\FinStoch$ (stochastic matrices) & causal $\CPM(\FHilb)$ (channels) \\
+            all processes, with postselection & $\Matof{\Rnn}$, $\Rel$ & $\FHilb$, $\CPM(\FHilb)$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    The classical categories embed into the quantum ones by basis encodings $f\mapsto\bencodingof{f}$, and the main question of this note is which rows are preserved by this embedding.
+
+    \section{The categories}
+
+    \subsection{Hilbert spaces and the dagger}
+
+    $\FHilb$ has finite-dimensional Hilbert spaces as objects and linear maps as morphisms.
+    Choosing a basis for each object, it is the category $\Matof{\compnums}$ of complex tensors with contraction as composition, and the tensor product as monoidal product, with unit $\unitobj=\compnums$.
+    States are morphisms $\psi\defcols\unitobj\rightarrow V$, i.e. vectors, effects are morphisms $V\rightarrow\unitobj$, and scalars are complex numbers.
+
+    The additional structure of quantum theory is the dagger, a contravariant functor $\dagger\defcols\FHilb\rightarrow\FHilb$ which is the identity on objects and maps $A\defcols V\rightarrow W$ to its adjoint $A^{\dagger}\defcols W\rightarrow V$, in coordinates $A^{\dagger}=\bar{A}^{T}$ \cite{abramsky_categorical_2004,selinger_dagger_2007}.
+    It satisfies $(B\comp A)^{\dagger}=A^{\dagger}\comp B^{\dagger}$, $(A\otimes B)^{\dagger}=A^{\dagger}\otimes B^{\dagger}$ and $A^{\dagger\dagger}=A$.
+    The dagger turns states into effects, $\psi^{\dagger}=\bra{\psi}$, and the inner product is the scalar $\inner{\phi}{\psi}=\phi^{\dagger}\comp\psi$.
+    $\FHilb$ is moreover compact closed, with the cups $\sum_{v}\ket{v,v}$, which makes it a dagger compact category, the abstract setting of categorical quantum mechanics \cite{abramsky_categorical_2004,heunen_categories_2019}.
+
+    \begin{definition}
+        A morphism $A\defcols V\rightarrow W$ of $\FHilb$ is
+        \begin{itemize}
+            \item an isometry, if $A^{\dagger}\comp A=\id_V$, i.e. it preserves inner products,
+            \item a unitary, if it is an isometry and $A\comp A^{\dagger}=\id_W$, i.e. it is invertible with inverse $A^{\dagger}$,
+            \item a partial isometry, if $A\comp A^{\dagger}\comp A=A$.
+        \end{itemize}
+    \end{definition}
+
+    Isometries and unitaries form symmetric monoidal subcategories $\Unitary\subset\Isom\subset\FHilb$, and $\Unitary$ is a groupoid, i.e. all its morphisms are invertible.
+    Normalized pure states are the isometries $\unitobj\rightarrow V$.
+    A quantum circuit without measurements is a morphism in $\Unitary$, and with fresh ancillas initialized in $\ket{0}$ it is a morphism in $\Isom$.
+
+    \subsection{Classical structures and spiders}
+
+    A variable of \tnreason{}, i.e. a node of the hypergraph, is in string diagrams a spider, built from the copy and discard morphisms
+    \begin{align*}
+        \copymor{V}\defcols V\rightarrow V\otimes V \, , \quad \ket{v}\mapsto\ket{v,v}
+        \qquad\text{and}\qquad
+        \discmor{V}\defcols V\rightarrow\unitobj \, , \quad \ket{v}\mapsto 1 \, .
+    \end{align*}
+    Together with their daggers, they form a dagger special commutative Frobenius algebra, which is called a classical structure.
+    Classical structures on a Hilbert space correspond exactly with its orthonormal bases \cite{coecke_new_2013}:
+    Given the classical structure, the basis is recovered as the set of nonzero states $\psi$ copied by it, $\copymor{V}\comp\psi=\psi\otimes\psi$.
+    The variables of \tnreason{} thus always come with a basis, the computational basis, in which the copy spiders act.
+
+    In circuits, the copy spider is the fan-out by (generalized) CNOT gates $\ket{v,w}\mapsto\ket{v,w+v}$ onto fresh ancillas,
+    \begin{align*}
+        \copymor{V} = \mathrm{CNOT}\comp(\id_V\otimes\ket{0}) \, ,
+    \end{align*}
+    which is an isometry, since $\copymor{V}^{\dagger}\comp\copymor{V}=\id_V$ (specialness).
+    The discard $\discmor{V}$ is in contrast not an isometry, its normalized dagger $\discmor{V}^{\dagger}/\sqrt{\cardof{V}}$ is the uniform superposition prepared by Hadamard gates.
+    Conjugating the copy spider of a qubit by Hadamard gates gives the second classical structure of the ZX calculus, the X spider, which is the basis encoding of XOR, and CNOT is, up to a scalar, the composition of a Z copy spider with an X merge spider \cite{coecke_interacting_2011,coecke_picturing_2017}.
+
+    \subsection{Mixed states, channels and causality}
+
+    Measurements, noise and the discarding of subsystems are described by the category $\CPM(\FHilb)$ of completely positive maps between operator spaces \cite{selinger_dagger_2007}.
+    Pure processes embed by doubling, $A\mapsto A\otimes\bar{A}$, i.e. $\rho\mapsto A\rho A^{\dagger}$, and mixed states are density matrices $\rho$.
+    In $\CPM(\FHilb)$, the discard is the trace $\tr\defcols\rho\mapsto\tr[\rho]$, and a morphism $\Phi$ is causal, if $\tr\comp\Phi=\tr$, i.e. if it is trace preserving.
+    Causal morphisms are the quantum channels, i.e. the processes realizable without postselection.
+    By the Stinespring dilation \cite{stinespring_positive_1955}, every causal morphism is an isometry followed by the trace of an ancilla,
+    \begin{align*}
+        \Phi(\rho) = \tr_{E}\left[A\rho A^{\dagger}\right] \, , \quad A\in\Isom \, ,
+    \end{align*}
+    i.e. a circuit with ancillas, some of which are discarded at the end.
+    Effects which are not the trace, such as projections $\bra{0}$, are non-causal, and realized only by postselecting measurement outcomes.
+
+    The classical processes inside $\CPM(\FHilb)$ are those between dephased states, i.e. diagonal density matrices.
+    They are the nonnegative matrices $\Matof{\Rnn}$, and the causal ones among them are the stochastic matrices $\FinStoch$ \cite{coecke_picturing_2017}.
+
+    \subsection{Classical reversible categories}
+
+    On the classical side, we distinguish the following subcategories of $\ParFun$, all of which embed by basis encodings into $\FHilb$:
+    \begin{itemize}
+        \item $\FinSet$, with functions, i.e. deterministic and total processes,
+        \item $\PInj$, with partial injections, i.e. partial functions $f\defcols V\rightharpoonup W$ which are injective on their domain,
+        \item $\Bij$, with bijections, which is a groupoid.
+    \end{itemize}
+    $\PInj$ is an inverse category: each morphism $f$ has a unique partial inverse $f^{\dagger}$ with $f\comp f^{\dagger}\comp f=f$ and $f^{\dagger}\comp f\comp f^{\dagger}=f^{\dagger}$, namely the inverse function on the image of $f$.
+    Inverse categories, a special case of restriction categories \cite{cockett_restriction_2002}, are the standard categorical semantics of reversible computing, where a partial injection is a computation which never forgets, but may fail.
+
+    \section{No-cloning}
+
+    \subsection{No uniform cloning}
+
+    A uniform cloner would be a family $\Delta_V\defcols V\rightarrow V\otimes V$, which is natural, i.e. $\Delta_W\comp A=(A\otimes A)\comp\Delta_V$ for all morphisms $A\defcols V\rightarrow W$ of some category.
+    In $\FinSet$ the diagonal $v\mapsto(v,v)$ is natural for all functions, which is the defining property of a cartesian category.
+    In $\FHilb$ such a family does not exist, already when restricting the naturality to global phases.
+
+    \begin{proposition}[No uniform cloning]\label{prop:noUniformCloning}
+        Let $\Delta_V\defcols V\rightarrow V\otimes V$ be linear with $\Delta_V\comp(e^{i\theta}\id_V)=(e^{i\theta}\id_V\otimes e^{i\theta}\id_V)\comp\Delta_V$ for some $\theta\notin2\pi\mathbb{Z}$.
+        Then $\Delta_V=0$.
+    \end{proposition}
+    \begin{proof}
+        The left side is $e^{i\theta}\Delta_V$ and the right side $e^{2i\theta}\Delta_V$, thus $(e^{i\theta}-e^{2i\theta})\Delta_V=0$ and $e^{i\theta}\neq e^{2i\theta}$.
+    \end{proof}
+
+    The proof shows the origin of no-cloning: Cloning is quadratic in its input, $\psi\mapsto\psi\otimes\psi$, whereas morphisms of $\FHilb$ are linear.
+    Abramsky proved an abstract version of this argument, showing that natural diagonals are incompatible with the compact structure underlying quantum theory, unless the category degenerates \cite{abramsky_no-cloning_2010}.
+    Symmetric monoidal categories with natural copy and discard are cartesian, and quantum theory is thus fundamentally non-cartesian.
+
+    \subsection{Cloning a basis}
+
+    Copying is however possible for selected states, and the copy spider of a classical structure is the copy operation of its basis.
+    The following two statements characterize the copyable states and processes.
+
+    \begin{proposition}[Cloneable sets of states]\label{prop:cloneableSets}
+        For a set $\Psi$ of normalized states of $V$, the following are equivalent:
+        \begin{itemize}
+            \item[(i)] There is an isometry $A\defcols V\rightarrow V\otimes V$ with $A\psi=\psi\otimes\psi$ for all $\psi\in\Psi$.
+            \item[(ii)] Any two states in $\Psi$ are equal or orthogonal.
+        \end{itemize}
+        In that case, $A$ can be chosen as the copy spider of an orthonormal basis containing $\Psi$.
+    \end{proposition}
+    \begin{proof}
+        (i)$\Rightarrow$(ii): Isometries preserve inner products, thus $\inner{\phi}{\psi}=\inner{\phi\otimes\phi}{\psi\otimes\psi}=\inner{\phi}{\psi}^2$, i.e. $\inner{\phi}{\psi}\in\{0,1\}$, and $\inner{\phi}{\psi}=1$ implies $\phi=\psi$ for normalized states.
+        (ii)$\Rightarrow$(i): Extend $\Psi$ to an orthonormal basis, whose copy spider is an isometry copying all basis states.
+    \end{proof}
+
+    This is the theorem of Wootters, Zurek and Dieks \cite{wootters_single_1982,dieks_communication_1982}, where the ancilla $\ket{0}$ is absorbed into the isometry.
+    The same holds for unitaries $U$ with $U(\psi\otimes\ket{0})=\psi\otimes\psi$, since these define the isometries $U\comp(\id_V\otimes\ket{0})$.
+
+    \begin{proposition}[Copyable processes]\label{prop:copyableProcesses}
+        A morphism $A\defcols V\rightarrow W$ in $\FHilb$ commutes with the copy spiders, $\copymor{W}\comp A=(A\otimes A)\comp\copymor{V}$, if and only if $A=\bencodingof{f}$ for a partial function $f\defcols V\rightharpoonup W$.
+        In particular, a state $\psi$ satisfies $\copymor{V}\comp\psi=\psi\otimes\psi$ if and only if it is a basis state or zero.
+    \end{proposition}
+    \begin{proof}
+        The condition reads $A[w,v]A[w',v]=[w=w']A[w,v]$ for all $v,w,w'$.
+        For $w=w'$ each coordinate satisfies $a^2=a$, thus $a\in\{0,1\}$, and for $w\neq w'$ at most one coordinate in each column is nonzero, since $\compnums$ has no zero divisors.
+        States are the morphisms with $V=\unitobj$.
+    \end{proof}
+
+    The basis encodings, i.e. the computation cores of \tnreason{}, are thus exactly the processes, which can be applied before or after copying their inputs without difference.
+    For other tensors, the copy spider in a tensor network does not copy the state on its input leg, but correlates the legs.
+    Applied to a superposition, CNOT fan-out creates entanglement instead of clones,
+    \begin{align*}
+        \copymor{V}\comp\sum_{v}\psi[v]\ket{v} = \sum_{v}\psi[v]\ket{v,v} \neq \sum_{v,v'}\psi[v]\psi[v']\ket{v,v'} \, ,
+    \end{align*}
+    which is an entangled state of GHZ type.
+    For tensor networks this is harmless: Hyperedges with several legs are copy spiders acting on the computational basis, and contractions are linear in each core.
+    No-cloning restricts only the reuse of an unknown state, which cannot be duplicated to be fed into two cores.
+
+    \subsection{No-broadcasting and no-deleting}
+
+    In $\CPM(\FHilb)$ the weaker notion of broadcasting asks for a channel $B$ with $\tr_{2}[B(\rho)]=\tr_{1}[B(\rho)]=\rho$.
+    A set of density matrices can be broadcast if and only if they commute pairwise \cite{barnum_noncommuting_1996}, i.e. if they are simultaneously diagonal and thus lie in the classical part $\FinStoch$, where the dephased copy spider broadcasts.
+    Classical probability theory is thus the part of quantum theory, in which copying is possible.
+
+    Dually, the discard is natural with respect to the total morphisms, $\discmor{W}\comp A=\discmor{V}$, which in $\CPM(\FHilb)$ are the causal ones.
+    In the pure setting $\Isom$ there is no discard at all, since $\discmor{V}$ is not an isometry.
+    The no-deleting theorem \cite{pati_impossibility_2000} states that one of two copies of an unknown state cannot be coherently deleted, the time-reverse of no-cloning.
+    Forgetting information is thus only possible by discarding into the environment, which turns pure states into mixed ones, and leads us to reversible computing.
+
+    \section{Reversible computing}
+
+    \subsection{Which basis encodings are circuits?}
+
+    The basis encoding embeds classical processes into $\FHilb$, and its restriction to the reversible categories lands in the reversible quantum ones.
+
+    \begin{proposition}\label{prop:reversibleEncodings}
+        Let $f\defcols V\rightharpoonup W$ be a partial function.
+        Then the basis encoding $\bencodingof{f}$ is
+        \begin{itemize}
+            \item a partial isometry if and only if $f$ is a partial injection, in which case $(\bencodingof{f})^{\dagger}=\bencodingof{f^{\dagger}}$,
+            \item an isometry if and only if $f$ is a total injection,
+            \item a unitary if and only if $f$ is a bijection, in which case $\bencodingof{f}$ is a permutation matrix.
+        \end{itemize}
+    \end{proposition}
+    \begin{proof}
+        We have $(\bencodingof{f})^{\dagger}\comp\bencodingof{f}[v',v]=[v,v'\in\mathrm{dom}(f),\,f(v)=f(v')]$, which is the identity if and only if $f$ is total and injective.
+        Further $\bencodingof{f}\comp(\bencodingof{f})^{\dagger}\comp\bencodingof{f}[w,v]=\cardof{f^{-1}(f(v))}\cdot\bencodingof{f}[w,v]$ for $v\in\mathrm{dom}(f)$, which coincides with $\bencodingof{f}$ if and only if all nonempty fibers of $f$ are singletons.
+        The unitary case combines injectivity of $f$ and of $f^{\dagger}$.
+    \end{proof}
+
+    The basis encoding thus restricts to a dagger preserving functor $\PInj\rightarrow\FHilb$ onto the partial isometries with coordinates in $\{0,1\}$, which is the functor $\ell^2$ studied in \cite{heunen_functor_2013}, and further to functors $\Bij\rightarrow\Unitary$ and from injections to $\Isom$.
+    Reversible classical computation is therefore exactly the part of classical computation, which is directly a quantum circuit.
+    Universal gate sets for $\Bij$, such as the Toffoli gate together with ancillas \cite{toffoli_reversible_1980}, are thus quantum gates.
+    General functions $f\in\FinSet$ are not: A non-injective function maps orthogonal states to the same state and forgets which input was given, which no isometry can do.
+    Physically, this forgetting has the thermodynamic cost of Landauer's principle \cite{landauer_irreversibility_1961}.
+
+    \subsection{Bennett's embedding and garbage}
+
+    Bennett's trick \cite{bennett_logical_1973} embeds any function into a reversible one by keeping the input.
+    The graph of $f\defcols V\rightarrow W$,
+    \begin{align*}
+        \fgraphof{f} = (\id_V\otimes\bencodingof{f})\comp\copymor{V}\defcols V\rightarrow V\otimes W \, , \quad \ket{v}\mapsto\ket{v,f(v)} \, ,
+    \end{align*}
+    is the basis encoding of the injective function $v\mapsto(v,f(v))$, and thus an isometry by \propref{prop:reversibleEncodings}.
+    For $W=\cyclicgroupof{m}$ it is realized by the bijection $U_f\ket{v,w}=\ket{v,w+f(v)}$ applied to an ancilla in $\ket{0}$, i.e. $\fgraphof{f}=U_f\comp(\id_V\otimes\ket{0})$.
+
+    The graph construction is not functorial: Composing graphs keeps the intermediate result,
+    \begin{align*}
+        (\id_V\otimes\fgraphof{g})\comp\fgraphof{f}\ket{v} = \ket{v,f(v),g(f(v))} \neq \ket{v,g(f(v))} = \fgraphof{g\comp f}\ket{v} \, .
+    \end{align*}
+    The register $\ket{f(v)}$ is called garbage.
+    It cannot be removed by discarding, which is not an isometry, but it can be removed by uncomputation, which uses the dagger.
+    The compute--copy--uncompute scheme applies the computation $C=(\id_V\otimes\fgraphof{g})\comp\fgraphof{f}$, copies the output by CNOT into a fresh register, and applies $C^{\dagger}$:
+    \begin{align*}
+        \ket{v,0,0,0}
+        \overset{C}{\longmapsto} \ket{v,f(v),g(f(v)),0}
+        \overset{\mathrm{CNOT}}{\longmapsto} \ket{v,f(v),g(f(v)),g(f(v))}
+        \overset{C^{\dagger}}{\longmapsto} \ket{v,0,0,g(f(v))} \, .
+    \end{align*}
+    The result is $\fgraphof{g\comp f}$ with the ancillas returned to $\ket{0}$, so that the graph construction is functorial up to clean ancillas, at the cost of twice the gates and one additional register.
+    The scheme combines the two topics of this note: The copy of the output is allowed, since it acts on basis states, i.e. it is the copy spider of the classical structure, and the dagger provides the inverse of the reversible computation.
+
+    \subsection{Why garbage matters: coherence}
+
+    Applied to a superposition $\sum_{v}\psi[v]\ket{v}$, the computation with garbage results in
+    \begin{align*}
+        \sum_{v}\psi[v]\ket{v,f(v),g(f(v))} \, .
+    \end{align*}
+    Classically, the garbage is irrelevant, since it can be discarded without changing the distribution of the other registers.
+    In quantum circuits, discarding it is the partial trace, which dephases the remaining registers in the basis of $f(v)$, whenever different $v$ have different intermediate values:
+    The reduced state on $(v,g(f(v)))$ is mixed, and superpositions over inputs no longer interfere.
+    Garbage is thus a measurement by the environment, and uncomputation is required whenever a reversible classical computation is used as a subroutine of a quantum algorithm relying on interference, such as the oracles of amplitude amplification or the hidden subgroup algorithm.
+
+    For \tnreason{}, the intermediate variables of a computation network, i.e. the hidden variables of a decomposition into basis encodings, are the garbage registers of its circuit.
+    They have to be uncomputed to prepare coherent states such as q-samples, and keeping them prepares a purification instead, which suffices for sampling but not for coherent processing.
+
+    \section{Summary: the restrictions}
+
+    \begin{table}[h]
+        \centering
+        \resizebox{\textwidth}{!}{\begin{tabular}{llll}
+            \toprule
+            Operation & classical ($\FinSet$, $\FinStoch$) & quantum circuits ($\Unitary$, $\Isom$, causal $\CPM$) & restriction \\
+            \midrule
+            copy a basis state & diagonal, natural & copy spider, CNOT fan-out & none \\
+            copy an unknown state & diagonal & impossible & no-cloning \\
+            broadcast mixed states & always & only commuting (classical) states & no-broadcasting \\
+            bijection $f$ & permutation & permutation unitary & none \\
+            injection $f$ & function & isometry, with ancilla & ancilla \\
+            non-injective $f$ & function & graph $\fgraphof{f}$, garbage & reversibility, uncomputation \\
+            discard & natural for total maps & trace, decoheres & no-deleting \\
+            effect, conditioning & normalization & postselection & causality \\
+            \bottomrule
+        \end{tabular}}
+        \caption{Classical operations and their realizability by quantum circuits.}
+        \label{tab:restrictions}
+    \end{table}
+
+    The restrictions are summarized in \tabref{tab:restrictions}.
+    They form two families:
+    No-cloning is a consequence of linearity and concerns the duplication of information, which is possible exactly for the basis of a classical structure, and thus for the computation cores of \tnreason{}.
+    Reversibility is a consequence of unitarity and concerns the deletion of information, which requires ancillas and uncomputation for computations, and postselection for the activation cores.
+    Both are the reasons why the computation part of a \ComputationActivationNetwork{} is efficiently realized by a quantum circuit, whereas the activation part is not, as discussed in the main sketch.
+
+    \bibliographystyle{plainnat}
+    \bibliography{../ct-references,qc-references}
+
+\end{document}

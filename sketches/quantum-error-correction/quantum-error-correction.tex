@@ -1,0 +1,403 @@
+\documentclass[aps,onecolumn,nofootinbib,pra]{article}
+
+\usepackage{../../spec_files/arxiv}
+\input{../../spec_files/standard_preamble.tex}
+
+\usepackage{import}
+\subimport{../../macros/}{all-macros}
+
+% local notation of this sketch
+\usepackage{booktabs}
+\newtheorem{proposition}{Proposition}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\providecommand{\Zn}[1]{\mathbb{Z}_{#1}}
+\providecommand{\gen}[1]{\langle #1 \rangle}
+\providecommand{\iso}{\cong}
+\providecommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\Pauligroup}[1]{\mathcal{P}_{#1}}
+\newcommand{\PX}{X}
+\newcommand{\PY}{Y}
+\newcommand{\PZ}{Z}
+\newcommand{\PI}{I}
+\newcommand{\sympform}{\omega}
+\newcommand{\sympof}[2]{\sympform(#1,#2)}
+\newcommand{\sympcompl}[1]{#1^{\perp_{\sympform}}}
+\newcommand{\wt}{\mathrm{wt}}
+\newcommand{\stabgroup}{\mathcal{S}}
+\newcommand{\codespace}{\mathcal{C}}
+\newcommand{\codeprojector}{\Pi_{\stabgroup}}
+\newcommand{\syndrome}{\sigma}
+\newcommand{\Hgen}{G}
+\newcommand{\RX}{R_{\PX}}
+\newcommand{\RZ}{R_{\PZ}}
+\newcommand{\cosetket}[1]{\ket{#1}}
+\providecommand{\propref}[1]{Proposition~\ref{#1}}
+\providecommand{\tabref}[1]{Table~\ref{#1}}
+
+\begin{document}
+    \title{Quantum error correction and \tnreason{}:\\ an introduction to the stabilizer formalism}
+
+    \maketitle
+    \date{\today}
+
+    \begin{abstract}
+        We introduce the stabilizer formalism of quantum error correction with the aim of investigating, whether the tensor network formalism \tnreason{} is useful in its study.
+        Starting from classical linear codes, whose parity checks are basis encodings and whose decoding is inference in a semiring, we define the Pauli group and its symplectic representation, stabilizer groups and codes, logical operators, syndromes, the correctability condition, and the CSS construction, with the repetition, five-qubit, Steane and toric codes as examples.
+        We then identify the objects of the formalism as tensor networks: code states of CSS codes are coset encodings, the code projector is a network on the Tanner graph with selection variables for the stabilizer group, syndromes are basis encodings of the symplectic pairing, maximum likelihood decoding is a mixed sum--max contraction, minimum weight decoding a tropical contraction, and weight enumerators are contractions in a polynomial semiring, whose Fourier transform is the quantum MacWilliams identity.
+        We close with research questions, in particular on the connection with the hidden subgroup approach to structure learning.
+    \end{abstract}
+
+    \tableofcontents
+
+    \section{Introduction}
+
+    Quantum computers are fragile: interactions with the environment and imperfect gates corrupt the stored quantum states, and without error correction no large-scale computation is possible.
+    Quantum error correction encodes $k$ logical qubits into $n>k$ physical qubits, such that errors on few physical qubits can be detected and reversed without learning, and thereby destroying, the encoded state.
+    Three features distinguish the quantum from the classical setting:
+    \begin{itemize}
+        \item \textbf{No cloning:} Information cannot be protected by copying.
+        Redundancy is instead created by entanglement.
+        \item \textbf{Continuous errors:} Errors are arbitrary operators, but by linearity it suffices to correct a discrete basis of them, the Pauli operators.
+        \item \textbf{Measurement disturbs:} Errors are diagnosed by measuring \emph{syndromes}, i.e. eigenvalues of commuting check operators, which reveal information about the error but none about the encoded state.
+    \end{itemize}
+    The stabilizer formalism \cite{gottesman_stabilizer_1997,calderbank_quantum_1998} describes the most important family of quantum codes by abelian groups of Pauli operators, and turns quantum error correction largely into linear algebra over $\Ftwo$, in close analogy with classical linear codes.
+
+    \paragraph{Why tensor networks?}
+    Tensor networks have already been applied to quantum error correction in several ways:
+    as decoders, where the maximum likelihood decoding of the surface code is a contraction of a planar network \cite{bravyi_efficient_2014,ferris_tensor_2014}, as code constructions, such as holographic codes \cite{pastawski_holographic_2015} and the ``quantum lego'' framework, which also computes weight enumerators by contraction \cite{cao_quantum_2022}, and through the ZX calculus, which is complete for stabilizer quantum mechanics \cite{backens_zx-calculus_2014}.
+    The \tnreason{} formalism adds three ingredients, which suggest a more systematic treatment:
+    \begin{itemize}
+        \item \textbf{Basis encodings and decomposition sparsity:} Parity checks and syndrome maps are basis encodings of linear maps, which decompose into chains of local cores.
+        \item \textbf{Semiring contractions:} Syndrome consistency, minimum weight decoding, maximum likelihood decoding and weight enumeration are the same network contracted in different semirings.
+        \item \textbf{Selecting networks and coset encodings:} In the hidden subgroup approach to structure learning, coset encodings of subgroups and their annihilators are represented by selecting networks; stabilizer codes are the symplectic analogue.
+    \end{itemize}
+    This sketch introduces the stabilizer formalism (\secref{sec:classical}--\secref{sec:css}) and translates it into tensor networks (\secref{sec:tensorNetworks}), to prepare an assessment of these questions (\secref{sec:questions}).
+    We refer to \cite{nielsen_quantum_2010} (Chapter 10) and \cite{gottesman_stabilizer_1997} for comprehensive introductions.
+
+    \section{Classical warm-up: linear codes as tensor networks}\label{sec:classical}
+
+    A binary linear code is a subspace $C\subset\Ftwo^n$, given as the kernel of a parity check matrix $H\in\Ftwo^{r\times n}$, i.e. $C=\{x\wcols Hx=0\}$.
+    If $\dim C=k$ and the minimal weight of a nonzero codeword is $d$, $C$ is an $[n,k,d]$ code; it detects $d-1$ and corrects $\lfloor\frac{d-1}{2}\rfloor$ bit flips.
+    A transmitted codeword $x$ is received as $y=x+e$ with an error $e$, and the \emph{syndrome} $Hy=He$ depends only on the error.
+    The Hamming code $[7,4,3]$ has as parity check matrix the $3\times7$ matrix whose columns are all nonzero vectors of $\Ftwo^3$.
+
+    In \tnreason{}, each parity check is the basis encoding of the XOR of the bits in its support,
+    \begin{align*}
+        \bencodingofat{\oplus}{\syndrome_i,\catvariableof{\mathrm{supp}(h_i)}} \, ,
+    \end{align*}
+    which decomposes into a chain of three-leg XOR cores, and the syndrome map $e\mapsto He$ is the network of these checks sharing the bit variables, whose hypergraph is the \emph{Tanner graph} of $H$ \cite{gallager_low-density_1963,mackay_information_2003}.
+    Decoding is inference on this network:
+    With an i.i.d. noise model $p(e)=\prod_jp(e_j)$, the posterior of the error given the syndrome $s$ is the normalized contraction
+    \begin{align*}
+        p(e\,|\,s)\ \propto\ \contractionof{\{p[\catvariableof{j}]\wcols j\in[n]\}\cup\{\bencodingofat{\oplus}{\syndrome_i,\catvariableof{\mathrm{supp}(h_i)}}\wcols i\in[r]\}\cup\{\onehotmapofat{s_i}{\syndrome_i}\wcols i\in[r]\}}{\catvariableof{[n]}} \, .
+    \end{align*}
+    Bitwise maximum a posteriori decoding uses the marginals of this network (sum-product), and blockwise maximum a posteriori decoding, which for small error rates is minimum weight decoding, its mode (max-product or tropical semiring).
+    Belief propagation on the Tanner graph is message passing on this network.
+
+    \section{The Pauli group and its symplectic representation}\label{sec:pauli}
+
+    \subsection{Pauli operators}
+
+    The Pauli matrices
+    \begin{align*}
+        \PI=\begin{pmatrix}1&0\\0&1\end{pmatrix} \, , \quad
+        \PX=\begin{pmatrix}0&1\\1&0\end{pmatrix} \, , \quad
+        \PZ=\begin{pmatrix}1&0\\0&-1\end{pmatrix} \, , \quad
+        \PY=i\PX\PZ=\begin{pmatrix}0&-i\\i&0\end{pmatrix}
+    \end{align*}
+    form a basis of the complex $2\times2$ matrices.
+    $\PX$ is the bit flip $\ket{x}\mapsto\ket{x\oplus1}$, $\PZ$ the phase flip $\ket{x}\mapsto(-1)^x\ket{x}$, and they anticommute, $\PX\PZ=-\PZ\PX$.
+    The \emph{Pauli group} on $n$ qubits is
+    \begin{align*}
+        \Pauligroup{n}=\{i^c\,P_1\otimes\cdots\otimes P_n\wcols c\in\Zn{4},\ P_j\in\{\PI,\PX,\PY,\PZ\}\} \, ,
+    \end{align*}
+    of order $4^{n+1}$.
+    The \emph{weight} $\wt(P)$ is the number of tensor factors different from $\PI$.
+
+    Since the Pauli matrices span all operators, any error operator $E=\sum_Pc_PP$ on the $n$ qubits is a linear combination of Pauli operators.
+    If a code corrects a set of Pauli errors by a procedure that first measures which of them occurred (projecting the superposition onto one term), then it corrects all their linear combinations.
+    This \emph{discretization of errors} justifies to restrict attention to Pauli errors.
+
+    \subsection{Symplectic representation}
+
+    For $a,b\in\Ftwo^n$ we write $\PX^a\PZ^b=\bigotimes_j\PX^{a_j}\PZ^{b_j}$.
+    Every element of $\Pauligroup{n}$ is of the form $i^c\PX^a\PZ^b$, and the map
+    \begin{align*}
+        \Pauligroup{n}\rightarrow\Ftwo^{2n} \, , \quad i^c\PX^a\PZ^b\mapsto(a|b) \, ,
+    \end{align*}
+    is a surjective homomorphism with kernel $\{\pm\PI,\pm i\PI\}$, so $\Pauligroup{n}/\gen{i\PI}\iso\Ftwo^{2n}$: up to phases, multiplication of Pauli operators is addition of binary vectors.
+    The weight of $(a|b)$ is the number of $j$ with $(a_j,b_j)\neq(0,0)$.
+
+    \begin{proposition}[Commutation]\label{prop:commutation}
+        For $v=(a|b)$ and $v'=(a'|b')$ we have
+        \begin{align*}
+            \PX^a\PZ^b\,\PX^{a'}\PZ^{b'}=(-1)^{\sympof{v}{v'}}\,\PX^{a'}\PZ^{b'}\,\PX^a\PZ^b
+            \quad\text{with}\quad
+            \sympof{v}{v'}=a\cdot b'+b\cdot a' \bmod 2 \, .
+        \end{align*}
+    \end{proposition}
+    \begin{proof}
+        On a single qubit, moving $\PZ^{b_j}$ past $\PX^{a'_j}$ and $\PX^{a_j}$ past $\PZ^{b'_j}$ produces the signs $(-1)^{b_ja'_j}$ and $(-1)^{a_jb'_j}$; multiply over the qubits.
+    \end{proof}
+
+    The bilinear form $\sympform$ is symplectic: it is alternating ($\sympof{v}{v}=0$) and nondegenerate.
+    It is the pairing $(-1)^{\sympof{v}{v'}}$ of the group $\Ftwo^{2n}$ with itself, which identifies $\Ftwo^{2n}$ with its character group, in the same way as the dot product does in the hidden subgroup setting, but with the $\PX$ and $\PZ$ halves exchanged.
+    For a subspace $V\subset\Ftwo^{2n}$, the \emph{symplectic complement} is $\sympcompl{V}=\{w\wcols\sympof{v}{w}=0\ \forall v\in V\}$, with $\dim V+\dim\sympcompl{V}=2n$.
+    $V$ is \emph{isotropic}, if $V\subset\sympcompl{V}$.
+
+    \section{Stabilizer codes}\label{sec:stabilizer}
+
+    \subsection{Stabilizer groups and code spaces}
+
+    \begin{definition}
+        A \emph{stabilizer group} is an abelian subgroup $\stabgroup\leq\Pauligroup{n}$ with $-\PI\notin\stabgroup$.
+        Its \emph{code space} is
+        \begin{align*}
+            \codespace_{\stabgroup}=\{\psi\in(\compnums^2)^{\otimes n}\wcols s\psi=\psi\ \forall s\in\stabgroup\} \, .
+        \end{align*}
+    \end{definition}
+
+    Every $s\in\stabgroup$ is Hermitian with $s^2=\PI$: Pauli operators square to $\pm\PI$, and $s^2=-\PI$ is excluded.
+    Also $\pm i\PI\notin\stabgroup$, so the symplectic representation is injective on $\stabgroup$, and its image is an isotropic subspace $V_\stabgroup\subset\Ftwo^{2n}$ by \propref{prop:commutation}.
+    If $g_1,\ldots,g_r$ are independent generators, i.e. their images form a basis of $V_\stabgroup$, then $\abs{\stabgroup}=2^r$.
+
+    \begin{theorem}[Code space]\label{the:codeSpace}
+        The orthogonal projection onto $\codespace_{\stabgroup}$ is
+        \begin{align*}
+            \codeprojector=\frac{1}{\abs{\stabgroup}}\sum_{s\in\stabgroup}s=\prod_{i=1}^{r}\frac{\PI+g_i}{2} \, ,
+        \end{align*}
+        and $\dim\codespace_{\stabgroup}=2^{n-r}$.
+        The code thus encodes $k=n-r$ logical qubits.
+    \end{theorem}
+    \begin{proof}
+        The product formula expands into the sum, since each $s\in\stabgroup$ is $\prod_ig_i^{u_i}$ for a unique $u\in\Ftwo^r$.
+        Each factor $\frac{\PI+g_i}{2}$ is the projection onto the $+1$ eigenspace of $g_i$, and the factors commute, so the product is the projection onto the joint $+1$ eigenspace.
+        Finally $\mathrm{tr}[s]=0$ for $s\neq\PI$ in $\stabgroup$, since every Pauli operator other than $\pm\PI,\pm i\PI$ is traceless, hence $\dim\codespace_\stabgroup=\mathrm{tr}[\codeprojector]=2^n/2^r$.
+    \end{proof}
+
+    \subsection{Logical operators and distance}
+
+    The \emph{centralizer} $C(\stabgroup)=\{P\in\Pauligroup{n}\wcols Ps=sP\ \forall s\in\stabgroup\}$ consists of the Pauli operators mapping the code space to itself; its symplectic image is $\sympcompl{V_\stabgroup}$, of dimension $2n-r=n+k$.
+    Elements of $\stabgroup$ act trivially on the code space, and the \emph{logical operators} are the classes
+    \begin{align*}
+        \sympcompl{V_\stabgroup}/V_\stabgroup\iso\Ftwo^{2k} \, ,
+    \end{align*}
+    which carry the induced symplectic form and act on the code space as the Pauli group of $k$ qubits.
+    One chooses logical operators $\bar\PX_1,\bar\PZ_1,\ldots,\bar\PX_k,\bar\PZ_k$ with the commutation relations of single qubit Pauli operators.
+
+    \begin{definition}
+        The \emph{distance} $d$ of the code is the minimal weight of an element of $C(\stabgroup)$ which is not in $\stabgroup$ (up to phase), i.e. of a nontrivial logical operator.
+        A code with these parameters is an $[[n,k,d]]$ code.
+    \end{definition}
+
+    \subsection{Errors and syndromes}
+
+    Measuring the commuting generators $g_1,\ldots,g_r$ on a state $E\psi$ with $\psi\in\codespace_\stabgroup$ and a Pauli error $E$ gives the outcomes $(-1)^{\syndrome_i}$, where
+    \begin{align*}
+        \syndrome_i(E)=\sympof{g_i}{E} \, ,
+    \end{align*}
+    since $g_iE\psi=(-1)^{\sympof{g_i}{E}}Eg_i\psi=(-1)^{\sympof{g_i}{E}}E\psi$.
+    The syndrome $\syndrome(E)\in\Ftwo^r$ is a linear function of the symplectic vector of $E$, and its measurement does not disturb the encoded information, since $E\psi$ is an eigenvector of all $g_i$.
+    The Hilbert space decomposes into the $2^r$ syndrome spaces $E\,\codespace_\stabgroup$, each of dimension $2^k$.
+
+    \begin{theorem}[Correctable errors \cite{knill_theory_1997,gottesman_stabilizer_1997}]\label{the:correctable}
+        A set $\mathcal{E}$ of Pauli errors is correctable if and only if for all $E_a,E_b\in\mathcal{E}$
+        \begin{align*}
+            E_a^{\dagger}E_b\notin C(\stabgroup)\setminus\gen{i\PI}\stabgroup \, ,
+        \end{align*}
+        i.e. the difference of the symplectic vectors of $E_a$ and $E_b$ is not a nontrivial logical operator.
+        In particular, a code of distance $d$ corrects all errors of weight at most $\lfloor\frac{d-1}{2}\rfloor$.
+    \end{theorem}
+    \begin{proof}[Sketch]
+        If $E_a^\dagger E_b\notin C(\stabgroup)$, the two errors have different syndromes and are distinguished.
+        If $E_a^\dagger E_b\in\gen{i\PI}\stabgroup$, they act identically on the code space up to phase, and applying $E_a^\dagger$ corrects both.
+        If $E_a^\dagger E_b$ is a nontrivial logical operator, the errors have the same syndrome but act differently on the encoded information, which cannot be undone.
+    \end{proof}
+
+    The second case is a genuinely quantum phenomenon, called \emph{degeneracy}: distinct errors need not be distinguished, if they differ by a stabilizer.
+    As a consequence, the decoding problem is not to identify the error, but its class modulo $\stabgroup$:
+
+    \begin{definition}[Decoding]
+        Given a syndrome $\syndrome$, fix any Pauli $R_\syndrome$ with this syndrome.
+        The errors with syndrome $\syndrome$ are the $4^k\cdot2^r$ elements $R_\syndrome L s$ with logical classes $L\in\sympcompl{V_\stabgroup}/V_\stabgroup$ and $s\in\stabgroup$, up to phase.
+        For a noise model $p$ on Pauli errors,
+        \begin{itemize}
+            \item \emph{minimum weight} (or most likely error) decoding returns $\arg\max_{E\wcols\syndrome(E)=\syndrome}p(E)$,
+            \item \emph{maximum likelihood} decoding returns the logical class
+            \begin{align*}
+                \hat L=\arg\max_{L}\ \sum_{s\in\stabgroup}p(R_\syndrome Ls) \, ,
+            \end{align*}
+        \end{itemize}
+        and applies a correction from this class.
+    \end{definition}
+
+    Maximum likelihood decoding is optimal; it can differ from minimum weight decoding when many low-weight errors are equivalent.
+
+    \subsection{Examples}
+
+    \begin{example}[Repetition code]
+        $\stabgroup=\gen{\PZ_1\PZ_2,\PZ_2\PZ_3}$ on $n=3$ qubits has the code space spanned by $\ket{000},\ket{111}$, so $k=1$, with logical operators $\bar\PX=\PX\PX\PX$ and $\bar\PZ=\PZ_1$.
+        The syndromes identify any single bit flip, but the logical $\bar\PZ$ has weight $1$, so phase flips are not corrected and $d=1$.
+    \end{example}
+
+    \begin{example}[Five-qubit code \cite{laflamme_perfect_1996}]
+        The generators $\PX\PZ\PZ\PX\PI$, $\PI\PX\PZ\PZ\PX$, $\PX\PI\PX\PZ\PZ$, $\PZ\PX\PI\PX\PZ$ (cyclic shifts) define a $[[5,1,3]]$ code, the smallest code correcting an arbitrary single-qubit error.
+        It is \emph{perfect}: the $1+3\cdot5=16=2^{4}$ correctable errors (identity and the single-qubit Paulis) have distinct syndromes, exhausting all $2^r$ syndromes.
+    \end{example}
+
+    \begin{example}[Toric code \cite{kitaev_fault-tolerant_2003,dennis_topological_2002}]
+        Place $n=2L^2$ qubits on the edges of an $L\times L$ square lattice on the torus.
+        For each vertex $v$, the \emph{star} $A_v=\prod_{e\ni v}\PX_e$, and for each face $f$, the \emph{plaquette} $B_f=\prod_{e\in\partial f}\PZ_e$ commute, since a star and a plaquette share $0$ or $2$ edges.
+        The products of all stars and of all plaquettes are $\PI$, and these are the only relations, so $r=2(L^2-1)$ and $k=2$.
+        The logical operators are $\PZ$-strings along noncontractible cycles of the lattice and $\PX$-strings along noncontractible cycles of the dual lattice, so $d=L$, and the toric code is a $[[2L^2,2,L]]$ code with checks of weight $4$.
+        The planar variant with boundaries is the \emph{surface code}, the leading candidate for fault-tolerant quantum computation.
+    \end{example}
+
+    \section{CSS codes and coset states}\label{sec:css}
+
+    A stabilizer group generated by operators which are either all-$\PX$ or all-$\PZ$ is called a CSS code \cite{calderbank_good_1996,steane_multiple_1996}.
+    Let $\RX,\RZ\subset\Ftwo^n$ be subspaces, spanned by the rows of matrices $H_\PX$ and $H_\PZ$, and let the stabilizer group be generated by $\PX^h$ for $h\in\RX$ and $\PZ^h$ for $h\in\RZ$.
+    By \propref{prop:commutation} these commute if and only if $\RX\perp\RZ$ with respect to the dot product, i.e. $H_\PX H_\PZ^T=0$.
+
+    \begin{proposition}[CSS code space]\label{prop:cssCodeSpace}
+        The code space of the CSS code is spanned by the coset states
+        \begin{align*}
+            \cosetket{x+\RX}=\frac{1}{\sqrt{\abs{\RX}}}\sum_{c\in\RX}\ket{x+c} \, , \quad x\in\RZ^{\perp} \, ,
+        \end{align*}
+        which depend only on the coset $x+\RX$ and form an orthonormal basis indexed by $\RZ^{\perp}/\RX$.
+        Hence $k=n-\dim\RX-\dim\RZ$.
+        The logical $\PX$ operators correspond to $\RZ^\perp/\RX$ and the logical $\PZ$ operators to $\RX^\perp/\RZ$, and the distance is
+        \begin{align*}
+            d=\min\left(\min\{\wt(c)\wcols c\in\RZ^\perp\setminus\RX\},\ \min\{\wt(c)\wcols c\in\RX^\perp\setminus\RZ\}\right) \, .
+        \end{align*}
+    \end{proposition}
+    \begin{proof}
+        $\PZ^h\psi=\psi$ for all $h\in\RZ$ means that $\psi$ is supported on the computational basis states $\ket{x}$ with $h\cdot x=0$, i.e. $x\in\RZ^\perp$.
+        $\PX^h\psi=\psi$ for all $h\in\RX$ means that the amplitudes are constant on cosets of $\RX$, which lie in $\RZ^\perp$ since $\RX\subset\RZ^\perp$.
+        The statements on logical operators and distance follow from the symplectic complement of $\RX\times\RZ$, which is $\RZ^\perp\times\RX^\perp$.
+    \end{proof}
+
+    The classical code $C=\RZ^\perp$ with parity check matrix $H_\PZ$ protects against bit flips, and the code $\RX^\perp$ with parity check matrix $H_\PX$ against phase flips.
+    The \emph{Steane code} $[[7,1,3]]$ takes $H_\PX=H_\PZ$ the parity check matrix of the Hamming code, whose row space is contained in its kernel.
+
+    The Hadamard transform $H^{\otimes n}$ exchanges $\PX$ and $\PZ$, hence the roles of $\RX$ and $\RZ$, and maps coset states onto annihilator cosets,
+    \begin{align*}
+        H^{\otimes n}\cosetket{x+\RX}=\frac{1}{\sqrt{\abs{\RX^\perp}}}\sum_{y\in\RX^\perp}(-1)^{x\cdot y}\ket{y} \, .
+    \end{align*}
+    This is the Fourier transform of coset encodings over $\Ftwo^n$, as used in the hidden subgroup approach to structure learning: logical basis states of CSS codes are q-samples of cosets, and the two families of checks are related by Pontryagin duality.
+
+    \section{Stabilizer objects as tensor networks}\label{sec:tensorNetworks}
+
+    We now express the objects of the stabilizer formalism in the language of \tnreason{}.
+    The recurring structure is that of a selecting network: a family of objects indexed by a binary vector $u$ (the coefficients of a stabilizer in the generators, or the logical class), represented by a single network with selection variables $u$.
+
+    \subsection{Code states: generator and check form}
+
+    The unnormalized coset state $\sum_{c\in\RX}\ket{x+c}$ is the coset encoding $\onehotmapof{x+\RX}$, which has two dual tensor network representations:
+    \begin{itemize}
+        \item \textbf{Generator form:} With $c=u^TH_\PX$, $u\in\Ftwo^{r_\PX}$, and $N(j)=\{i\wcols(H_\PX)_{ij}=1\}$,
+        \begin{align*}
+            \onehotmapofat{x+\RX}{\catvariableof{[n]}}
+            = \sum_{u\in\Ftwo^{r_\PX}}\bigotimes_{j\in[n]}\onehotmapofat{x_j\oplus\bigoplus_{i\in N(j)}u_i}{\catvariableof{j}} \, ,
+        \end{align*}
+        i.e. each selection variable $U_i$ is copied (delta tensor) onto the qubits in the support of the $i$-th row of $H_\PX$, each qubit variable $\catvariableof{j}$ is the output of an XOR basis encoding of its incoming copies, shifted by $x_j$, and the selection variables are contracted with the ones vector.
+        \item \textbf{Check form:} By Pontryagin duality, $x+\RX$ is the solution set of the linear conditions $y\cdot x'=y\cdot x$ for $y$ in a basis of $\RX^\perp$, so $\onehotmapof{x+\RX}$ is the product of the corresponding parity check basis encodings, a network on the Tanner graph of a parity check matrix of $\RX$.
+    \end{itemize}
+    The Hadamard (Fourier) transform exchanges both forms: it maps copy spiders onto XOR spiders, which is the complementarity of the $\PZ$ and $\PX$ spiders of the ZX calculus.
+    More generally, every stabilizer state has, up to normalization, amplitudes of the form $i^{l(x)}(-1)^{q(x)}$ on an affine subspace of $\Ftwo^n$ and $0$ elsewhere, with a linear form $l$ and a quadratic form $q$ \cite{dehaene_clifford_2003}, i.e. it is a coset encoding multiplied by phase cores of order at most two.
+
+    \subsection{The code projector on the Tanner graph}
+
+    By \theref{the:codeSpace},
+    \begin{align*}
+        \codeprojector=\frac{1}{2^r}\sum_{u\in\Ftwo^r}g_1^{u_1}g_2^{u_2}\cdots g_r^{u_r} \, ,
+    \end{align*}
+    and since each $g_i=\pm\bigotimes_jP_{ij}$ is a product over the qubits, $g_1^{u_1}\cdots g_r^{u_r}=\pm\bigotimes_jP_{1j}^{u_1}\cdots P_{rj}^{u_r}$ (with signs depending on $u$ through the phases of the $g_i$).
+    The projector is therefore a tensor network with
+    \begin{itemize}
+        \item one selection variable $U_i$ for each generator, contracted with $\frac12\onesof{}$ and copied onto the qubits in the support of $g_i$,
+        \item for each qubit $j$, a chain of controlled single-qubit Paulis $P_{ij}^{U_i}$, in the order of the generators, acting on the input and output legs of the qubit.
+    \end{itemize}
+    Its hypergraph is the Tanner graph of the stabilizer, with qubits as variables and generators as hyperedges, and the cores have dimension at most $2\times2\times2$.
+    Contracting the selection variables is the sum over the stabilizer group, which realizes the degeneracy of the code within the network.
+
+    \subsection{Syndromes as basis encodings}
+
+    In the symplectic representation, an error is a vector $e=(a|b)\in\Ftwo^{2n}$, which we store as $n$ variables $E_j\in\Ftwo^2$, and the syndrome is the linear map $e\mapsto(\sympof{g_i}{e})_{i\in[r]}$.
+    Each syndrome bit is a sum of local symplectic products,
+    \begin{align*}
+        \syndrome_i=\bigoplus_{j\in\mathrm{supp}(g_i)}\sympform_j(g_{ij},E_j) \, ,
+    \end{align*}
+    so its basis encoding decomposes into a chain of cores accumulating the partial sums, exactly as the pairing chains in the selecting networks of subgroup encodings, with the symplectic pairing in place of the dot product.
+    The syndrome network consists of $r$ such chains sharing the error variables $E_j$, again on the Tanner graph.
+
+    \subsection{Decoding as semiring contraction}
+
+    For an i.i.d. Pauli channel, the noise model is a product of local cores $p_j[E_j]$, e.g. $p_j=(1-p,\frac p3,\frac p3,\frac p3)$ for depolarizing noise.
+    The decoding problems are contractions of one network, consisting of the noise cores, the syndrome chains and the observed syndrome, in different semirings:
+    \begin{center}
+        \begin{tabular}{lll}
+            \toprule
+            Task & Contraction & Semiring \\
+            \midrule
+            consistency of a syndrome & existence of an error with $\syndrome(E)=\syndrome$ & Boolean \\
+            minimum weight decoding & mode of $p(E)\cdot[\syndrome(E)=\syndrome]$ & max-product, tropical \\
+            syndrome probability & $\sum_{E}p(E)[\syndrome(E)=\syndrome]$ & sum-product \\
+            maximum likelihood decoding & $\max_L\sum_{s\in\stabgroup}p(R_\syndrome Ls)$ & sum over $s$, then max over $L$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    For maximum likelihood decoding, the coset probability is the generator form contraction
+    \begin{align*}
+        P(L\,|\,\syndrome)\ \propto\ \sum_{u\in\Ftwo^r}p\left(R_\syndrome+L+u^T\Hgen\right) \, ,
+    \end{align*}
+    where $\Hgen\in\Ftwo^{r\times2n}$ is the generator matrix of $V_\stabgroup$ and addition is in $\Ftwo^{2n}$: the noise cores are evaluated at the XOR of the fixed error $R_\syndrome+L$ with the copies of the selection variables $u$.
+    Maximum likelihood decoding is thus a \emph{mixed} contraction, summing over the stabilizer selection variables and maximizing over the $4^k$ logical classes, in the same way as marginal maximum a posteriori inference.
+    Degeneracy is precisely the difference between this mixed contraction and the max-product contraction of minimum weight decoding.
+    For the surface code, the coset probabilities are partition functions of a random-bond Ising model \cite{dennis_topological_2002}, and their contraction as planar tensor networks with boundary matrix product states gives efficient approximate maximum likelihood decoders \cite{bravyi_efficient_2014}.
+
+    In the language of \ComputationActivationNetworks{}, the syndrome map is the computation network (basis encodings of a linear map), the noise model is a factored activation, and the observed syndrome is evidence: the posterior over errors is a conditioned \CompActNet{}.
+
+    \subsection{Weight enumerators and the MacWilliams identity}
+
+    The \emph{weight enumerators} of the code are the polynomials
+    \begin{align*}
+        A(x,y)=\sum_{s\in\stabgroup}x^{n-\wt(s)}y^{\wt(s)}
+        \qquad\text{and}\qquad
+        B(x,y)=\sum_{P\in C(\stabgroup)/\gen{i\PI}}x^{n-\wt(P)}y^{\wt(P)} \, .
+    \end{align*}
+    $A$ is the generator form contraction of the stabilizer selecting network with the local cores $w[E_j]=(x,y,y,y)$, performed in the polynomial semiring $\mathbb{Z}[x,y]$.
+    The distance is read off from $B-A$, the enumerator of the nontrivial logical operators.
+    By the quantum MacWilliams identity \cite{shor_quantum_1997},
+    \begin{align*}
+        B(x,y)=\frac{2^n}{\abs{\stabgroup}}\,A\left(\frac{x+3y}{2},\frac{x-y}{2}\right) \, ,
+    \end{align*}
+    which in the tensor network is the Fourier transform of $\Ftwo^2$ (with the symplectic pairing) applied to each local core $w$, turning the network of the isotropic space $V_\stabgroup$ into that of its symplectic complement.
+    For example, for $\stabgroup=\gen{\PZ}$ on one qubit, $A=x+y$ and $B=\frac22\left(\frac{x+3y}{2}+\frac{x-y}{2}\right)=x+y$, since $\gen{\PZ}$ is its own symplectic complement.
+    The computation of enumerators by contraction is the approach of \cite{cao_quantum_2022}.
+
+    \section{Research questions}\label{sec:questions}
+
+    \begin{enumerate}
+        \item \textbf{Semiring-generic decoding.}
+        Is there a unified treatment of syndrome consistency, minimum weight and maximum likelihood decoding by contractions of one network in different semirings, and of their message passing approximations (belief propagation on the Tanner graph)?
+        What does the theory of mixed sum--max contractions say about exact maximum likelihood decoding, beyond the planar and matchgate cases?
+        \item \textbf{Selecting networks of codes.}
+        The selecting network of the hidden subgroup paper represents all subgroups of $\Ftwo^n$ with annihilators of bounded rank.
+        Replacing the dot product by the symplectic pairing and restricting to isotropic subspaces would give a selecting network of all stabilizer codes with $r$ generators.
+        Can code search, e.g. for codes with large distance or adapted to a noise model, be formulated as a mode query on its contraction?
+        \item \textbf{Learning stabilizers.}
+        Learning an unknown stabilizer state from copies amounts to finding the hidden isotropic subspace $V_\stabgroup\subset\Ftwo^{2n}$, and is solved efficiently by Bell sampling \cite{montanaro_learning_2017}.
+        How does it relate to the quantum grafting step of the hidden subgroup paper, where the Fourier transform reveals the annihilator?
+        \item \textbf{Enumerators and distance.}
+        Weight enumerators are contractions in polynomial semirings, the MacWilliams identity is a local Fourier transform, and the distance is the lowest degree of $B-A$.
+        Can tropical contractions compute or bound the distance directly, and which contraction orders are efficient for families such as quantum LDPC codes?
+        \item \textbf{Clifford circuits and phase cores.}
+        Stabilizer states are coset encodings with phase cores of order at most two, which explains the classical simulability of Clifford circuits \cite{aaronson_improved_2004} by the sparsity of these networks.
+        Which non-Clifford resources (e.g. $T$ gates, phase cores of order eight) break the efficient contraction, and how does this relate to the obstructions for \CompActNets{} identified in the category theory sketch?
+    \end{enumerate}
+
+    \bibliographystyle{plainnat}
+    \bibliography{../../references,qec-references}
+
+\end{document}
